@@ -5,6 +5,7 @@
 #include "core/flameshotdaemon.h"
 #include "utils/abstractlogger.h"
 #include "utils/confighandler.h"
+#include "utils/copysavehandshake.h"
 #include "utils/desktopinfo.h"
 #include "utils/filenamehandler.h"
 #include "utils/globalvalues.h"
@@ -154,6 +155,20 @@ void clearPendingSave()
     pendingSave() = PendingSave{};
 }
 
+// An arm whose save never arrived (export aborted between arming and
+// saving) must not gate a later plain Save/Copy. Checked when a save
+// or copy starts, i.e. before the save dialog opens, so a long stay
+// in that dialog never expires a legitimate arm.
+void expireStaleArm()
+{
+    PendingSave& pending = pendingSave();
+    if (pending.outcome == SaveOutcome::None &&
+        CopySaveHandshake::armExpired(pending.copyExpected,
+                                      pending.age.elapsed())) {
+        pending.copyExpected = false;
+    }
+}
+
 // Force a ".png" suffix, replacing any other extension the user typed.
 QString forcePngPath(const QString& path)
 {
@@ -180,8 +195,13 @@ void expectCopyAfterSave()
 
 bool saveToFilesystem(const QPixmap& capture,
                       const QString& path,
-                      const QString& messagePrefix)
+                      const QString& messagePrefix,
+                      bool* hardFailure)
 {
+    if (hardFailure) {
+        *hardFailure = false;
+    }
+    expireStaleArm();
     // Screenshot+: PNG only, never JPEG/other formats. properScreenshotPath
     // rewrites any suffix (e.g. a fixed path ending in .jpg) to .png and
     // auto-numerates instead of overwriting an existing file.
@@ -192,6 +212,15 @@ bool saveToFilesystem(const QPixmap& capture,
 
     if (file.open(QIODevice::WriteOnly)) {
         okay = capture.save(&file, "PNG");
+        // A failed flush/close (full disk, NFS) means the PNG on disk
+        // is truncated even though save() reported success.
+        if (okay && !file.flush()) {
+            okay = false;
+        }
+        file.close();
+        if (okay && file.error() != QFile::NoError) {
+            okay = false;
+        }
 
         QString saveMessage = messagePrefix;
         QString notificationPath = completePath;
@@ -217,6 +246,9 @@ bool saveToFilesystem(const QPixmap& capture,
         AbstractLogger::error()
           << QObject::tr("Error trying to save as ") + completePath + ": " +
                file.errorString();
+    }
+    if (!okay && hardFailure) {
+        *hardFailure = true;
     }
     recordSaveOutcome(capture,
                       okay ? SaveOutcome::Saved : SaveOutcome::Failed);
@@ -253,7 +285,7 @@ QString ShowSaveFileDialog(const QString& title, const QString& directory)
     return pngPath;
 }
 
-void saveToClipboardMime(const QPixmap& capture, const QString& imageType)
+bool saveToClipboardMime(const QPixmap& capture, const QString& imageType)
 {
     // Screenshot+: the clipboard always carries PNG, whatever was asked
     // for, so pasting yields a picture and never a JPEG.
@@ -262,11 +294,18 @@ void saveToClipboardMime(const QPixmap& capture, const QString& imageType)
     QByteArray array;
     QBuffer buffer{ &array };
     QImageWriter imageWriter{ &buffer, "PNG" };
-    imageWriter.write(capture.toImage());
+    // Check the encode itself: ignoring write()'s result left an
+    // empty/garbled buffer whose load failure was only logged, while
+    // the user was told the capture was on the clipboard.
+    const bool encoded =
+      !capture.isNull() && imageWriter.write(capture.toImage()) &&
+      !array.isEmpty();
 
     QPixmap formattedPixmap;
-    bool isLoaded = formattedPixmap.loadFromData(
-      reinterpret_cast<uchar*>(array.data()), array.size(), "PNG");
+    bool isLoaded =
+      encoded &&
+      formattedPixmap.loadFromData(
+        reinterpret_cast<uchar*>(array.data()), array.size(), "PNG");
     if (isLoaded) {
 
         auto* mimeData = new QMimeData();
@@ -296,16 +335,18 @@ void saveToClipboardMime(const QPixmap& capture, const QString& imageType)
         QApplication::clipboard()->setMimeData(mimeData);
 #endif
 
-    } else {
-        AbstractLogger::error()
-          << QObject::tr("Error while saving to clipboard");
+        return true;
     }
+    AbstractLogger::error()
+      << QObject::tr("Error while saving to clipboard");
+    return false;
 }
 
 // If data is saved to the clipboard before the notification is sent via
 // dbus, the application freezes.
 bool takeCopySaveOutcome(const QPixmap& capture, bool& allowAutoSave)
 {
+    expireStaleArm();
     if (!pendingMatches(capture)) {
         return true;
     }
@@ -320,44 +361,79 @@ bool takeCopySaveOutcome(const QPixmap& capture, bool& allowAutoSave)
     return true;
 }
 
-void saveToClipboard(const QPixmap& capture, bool allowAutoSave)
+bool saveToClipboard(const QPixmap& capture,
+                     bool allowAutoSave,
+                     bool* autoSaveFailed)
 {
+    if (autoSaveFailed) {
+        *autoSaveFailed = false;
+    }
     // Copy+Save handshake: the save step of this same export already ran.
     if (!takeCopySaveOutcome(capture, allowAutoSave)) {
         // The user cancelled the save dialog: cancel the whole
         // Copy+Save. Nothing is copied and nothing is saved silently
         // through the "save after copy" setting either.
         AbstractLogger() << QObject::tr("Copy+Save cancelled.");
-        return;
+        return true;
     }
 
+    bool autoSaved = false;
     if (allowAutoSave && ConfigHandler().saveAfterCopy() &&
         !ConfigHandler().savePath().isEmpty()) {
-        saveToFilesystem(capture,
-                         ConfigHandler().savePath(),
-                         QObject::tr("Capture saved to clipboard."));
+        autoSaved = saveToFilesystem(
+          capture,
+          ConfigHandler().savePath(),
+          QObject::tr("Capture saved to clipboard."));
+        if (!autoSaved && autoSaveFailed) {
+            // The copy below may still succeed; report the failed
+            // file write on its own channel instead of letting the
+            // export look fully successful (CLI exit 0).
+            *autoSaveFailed = true;
+        }
         // That auto-save is this copy's own file; do not let its recorded
         // outcome suppress the auto-save of a later copy of the same image.
         clearPendingSave();
-    } else {
-        AbstractLogger() << QObject::tr("Capture saved to clipboard.");
     }
     // Screenshot+: clipboard image is always PNG (paste as picture).
+    bool copied = false;
 #if defined(Q_OS_MACOS)
-    saveToClipboardMime(capture, "png");
+    copied = saveToClipboardMime(capture, "png");
 #else
 #if defined(Q_OS_UNIX)
     if (DesktopInfo().waylandDetected()) {
-        saveToClipboardMime(capture, "png");
+        copied = saveToClipboardMime(capture, "png");
     } else {
         QApplication::clipboard()->setPixmap(capture);
+        copied = !capture.isNull();
     }
 #else
     // Windows: publish PNG bytes plus the bitmap so chat apps paste
     // the capture as an inline image, not as a file.
-    saveToClipboardMime(capture, "png");
+    copied = saveToClipboardMime(capture, "png");
 #endif
 #endif
+    if (!copied) {
+        // A log line is not enough: the clipboard still holds whatever
+        // was there before, so say so where the user will see it
+        // (same visible-dialog treatment as a save error).
+        QMessageBox copyErrBox(
+          QMessageBox::Warning,
+          QObject::tr("Copy Error"),
+          autoSaved
+            ? QObject::tr("Could not copy the capture to the clipboard "
+                          "(PNG encoding failed). The PNG file was "
+                          "saved, but pasting will not give this image.")
+            : QObject::tr("Could not copy the capture to the clipboard "
+                          "(PNG encoding failed). Nothing was copied; "
+                          "pasting will not give this image."));
+        copyErrBox.setWindowIcon(QIcon(GlobalValues::iconPath()));
+        copyErrBox.exec();
+        return false;
+    }
+    if (!autoSaved && !(autoSaveFailed && *autoSaveFailed)) {
+        AbstractLogger() << QObject::tr("Capture saved to clipboard.");
+    }
+    return true;
 }
 
 class ClipboardWatcherMimeData : public QMimeData
@@ -386,7 +462,16 @@ protected:
             QByteArray ba;
             QBuffer buffer(&ba);
             buffer.open(QIODevice::WriteOnly);
-            m_image.save(&buffer, "PNG");
+            if (m_image.isNull() || !m_image.save(&buffer, "PNG") ||
+                ba.isEmpty()) {
+                // Do not hand back empty PNG bytes or close the owner:
+                // the compositor can still fetch the Qt image format.
+                // (retrieveData is const, but logging is not: the
+                // failure is recorded, not swallowed.)
+                AbstractLogger::error()
+                  << QObject::tr("Error while saving to clipboard");
+                return {};
+            }
             notifyOwner();
             return ba;
         }
@@ -417,25 +502,42 @@ private:
 
 bool saveToClipboardGnomeWorkaround(const QPixmap& pixmap, QWidget* keepAlive)
 {
+    if (pixmap.isNull() || !keepAlive) {
+        AbstractLogger::error()
+          << QObject::tr("Error while saving to clipboard");
+        return false;
+    }
     auto* mimeData = new ClipboardWatcherMimeData(pixmap.toImage(), keepAlive);
     QClipboard* clipboard = QGuiApplication::clipboard();
     clipboard->setMimeData(mimeData);
-
+    if (clipboard->mimeData() != mimeData) {
+        AbstractLogger::error()
+          << QObject::tr("Error while saving to clipboard");
+        return false;
+    }
     keepAlive->hide();
-
-    // Safety net: force close after 500ms if compositor never fetches
-    QTimer::singleShot(500, keepAlive, [keepAlive]() {
-        qWarning() << "GNOME workaround timed out, compositor did not request "
-                      "clipboard data within 500ms. Force closing.";
-        if (keepAlive)
-            keepAlive->close();
-    });
-
+    // Stay alive until the compositor fetches the data (the watcher
+    // mime data closes keepAlive) or another app replaces the
+    // selection. A fixed timeout closed the owner before slow
+    // compositors fetched, silently losing the copy while reporting
+    // success.
+    QPointer<QWidget> guard = keepAlive;
+    QObject::connect(
+      clipboard, &QClipboard::dataChanged, keepAlive, [guard, mimeData]() {
+          if (guard &&
+              QGuiApplication::clipboard()->mimeData() != mimeData) {
+              guard->close();
+          }
+      });
     return true;
 }
 
-bool saveToFilesystemGUI(const QPixmap& capture)
+bool saveToFilesystemGUI(const QPixmap& capture, bool* hardFailure)
 {
+    if (hardFailure) {
+        *hardFailure = false;
+    }
+    expireStaleArm();
     ConfigHandler config;
     QString defaultSavePath = config.savePath();
     if (defaultSavePath.isEmpty() || !QDir(defaultSavePath).exists() ||
@@ -472,6 +574,13 @@ bool saveToFilesystemGUI(const QPixmap& capture)
     bool okay = false;
     if (file.open(QIODevice::WriteOnly)) {
         okay = capture.save(&file, "PNG");
+        if (okay && !file.flush()) {
+            okay = false;
+        }
+        file.close();
+        if (okay && file.error() != QFile::NoError) {
+            okay = false;
+        }
     }
     if (okay) {
         // Don't use QDir::separator() here, as Qt internally always uses '/'
@@ -488,9 +597,21 @@ bool saveToFilesystemGUI(const QPixmap& capture)
 #ifdef Q_OS_WIN
             clipboardPath.replace('/', '\\');
 #endif
-            FlameshotDaemon::copyToClipboard(
-              clipboardPath,
-              QObject::tr("Path copied to clipboard as ") + clipboardPath);
+            if (!FlameshotDaemon::copyToClipboard(
+                  clipboardPath,
+                  QObject::tr("Path copied to clipboard as ") +
+                    clipboardPath)) {
+                AbstractLogger::error()
+                  << QObject::tr(
+                       "Saved as %1 but could not copy the path to the "
+                       "clipboard.")
+                       .arg(savePath);
+                if (hardFailure) {
+                    *hardFailure = true;
+                }
+                recordSaveOutcome(capture, SaveOutcome::Saved);
+                return false;
+            }
         }
     } else {
         QString msg = QObject::tr("Error trying to save as ") + savePath;
@@ -501,6 +622,9 @@ bool saveToFilesystemGUI(const QPixmap& capture)
           QMessageBox::Warning, QObject::tr("Save Error"), msg);
         saveErrBox.setWindowIcon(QIcon(GlobalValues::iconPath()));
         saveErrBox.exec();
+    }
+    if (!okay && hardFailure) {
+        *hardFailure = true;
     }
     recordSaveOutcome(capture,
                       okay ? SaveOutcome::Saved : SaveOutcome::Failed);

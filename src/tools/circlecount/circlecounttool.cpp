@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2017-2019 Alejandro Sirgo Rica & Contributors
 
 #include "circlecounttool.h"
+#include "utils/inclusiveboundingrect.h"
 #include "utils/colorutils.h"
 #include "utils/confighandler.h"
 
@@ -63,10 +64,10 @@ QRect CircleCountTool::boundingRect() const
     int line_pos_max_y =
       std::max(points().first.y() + bubble_size, points().second.y());
 
-    return { line_pos_min_x,
-             line_pos_min_y,
-             line_pos_max_x - line_pos_min_x,
-             line_pos_max_y - line_pos_min_y };
+    return inclusiveBoundingRect(line_pos_min_x,
+                                 line_pos_min_y,
+                                 line_pos_max_x,
+                                 line_pos_max_y);
 }
 
 bool CircleCountTool::hasPointer() const

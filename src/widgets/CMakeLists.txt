@@ -13,7 +13,6 @@ target_sources(
         imagelabel.h
         trayicon.h
         infowindow.h
-        loadspinner.h
         notificationwidget.h
         orientablepushbutton.h
 
@@ -30,7 +29,6 @@ target_sources(
         imagelabel.cpp
         trayicon.cpp
         infowindow.cpp
-        loadspinner.cpp
         notificationwidget.cpp
         orientablepushbutton.cpp
         colorpickerwidget.cpp

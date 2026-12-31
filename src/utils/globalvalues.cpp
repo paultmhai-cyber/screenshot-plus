@@ -25,7 +25,7 @@ QString GlobalValues::versionInfo()
 QString GlobalValues::iconPath()
 {
 #if USE_MONOCHROME_ICON
-    return QString(":img/app/flameshot.monochrome.svg");
+    return QString(":img/app/screenshot-plus.monochrome.svg");
 #else
     return { ":img/app/screenshot-plus.svg" };
 #endif
@@ -34,7 +34,7 @@ QString GlobalValues::iconPath()
 QString GlobalValues::iconPathPNG()
 {
 #if USE_MONOCHROME_ICON
-    return QString(":img/app/flameshot.monochrome.png");
+    return QString(":img/app/screenshot-plus.monochrome.svg");
 #else
     return { ":img/app/screenshot-plus.svg" };
 #endif
@@ -46,12 +46,12 @@ QString GlobalValues::trayIconPath()
 #if defined(Q_OS_MACOS)
     auto currentMacOsVersion = QOperatingSystemVersion::current();
     if (currentMacOsVersion >= QOperatingSystemVersion::MacOSBigSur) {
-        return { ":img/app/flameshot.mask.png" };
+        return { ":img/app/screenshot-plus.monochrome.svg" };
     } else {
-        return { ":img/app/flameshot.monochrome.png" };
+        return { ":img/app/screenshot-plus.monochrome.svg" };
     }
 #else
-    return { ":img/app/flameshot.monochrome.png" };
+    return { ":img/app/screenshot-plus.monochrome.svg" };
 #endif
 #else
     return { ":img/app/screenshot-plus.svg" };

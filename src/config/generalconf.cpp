@@ -3,6 +3,7 @@
 
 #include "generalconf.h"
 #include "utils/confighandler.h"
+#include "utils/configexport.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -18,6 +19,7 @@
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QStringDecoder>
+#include <QStringList>
 #include <QVBoxLayout>
 
 GeneralConf::GeneralConf(QWidget* parent)
@@ -223,12 +225,28 @@ void GeneralConf::exportFileConfiguration()
         return;
     }
 
-    QFile targetFile(fileName);
-    if (targetFile.exists()) {
-        targetFile.remove();
+    // Strip the legacy uploadClientSecret however it is spaced or
+    // cased: an exported config must never carry a credential, even
+    // one left over from an old upload build.
+    QFile sourceFile(ConfigHandler().configFilePath());
+    if (!sourceFile.open(QFile::ReadOnly)) {
+        QMessageBox::about(this, tr("Error"), tr("Unable to read file."));
+        return;
     }
-    bool ok = QFile::copy(ConfigHandler().configFilePath(), fileName);
-    if (!ok) {
+    const QByteArray exported =
+      ConfigExport::stripUploadClientSecret(
+        QString::fromUtf8(sourceFile.readAll()))
+        .toUtf8();
+    sourceFile.close();
+    QFile targetFile(fileName);
+    if (!targetFile.open(QFile::WriteOnly | QFile::Truncate)) {
+        QMessageBox::about(this, tr("Error"), tr("Unable to write file."));
+        return;
+    }
+    const bool written = targetFile.write(exported) == exported.size() &&
+                         targetFile.flush();
+    targetFile.close();
+    if (!written || targetFile.error() != QFile::NoError) {
         QMessageBox::about(this, tr("Error"), tr("Unable to write file."));
     }
 }
@@ -376,9 +394,9 @@ void GeneralConf::initCheckForUpdates()
 void GeneralConf::initAllowMultipleGuiInstances()
 {
     m_allowMultipleGuiInstances = new QCheckBox(
-      tr("Allow multiple flameshot GUI instances simultaneously"), this);
+      tr("Allow multiple Screenshot+ GUI instances simultaneously"), this);
     m_allowMultipleGuiInstances->setToolTip(tr(
-      "This allows you to take screenshots of Flameshot itself for example"));
+      "This allows you to take screenshots of Screenshot+ itself for example"));
     m_scrollAreaLayout->addWidget(m_allowMultipleGuiInstances);
     connect(m_allowMultipleGuiInstances,
             &QCheckBox::clicked,
@@ -389,7 +407,7 @@ void GeneralConf::initAllowMultipleGuiInstances()
 void GeneralConf::initAutoCloseIdleDaemon()
 {
     m_autoCloseIdleDaemon =
-      new QCheckBox(tr("Close flameshot when idle"), this);
+      new QCheckBox(tr("Close Screenshot+ when idle"), this);
     m_autoCloseIdleDaemon->setToolTip(tr(
       "Automatically close daemon (background process) when it is not needed"));
     m_scrollAreaLayout->addWidget(m_autoCloseIdleDaemon);
@@ -403,7 +421,7 @@ void GeneralConf::initAutostart()
 {
     m_autostart = new QCheckBox(tr("Launch in background at startup"), this);
     m_autostart->setToolTip(tr(
-      "Launch Flameshot daemon (background process) when computer is booted"));
+      "Launch Screenshot+ daemon (background process) when computer is booted"));
     m_scrollAreaLayout->addWidget(m_autostart);
 
     connect(

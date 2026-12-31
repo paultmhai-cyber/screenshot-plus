@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2017-2019 Alejandro Sirgo Rica & Contributors
 
 #include "abstracttwopointtool.h"
+#include "utils/inclusiveboundingrect.h"
 
 #include <QCursor>
 #include <QScreen>
@@ -84,13 +85,12 @@ QRect AbstractTwoPointTool::boundingRect() const
     }
     int offset =
       m_thickness <= 1 ? 1 : static_cast<int>(round(m_thickness * 0.7 + 0.5));
-    QRect rect =
-      QRect(std::min(m_points.first.x(), m_points.second.x()) - offset,
-            std::min(m_points.first.y(), m_points.second.y()) - offset,
-            std::abs(m_points.first.x() - m_points.second.x()) + offset * 2,
-            std::abs(m_points.first.y() - m_points.second.y()) + offset * 2);
-
-    return rect.normalized();
+    return inclusiveBoundingRect(
+      std::min(m_points.first.x(), m_points.second.x()),
+      std::min(m_points.first.y(), m_points.second.y()),
+      std::max(m_points.first.x(), m_points.second.x()),
+      std::max(m_points.first.y(), m_points.second.y()),
+      offset);
 }
 
 void AbstractTwoPointTool::drawEnd(const QPoint& p)
@@ -106,6 +106,16 @@ void AbstractTwoPointTool::drawMove(const QPoint& p)
 void AbstractTwoPointTool::drawMoveWithAdjustment(const QPoint& p)
 {
     m_points.second = m_points.first + adjustedVector(p - m_points.first);
+}
+
+void AbstractTwoPointTool::clampSecondPointTo(const QRect& bounds)
+{
+    if (!bounds.isValid() || bounds.isEmpty()) {
+        return;
+    }
+    const QRect b = bounds.normalized();
+    m_points.second.setX(qBound(b.left(), m_points.second.x(), b.right()));
+    m_points.second.setY(qBound(b.top(), m_points.second.y(), b.bottom()));
 }
 
 void AbstractTwoPointTool::onColorChanged(const QColor& c)

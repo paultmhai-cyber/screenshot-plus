@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QRect>
 #include <QTextEdit>
 
 class QEvent;
@@ -16,6 +17,15 @@ public:
 
     void adjustSize();
     void setFont(const QFont& f);
+    // Parent-coordinate rect the editor must stay inside (the
+    // capture selection). Empty = unbounded. Typing grows the
+    // editor via adjustSize(); without bounds it spilled outside
+    // the selection and the committed text then jumped when the
+    // object clamp pulled it back in.
+    void setBoundsRect(const QRect& bounds);
+    // Selection width remaining from the editor position (0 =
+    // unbounded): the wrap width shared with the committed object.
+    int availableWidth() const;
 
 protected:
     bool event(QEvent* e) override;
@@ -37,4 +47,5 @@ private slots:
 private:
     QSize m_baseSize;
     QSize m_minSize;
+    QRect m_boundsRect;
 };

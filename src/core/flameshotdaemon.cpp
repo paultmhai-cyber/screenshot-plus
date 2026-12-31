@@ -3,6 +3,7 @@
 #include "tools/pin/pinwidget.h"
 #include "utils/abstractlogger.h"
 #include "utils/confighandler.h"
+#include "utils/desktopinfo.h"
 #include "utils/globalvalues.h"
 #include "utils/screenshotsaver.h"
 #include "widgets/capture/capturewidget.h"
@@ -11,11 +12,13 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QIODevice>
+#include <QMetaType>
 #include <QPixmap>
 #include <QRect>
 
 #if !(defined(Q_OS_MACOS) || defined(Q_OS_WIN))
 #include <QDBusConnection>
+#include <QDBusError>
 #include <QDBusMessage>
 #endif
 
@@ -29,10 +32,16 @@
 #include <QUrl>
 #endif
 
+#if defined(USE_KDSINGLEAPPLICATION)
+#include <QBuffer>
+#endif
 #if defined(USE_KDSINGLEAPPLICATION) &&                                        \
   (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-#include <QBuffer>
 #include <kdsingleapplication.h>
+
+#include <QElapsedTimer>
+#include <QThread>
+#include <QUuid>
 #endif
 
 #ifdef Q_OS_WIN
@@ -56,6 +65,206 @@ void readPin(QDataStream& stream, QPixmap& pixmap, QRect& geometry)
         pixmap.setDevicePixelRatio(devicePixelRatio);
     }
 }
+
+// Pins hosted by a non-daemon (CLI) process because no daemon was
+// reachable. The process must stay alive while any exist; closing
+// the last one quits a CLI process that has nothing else to do.
+QList<QWidget*>& localPins()
+{
+    static QList<QWidget*> pins;
+    return pins;
+}
+
+bool& localClipboardHosted()
+{
+    static bool hosted = false;
+    return hosted;
+}
+
+// On Linux the clipboard selection is owned by this process: exiting
+// loses the copy. Host it until another app replaces the selection
+// (or a daemon takes over a later copy), like xclip does. Windows /
+// macOS clipboards outlive the process, and the KDE Wayland
+// clipboard asks the compositor to persist the data, so neither
+// needs hosting.
+bool clipboardNeedsLocalHosting()
+{
+#if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
+    return false;
+#else
+#if defined(USE_WAYLAND_CLIPBOARD)
+    if (DesktopInfo().waylandDetected()) {
+        return false;
+    }
+#endif
+    return true;
+#endif
+}
+
+void watchLocalClipboard()
+{
+    static bool watching = false;
+    if (watching) {
+        return;
+    }
+    watching = true;
+    QObject::connect(
+      QApplication::clipboard(), &QClipboard::dataChanged, qApp, []() {
+          if (!localClipboardHosted()) {
+              return;
+          }
+          // Our own writes are signal-blocked, so this change is
+          // another app replacing the selection: hosting is done.
+          localClipboardHosted() = false;
+          if (localPins().isEmpty() &&
+              !FlameshotDaemon::startedInstance()) {
+              qApp->exit(Flameshot::instance()->lastExportOk() ? E_OK
+                                                                : E_GENERAL);
+          }
+      });
+}
+
+bool attachPinLocally(const QPixmap& capture, QRect geometry)
+{
+    if (capture.isNull()) {
+        return false;
+    }
+    auto* pinWidget = new PinWidget(capture, geometry);
+    localPins().append(pinWidget);
+    QObject::connect(pinWidget, &QObject::destroyed, qApp, [pinWidget]() {
+        localPins().removeOne(pinWidget);
+        if (localPins().isEmpty() &&
+            !FlameshotDaemon::isHostingClipboardLocally()) {
+            qApp->exit(Flameshot::instance()->lastExportOk() ? E_OK
+                                                              : E_GENERAL);
+        }
+    });
+    pinWidget->show();
+    pinWidget->activateWindow();
+    return true;
+}
+
+bool copyImageLocally(const QPixmap& capture, bool allowAutoSave)
+{
+    if (capture.isNull()) {
+        return false;
+    }
+    // Direct clipboard write in this process; saveToClipboard
+    // honours the Copy+Save handshake and save-after-copy, and
+    // reports encode failure for a non-zero CLI exit.
+    QClipboard* clipboard = QApplication::clipboard();
+    const bool host = clipboardNeedsLocalHosting();
+    if (host) {
+        watchLocalClipboard();
+        clipboard->blockSignals(true);
+    }
+    bool autoSaveFailed = false;
+    const bool copied =
+      saveToClipboard(capture, allowAutoSave, &autoSaveFailed);
+    if (host) {
+        clipboard->blockSignals(false);
+        // Hosting follows the clipboard write itself, even when
+        // the save-after-copy file failed.
+        localClipboardHosted() = copied;
+    }
+    return copied && !autoSaveFailed;
+}
+
+bool copyTextLocally(const QString& text, const QString& notification)
+{
+    if (!notification.isEmpty()) {
+        AbstractLogger::info() << notification;
+    }
+    QClipboard* clipboard = QApplication::clipboard();
+    const bool host = clipboardNeedsLocalHosting();
+    if (host) {
+        watchLocalClipboard();
+        clipboard->blockSignals(true);
+    }
+    clipboard->setText(text);
+    const bool copied = clipboard->text() == text;
+    if (host) {
+        clipboard->blockSignals(false);
+        localClipboardHosted() = copied;
+    }
+    return copied;
+}
+
+#if defined(USE_KDSINGLEAPPLICATION)
+// Handle one KDSingleApplication message from another Screenshot+
+// process (the daemon and a CLI pin/clipboard host share this).
+// Senders that need the real result append an ack key as the last
+// stream field; the result is sent back on that key so the sending
+// CLI process can exit non-zero when the copy/pin failed here,
+// instead of reporting success for a merely delivered message.
+bool dispatchKdsaMessage(const QByteArray& message)
+{
+    QByteArray copy = message;
+    QBuffer buffer(&copy);
+    buffer.open(QIODevice::ReadOnly);
+    QDataStream stream(&buffer);
+    QString methodCall;
+    stream >> methodCall;
+    bool ok = false;
+    bool known = true;
+    if (methodCall == QStringLiteral("attachPin")) {
+        QPixmap capture;
+        QRect geometry;
+        readPin(stream, capture, geometry);
+        ok = !capture.isNull() &&
+             FlameshotDaemon::createPin(capture, geometry);
+    } else if (methodCall ==
+               QStringLiteral("attachScreenshotToClipboard")) {
+        QPixmap capture;
+        bool allowAutoSave = true;
+        stream >> capture;
+        if (!stream.atEnd()) {
+            // Senders write allowAutoSave before the ack key.
+            stream >> allowAutoSave;
+        }
+        ok = !capture.isNull() &&
+             FlameshotDaemon::copyToClipboard(capture, allowAutoSave);
+    } else if (methodCall == QStringLiteral("attachTextToClipboard")) {
+        QString text;
+        QString notification;
+        stream >> text >> notification;
+        ok = !text.isEmpty() &&
+             FlameshotDaemon::copyToClipboard(text, notification);
+    } else if (methodCall == QStringLiteral("activateDaemon")) {
+        // Second GUI/daemon launch: surface the running daemon
+        // instead of silently doing nothing. In a CLI host there
+        // is nothing to activate, which is still not a failure.
+        if (FlameshotDaemon::startedInstance()) {
+            Flameshot::instance()->config();
+        }
+        ok = true;
+    } else {
+        known = false;
+        qWarning() << "Screenshot+: unknown message from second"
+                      " instance:"
+                   << message;
+    }
+    if (known && !stream.atEnd()) {
+        QString ackKey;
+        stream >> ackKey;
+#if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
+        if (!ackKey.isEmpty()) {
+            KDSingleApplication ack(ackKey);
+            if (!ack.isPrimaryInstance()) {
+                ack.sendMessage(QByteArray(1, ok ? '\x01' : '\x00'));
+            }
+        }
+#endif
+    }
+    if (known && !ok) {
+        AbstractLogger::error()
+          << QObject::tr("Could not handle %1 from another "
+                         "Screenshot+ process.")
+               .arg(methodCall);
+    }
+    return ok;
+}
+#endif
 }
 
 /**
@@ -130,77 +339,200 @@ void FlameshotDaemon::start()
     }
 }
 
-void FlameshotDaemon::createPin(const QPixmap& capture, QRect geometry)
+// Try to hand a message to the running daemon and learn the real
+// result: Ok/Failed when the other process handled it and acked,
+// Unreachable when no daemon/CLI host accepted it (the caller then
+// falls back to this process). A delivered-but-failed copy/pin must
+// never read as success, and must not fall back locally either
+// (that would duplicate a pin). On Windows/macOS without
+// KDSingleApplication there is no daemon channel at all, so this
+// always reports unreachable and the local fallback runs: that
+// configuration must still compile and work, just without a
+// shared daemon.
+FlameshotDaemon::DaemonResult FlameshotDaemon::sendToDaemon(
+  const QByteArray& kdsaData,
+  const QString& dbusMethod,
+  const QByteArray& dbusData)
 {
-    if (instance()) {
-        instance()->attachPin(capture, geometry);
-        return;
-    }
-
-    QByteArray data;
-    QDataStream stream(&data, QIODevice::WriteOnly);
-
-    // A QPixmap loses its device pixel ratio when streamed, so send it along.
 #if defined(USE_KDSINGLEAPPLICATION) &&                                        \
   (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-    auto kdsa = KDSingleApplication(QStringLiteral("org.screenshotplus.ScreenshotPlus"));
-    stream << QStringLiteral("attachPin") << capture << geometry
-           << capture.devicePixelRatio();
-    kdsa.sendMessage(data);
+    Q_UNUSED(dbusMethod)
+    Q_UNUSED(dbusData)
+    // Two keys: the daemon key (also used by main() for the tray
+    // daemon) and a CLI-host key. A CLI process hosting a pin must
+    // not hold the daemon key primary, or a daemon started later
+    // would see itself as secondary and quit. So: probe the daemon
+    // key, release it if we are primary (no daemon), then fall back
+    // to the host key, where a second CLI invocation can still send
+    // its pin/copy to this process instead of vanishing.
+    //
+    // The ack key is unique to this call: the handler sends the
+    // result back on it (see dispatchKdsaMessage), and we wait for
+    // it below. Without the ack a daemon-side failure (null pixmap,
+    // PNG encode, save-after-copy) left the CLI exiting 0.
+    const QString ackKey =
+      QStringLiteral("org.screenshotplus.ScreenshotPlus-ack-") +
+      QUuid::createUuid().toString(QUuid::WithoutBraces);
+    KDSingleApplication ackApp(ackKey);
+    bool ackReceived = false;
+    bool ackOk = false;
+    QObject::connect(
+      &ackApp,
+      &KDSingleApplication::messageReceived,
+      qApp,
+      [&ackReceived, &ackOk](const QByteArray& message) {
+          ackReceived = true;
+          ackOk = !message.isEmpty() && message.at(0) != '\x00';
+      });
+    QByteArray messageWithAck = kdsaData;
+    {
+        QDataStream ackStream(&messageWithAck, QIODevice::Append);
+        ackStream << ackKey;
+    }
+    const auto waitForAck = [&ackReceived, &ackOk]() {
+        QElapsedTimer timer;
+        timer.start();
+        while (!ackReceived && timer.elapsed() < 15000) {
+            QCoreApplication::processEvents(
+              QEventLoop::ExcludeUserInputEvents, 50);
+            if (!ackReceived) {
+                QThread::msleep(5);
+            }
+        }
+        if (!ackReceived) {
+            // An older daemon never acks, a wedged one cannot: the
+            // result is unknown, so report failure rather than
+            // success, and do not redo it locally (duplicate pin).
+            AbstractLogger::error()
+              << QObject::tr("Screenshot+ daemon did not confirm "
+                             "the copy/pin result.");
+            return DaemonResult::Failed;
+        }
+        return ackOk ? DaemonResult::Ok : DaemonResult::Failed;
+    };
+    {
+        KDSingleApplication daemonProbe(
+          QStringLiteral("org.screenshotplus.ScreenshotPlus"));
+        if (!daemonProbe.isPrimaryInstance()) {
+            if (!daemonProbe.sendMessage(messageWithAck)) {
+                qWarning() << "Screenshot+: could not reach the running"
+                              " Screenshot+ daemon; handling locally";
+                return DaemonResult::Unreachable;
+            }
+            return waitForAck();
+        }
+        // Primary = no daemon. daemonProbe is destroyed here,
+        // releasing the daemon key so a daemon can start later even
+        // while this process keeps hosting a pin.
+    }
+    static KDSingleApplication* hostKdsa = [] {
+        auto* app = new KDSingleApplication(
+          QStringLiteral("org.screenshotplus.ScreenshotPlus-cli-host"));
+        if (app->isPrimaryInstance()) {
+            QObject::connect(
+              app,
+              &KDSingleApplication::messageReceived,
+              qApp,
+              [](const QByteArray& message) {
+                  dispatchKdsaMessage(message);
+              });
+        }
+        return app;
+    }();
+    if (hostKdsa->isPrimaryInstance()) {
+        // No daemon and no CLI host: handle locally.
+        return DaemonResult::Unreachable;
+    }
+    if (!hostKdsa->sendMessage(messageWithAck)) {
+        qWarning() << "Screenshot+: could not reach the running"
+                      " Screenshot+ CLI host; handling locally";
+        return DaemonResult::Unreachable;
+    }
+    return waitForAck();
+#elif !(defined(Q_OS_MACOS) || defined(Q_OS_WIN))
+    Q_UNUSED(kdsaData)
+    QDBusMessage m = createMethodCall(dbusMethod);
+    m << dbusData;
+    return call(m);
 #else
-    stream << capture << geometry << capture.devicePixelRatio();
-    QDBusMessage m = createMethodCall(QStringLiteral("attachPin"));
-    m << data;
-    call(m);
+    Q_UNUSED(kdsaData)
+    Q_UNUSED(dbusMethod)
+    Q_UNUSED(dbusData)
+    return DaemonResult::Unreachable;
 #endif
 }
 
-void FlameshotDaemon::copyToClipboard(const QPixmap& capture,
+bool FlameshotDaemon::createPin(const QPixmap& capture, QRect geometry)
+{
+    if (instance()) {
+        return instance()->attachPin(capture, geometry);
+    }
+    QByteArray kdsaData;
+    QDataStream kdsaStream(&kdsaData, QIODevice::WriteOnly);
+    kdsaStream << QStringLiteral("attachPin") << capture << geometry
+               << capture.devicePixelRatio();
+    QByteArray dbusData;
+    QDataStream dbusStream(&dbusData, QIODevice::WriteOnly);
+    dbusStream << capture << geometry << capture.devicePixelRatio();
+    const DaemonResult result =
+      sendToDaemon(kdsaData, QStringLiteral("attachPin"), dbusData);
+    if (result != DaemonResult::Unreachable) {
+        return result == DaemonResult::Ok;
+    }
+    // No daemon: pin from this process and keep it alive.
+    return attachPinLocally(capture, geometry);
+}
+
+bool FlameshotDaemon::copyToClipboard(const QPixmap& capture,
                                       bool allowAutoSave)
 {
     if (instance()) {
-        instance()->attachScreenshotToClipboard(capture, allowAutoSave);
-        return;
+        return instance()->attachScreenshotToClipboard(capture,
+                                                       allowAutoSave);
     }
-
-    QByteArray data;
-    QDataStream stream(&data, QIODevice::WriteOnly);
-
-#if defined(USE_KDSINGLEAPPLICATION) &&                                        \
-  (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-    auto kdsa = KDSingleApplication(QStringLiteral("org.screenshotplus.ScreenshotPlus"));
-    stream << QStringLiteral("attachScreenshotToClipboard") << capture
-           << allowAutoSave;
-    kdsa.sendMessage(data);
-#else
-    stream << capture << allowAutoSave;
-    QDBusMessage m =
-      createMethodCall(QStringLiteral("attachScreenshotToClipboard"));
-
-    m << data;
-    call(m);
-#endif
+    QByteArray kdsaData;
+    QDataStream kdsaStream(&kdsaData, QIODevice::WriteOnly);
+    kdsaStream << QStringLiteral("attachScreenshotToClipboard") << capture
+               << allowAutoSave;
+    QByteArray dbusData;
+    QDataStream dbusStream(&dbusData, QIODevice::WriteOnly);
+    dbusStream << capture << allowAutoSave;
+    const DaemonResult result = sendToDaemon(
+      kdsaData, QStringLiteral("attachScreenshotToClipboard"), dbusData);
+    if (result != DaemonResult::Unreachable) {
+        return result == DaemonResult::Ok;
+    }
+    return copyImageLocally(capture, allowAutoSave);
 }
 
-void FlameshotDaemon::copyToClipboard(const QString& text,
+bool FlameshotDaemon::copyToClipboard(const QString& text,
                                       const QString& notification)
 {
     if (instance()) {
-        instance()->attachTextToClipboard(text, notification);
-        return;
+        return instance()->attachTextToClipboard(text, notification);
     }
-
-#if defined(USE_KDSINGLEAPPLICATION) &&                                        \
-  (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-    auto kdsa = KDSingleApplication(QStringLiteral("org.screenshotplus.ScreenshotPlus"));
-    QByteArray data;
-    QDataStream stream(&data, QIODevice::WriteOnly);
-    stream << QStringLiteral("attachTextToClipboard") << text << notification;
-    kdsa.sendMessage(data);
-#else
-    auto m = createMethodCall(QStringLiteral("attachTextToClipboard"));
+    QByteArray kdsaData;
+    QDataStream kdsaStream(&kdsaData, QIODevice::WriteOnly);
+    kdsaStream << QStringLiteral("attachTextToClipboard") << text
+               << notification;
+    // The D-Bus text method takes (text, notification) directly,
+    // not a byte array; handle it without sendToDaemon's payload.
+#if !(defined(Q_OS_MACOS) || defined(Q_OS_WIN))
+    QDBusMessage m =
+      createMethodCall(QStringLiteral("attachTextToClipboard"));
     m << text << notification;
-    call(m);
+    const DaemonResult result = call(m);
+    if (result != DaemonResult::Unreachable) {
+        return result == DaemonResult::Ok;
+    }
+    return copyTextLocally(text, notification);
+#else
+    const DaemonResult result =
+      sendToDaemon(kdsaData, QString(), QByteArray());
+    if (result != DaemonResult::Unreachable) {
+        return result == DaemonResult::Ok;
+    }
+    return copyTextLocally(text, notification);
 #endif
 }
 
@@ -209,7 +541,18 @@ void FlameshotDaemon::copyToClipboard(const QString& text,
  */
 bool FlameshotDaemon::isThisInstanceHostingWidgets()
 {
-    return instance() && !instance()->m_widgets.isEmpty();
+    return (startedInstance() && !startedInstance()->m_widgets.isEmpty()) ||
+           !localPins().isEmpty();
+}
+
+bool FlameshotDaemon::isHostingClipboardLocally()
+{
+    return localClipboardHosted();
+}
+
+FlameshotDaemon* FlameshotDaemon::startedInstance()
+{
+    return m_instance;
 }
 
 void FlameshotDaemon::sendTrayNotification(const QString& text,
@@ -274,7 +617,7 @@ void FlameshotDaemon::checkForUpdates()
                 QDesktopServices::openUrl(QUrl(m_appLatestUrl));
             } else {
                 sendTrayNotification(tr("You have the latest version"),
-                                     "Flameshot");
+                                     "Screenshot+");
             }
         }
     }
@@ -295,11 +638,16 @@ void FlameshotDaemon::checkForUpdates()
  */
 FlameshotDaemon* FlameshotDaemon::instance()
 {
-    // Because we don't use DBus on MacOS, each instance of flameshot is its own
-    // mini-daemon, responsible for hosting its own persistent widgets (e.g.
-    // pins).
 #if defined(Q_OS_MACOS)
-    start();
+    // The daemon process is its own mini-daemon. A CLI process must
+    // NOT auto-start one here: doing so made createPin/copyToClipboard
+    // host the pin/clipboard in the CLI process (with a tray icon and
+    // persist=true, so closing the pin never quit it) instead of
+    // forwarding to the running daemon, or hosting the pin locally
+    // and exiting when it closes.
+    if (Flameshot::origin() != Flameshot::CLI) {
+        start();
+    }
 #endif
     return m_instance;
 }
@@ -314,14 +662,20 @@ void FlameshotDaemon::quitIfIdle()
         return;
     }
     if (!m_hostingClipboard && m_widgets.isEmpty()) {
-        qApp->exit(E_OK);
+        qApp->exit(Flameshot::instance()->lastExportOk() ? E_OK
+                                                          : E_GENERAL);
     }
 }
 
 // SERVICE METHODS
 
-void FlameshotDaemon::attachPin(const QPixmap& pixmap, QRect geometry)
+bool FlameshotDaemon::attachPin(const QPixmap& pixmap, QRect geometry)
 {
+    if (pixmap.isNull()) {
+        AbstractLogger::error()
+          << QObject::tr("Could not pin the capture.");
+        return false;
+    }
     auto* pinWidget = new PinWidget(pixmap, geometry);
     m_widgets.append(pinWidget);
     connect(pinWidget, &QObject::destroyed, this, [=, this]() {
@@ -331,24 +685,36 @@ void FlameshotDaemon::attachPin(const QPixmap& pixmap, QRect geometry)
 
     pinWidget->show();
     pinWidget->activateWindow();
+    return true;
 }
 
-void FlameshotDaemon::attachScreenshotToClipboard(const QPixmap& pixmap,
+bool FlameshotDaemon::attachScreenshotToClipboard(const QPixmap& pixmap,
                                                   bool allowAutoSave)
 {
-    m_hostingClipboard = true;
     QClipboard* clipboard = QApplication::clipboard();
     clipboard->blockSignals(true);
     // This variable is necessary because the signal doesn't get blocked on
     // windows for some reason
     m_clipboardSignalBlocked = true;
-    saveToClipboard(pixmap, allowAutoSave);
+    bool autoSaveFailed = false;
+    const bool copied =
+      saveToClipboard(pixmap, allowAutoSave, &autoSaveFailed);
     clipboard->blockSignals(false);
+    // Hosting follows the clipboard write; a failed save-after-copy
+    // file is reported to the caller (CLI exit) without dropping
+    // the hosted clipboard.
+    m_hostingClipboard = copied;
+    if (!copied) {
+        AbstractLogger::error()
+          << QObject::tr("Could not copy the capture to the clipboard.");
+        quitIfIdle();
+    }
+    return copied && !autoSaveFailed;
 }
 
 // D-BUS / KDSingleApplication METHODS
 
-void FlameshotDaemon::attachPin(const QByteArray& data)
+bool FlameshotDaemon::attachPin(const QByteArray& data)
 {
     QDataStream stream(data);
     QPixmap pixmap;
@@ -356,10 +722,11 @@ void FlameshotDaemon::attachPin(const QByteArray& data)
 
     readPin(stream, pixmap, geometry);
 
-    attachPin(pixmap, geometry);
+    return attachPin(pixmap, geometry);
 }
 
-void FlameshotDaemon::attachScreenshotToClipboard(const QByteArray& screenshot)
+bool FlameshotDaemon::attachScreenshotToClipboard(
+  const QByteArray& screenshot)
 {
     QDataStream stream(screenshot);
     QPixmap p;
@@ -369,10 +736,10 @@ void FlameshotDaemon::attachScreenshotToClipboard(const QByteArray& screenshot)
         stream >> allowAutoSave;
     }
 
-    attachScreenshotToClipboard(p, allowAutoSave);
+    return attachScreenshotToClipboard(p, allowAutoSave);
 }
 
-void FlameshotDaemon::attachTextToClipboard(const QString& text,
+bool FlameshotDaemon::attachTextToClipboard(const QString& text,
                                             const QString& notification)
 {
     // Must send notification before clipboard modification on linux
@@ -380,7 +747,6 @@ void FlameshotDaemon::attachTextToClipboard(const QString& text,
         AbstractLogger::info() << notification;
     }
 
-    m_hostingClipboard = true;
     QClipboard* clipboard = QApplication::clipboard();
 
     clipboard->blockSignals(true);
@@ -388,7 +754,15 @@ void FlameshotDaemon::attachTextToClipboard(const QString& text,
     // windows for some reason
     m_clipboardSignalBlocked = true;
     clipboard->setText(text);
+    const bool copied = clipboard->text() == text;
     clipboard->blockSignals(false);
+    m_hostingClipboard = copied;
+    if (!copied) {
+        AbstractLogger::error()
+          << QObject::tr("Could not copy the text to the clipboard.");
+        quitIfIdle();
+    }
+    return copied;
 }
 
 void FlameshotDaemon::initTrayIcon()
@@ -436,7 +810,7 @@ void FlameshotDaemon::handleReplyCheckUpdates(QNetworkReply* reply)
             }
         } else if (m_showManualCheckAppUpdateStatus) {
             sendTrayNotification(tr("You have the latest version"),
-                                 "Flameshot");
+                                 "Screenshot+");
         }
     } else {
         qWarning() << "Failed to get information about the latest version. "
@@ -445,7 +819,7 @@ void FlameshotDaemon::handleReplyCheckUpdates(QNetworkReply* reply)
             if (FlameshotDaemon::instance()) {
                 FlameshotDaemon::instance()->sendTrayNotification(
                   tr("Failed to get information about the latest version."),
-                  "Flameshot");
+                  "Screenshot+");
             }
         }
     }
@@ -456,88 +830,65 @@ void FlameshotDaemon::handleReplyCheckUpdates(QNetworkReply* reply)
 #if !(defined(Q_OS_MACOS) || defined(Q_OS_WIN))
 QDBusMessage FlameshotDaemon::createMethodCall(const QString& method)
 {
-    QDBusMessage m =
-      QDBusMessage::createMethodCall(QStringLiteral("org.screenshotplus.ScreenshotPlus"),
-                                     QStringLiteral("/"),
-                                     QLatin1String(""),
-                                     method);
+    QDBusMessage m = QDBusMessage::createMethodCall(
+      QStringLiteral("org.screenshotplus.ScreenshotPlus"),
+      QStringLiteral("/"),
+      QStringLiteral("org.screenshotplus.ScreenshotPlus"),
+      method);
     return m;
 }
 
-void FlameshotDaemon::checkDBusConnection(const QDBusConnection& connection)
-{
-    if (!connection.isConnected()) {
-        AbstractLogger::error() << tr("Unable to connect via DBus");
-        qApp->exit(E_DBUSCONN);
-    }
-}
-
-void FlameshotDaemon::call(const QDBusMessage& m)
+FlameshotDaemon::DaemonResult FlameshotDaemon::call(const QDBusMessage& m)
 {
     QDBusConnection sessionBus = QDBusConnection::sessionBus();
-    checkDBusConnection(sessionBus);
-    sessionBus.call(m);
+    if (!sessionBus.isConnected()) {
+        // No session bus: the caller handles it locally (pin hosted
+        // by the CLI process, clipboard hosted until replaced).
+        AbstractLogger::error() << tr("Unable to connect via DBus");
+        return DaemonResult::Unreachable;
+    }
+    const QDBusMessage reply = sessionBus.call(m);
+    if (reply.type() == QDBusMessage::ErrorMessage) {
+        const QString errorName = reply.errorName();
+        if (errorName ==
+              QStringLiteral("org.freedesktop.DBus.Error.ServiceUnknown") ||
+            errorName ==
+              QStringLiteral("org.freedesktop.DBus.Error.NameHasNoOwner")) {
+            // No daemon owns the name (and auto-activation did not
+            // produce one), so the message was not delivered: fall
+            // back to this process. NoReply/Disconnected are NOT
+            // here: the daemon may already have received and acted
+            // on the message (pin/copy) before the ack was lost, so
+            // the result is unknown -- Failed below, never a local
+            // fallback that would duplicate it.
+            return DaemonResult::Unreachable;
+        }
+        AbstractLogger::error()
+          << tr("Screenshot+ daemon call failed: %1")
+               .arg(reply.errorMessage());
+        return DaemonResult::Failed;
+    }
+    const QList<QVariant> arguments = reply.arguments();
+    if (arguments.isEmpty() ||
+        arguments.constFirst().metaType() != QMetaType::fromType<bool>()) {
+        // An older daemon replies without the result: unknown is
+        // not success, and redoing it locally could duplicate a pin.
+        AbstractLogger::error()
+          << tr("Screenshot+ daemon did not confirm the copy/pin "
+                "result.");
+        return DaemonResult::Failed;
+    }
+    return arguments.constFirst().toBool() ? DaemonResult::Ok
+                                            : DaemonResult::Failed;
 }
 #endif
 
-#if defined(USE_KDSINGLEAPPLICATION) &&                                        \
-  (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
+#if defined(USE_KDSINGLEAPPLICATION)
 void FlameshotDaemon::messageReceivedFromSecondaryInstance(
   const QByteArray& message)
 {
-    // qDebug() << "Received message from second instance:" << message;
-
-    QByteArray messageCopy = message;
-    QBuffer buffer(&messageCopy);
-    buffer.open(QIODevice::ReadOnly);
-    QDataStream stream(&buffer);
-    QString methodCall;
-    stream >> methodCall;
-    // qDebug() << "Method:" << methodCall;
-
-    if (methodCall == QStringLiteral("attachPin")) {
-        QPixmap capture;
-        QRect geometry;
-        readPin(stream, capture, geometry);
-        // qDebug() << "Pixmap:" << capture;
-        // qDebug() << "Geometry:" << geometry;
-        if (!capture.isNull()) {
-            FlameshotDaemon::instance()->attachPin(capture, geometry);
-        } else {
-            qWarning() << "Received \"attachPin\" from second instance, but "
-                          "pixmap is empty!";
-        }
-    } else if (methodCall == QStringLiteral("attachScreenshotToClipboard")) {
-        QPixmap capture;
-        bool allowAutoSave = true;
-        stream >> capture;
-        if (!stream.atEnd()) {
-            stream >> allowAutoSave;
-        }
-        if (!capture.isNull()) {
-            FlameshotDaemon::instance()->attachScreenshotToClipboard(
-              capture, allowAutoSave);
-        } else {
-            qWarning() << "Received \"attachScreenshotToClipboard\" from "
-                          "second instance, but pixmap is empty!";
-        }
-    } else if (methodCall == (QStringLiteral("attachTextToClipboard"))) {
-        QString text;
-        QString notification;
-        stream >> text >> notification;
-        // qDebug() << "Text:" << text;
-        // qDebug() << "Notification:" << notification;
-        if (!text.isEmpty()) {
-            FlameshotDaemon::instance()->attachTextToClipboard(text,
-                                                               notification);
-        } else {
-            qWarning() << "Received \"attachTextToClipboard\" from second "
-                          "instance, but text is empty!";
-        }
-    } else {
-        qWarning() << "Received unknown message from second instance:"
-                   << message;
-    }
+    // Shared with the CLI-host path, including the result ack.
+    dispatchKdsaMessage(message);
 }
 #endif
 

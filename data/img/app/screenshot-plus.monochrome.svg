@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Screenshot+ monochrome logo -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="72" fill="#000000"/>
+  <rect x="64" y="64" width="384" height="384" rx="36" fill="#404040"/>
+  <g fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 104 H104 V150"/>
+    <path d="M362 104 H408 V150"/>
+    <path d="M104 362 V408 H150"/>
+    <path d="M408 362 V408 H362"/>
+  </g>
+  <path d="M386 196 A132 132 0 1 0 386 316" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+  <text x="118" y="302" font-family="Arial, Helvetica, sans-serif" font-size="112" font-weight="800" fill="#ffffff">Sr.s</text>
+  <g stroke="#ffffff" stroke-width="30" stroke-linecap="round">
+    <path d="M398 238 V322"/>
+    <path d="M356 280 H440"/>
+  </g>
+</svg>

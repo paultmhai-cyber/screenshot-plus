@@ -11,6 +11,7 @@
 #include "tools/capturetool.h"
 #include "tools/toolfactory.h"
 #include "utils/globalvalues.h"
+#include "utils/shortcuttext.h"
 
 #include <QCheckBox>
 #include <QCursor>
@@ -34,15 +35,14 @@ namespace {
 // key are recognised as duplicates.
 QKeySequence normalizedShortcut(const QString& shortcut)
 {
-    QString text = shortcut.trimmed();
+    QString text = normalizeShortcutText(shortcut);
     text.replace(QStringLiteral("Enter"), QStringLiteral("Return"));
     return QKeySequence(text);
 }
 
 bool isGlobalShortcutAction(const QString& shortcutName)
 {
-    return shortcutName == QStringLiteral("TAKE_SCREENSHOT") ||
-           shortcutName == QStringLiteral("SCREENSHOT_HISTORY");
+    return shortcutName == QStringLiteral("TAKE_SCREENSHOT");
 }
 
 } // namespace
@@ -275,7 +275,7 @@ void ShortcutsWidget::onShortcutCellClicked(int row, int col)
     if (isGlobalShortcutAction(shortcutName)) {
         // Apply immediately (unregister old -> set -> register per the
         // hotkey conflict guard) instead of waiting for the config file watcher;
-        // failures are reported by Flameshot itself.
+        // failures are reported by Screenshot+ itself.
         Flameshot::instance()->evaluateGlobalHotkey();
     }
 #endif

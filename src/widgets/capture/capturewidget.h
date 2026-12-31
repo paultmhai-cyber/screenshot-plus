@@ -196,6 +196,9 @@ private:
     QRect selectionRect() const;
     QPoint clampToSelection(const QPoint& pos) const;
     void clampObjectIntoSelection(CaptureTool* tool);
+    // Keep the text editor inside the selection while typing and
+    // sync the text anchor to where it actually sits.
+    void clampToolWidgetIntoSelection();
     void initSelection();
     void initShortcuts();
     void initButtons();

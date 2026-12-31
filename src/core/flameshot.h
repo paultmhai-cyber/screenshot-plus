@@ -77,6 +77,16 @@ public slots:
     void exportCapture(const QPixmap& p,
                        QRect& selection,
                        const CaptureRequest& req);
+    // False when the last export's copy/pin/save-path step really
+    // failed (not a user cancel), for CLI exit codes.
+    bool lastExportOk() const { return m_lastExportOk; }
+    // A partial export done outside exportCapture (GNOME Wayland
+    // save/copy in CaptureWidget::closeEvent) brackets itself with
+    // beginExport()/noteExportFailure() so the following
+    // exportCapture() for the remaining tasks does not reset
+    // lastExportOk and hide a hard failure from the CLI exit code.
+    void beginExport();
+    void noteExportFailure();
 
 private:
     Flameshot();
@@ -85,6 +95,8 @@ private:
     // class members
     static Origin m_origin;
     bool m_haveExternalWidget;
+    bool m_lastExportOk = true;
+    bool m_exportInProgress = false;
 
     QPointer<CaptureWidget> m_captureWindow;
     QPointer<MultiMonitorCaptureSession> m_captureSession;
@@ -98,7 +110,13 @@ public:
 
 private:
     void onWindowVisibilityChanged(QWindow::Visibility newVisibility);
+    // Validate + (re)register the global hotkey, as Windows does in
+    // evaluateGlobalHotkey(): a hand-edited bare "S" must never be
+    // registered system-wide, and a config change applies at once.
+    void applyMacGlobalHotkey();
     int m_dockIconVisibleCount = 0;
+    QString m_warnedInvalidShortcutMac;
+    QString m_warnedTakenShortcutMac;
 #endif
 
 #if (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
@@ -117,14 +135,57 @@ public:
 
 private:
     void setHotkeyYielded(bool yielded);
+    // Why a failure warning was raised, so a queued one can be
+    // revalidated before it is shown: a warning whose condition has
+    // already cleared (other app closed, shortcut fixed/registered)
+    // must not pop up stale, and must not offer Ctrl+Alt+X when the
+    // hotkey is no longer yielded.
+    enum class HotkeyWarningKind
+    {
+        Generic,     // historical fact (e.g. saving the new key failed)
+        Invalid,     // configured shortcut is not a valid global key
+        ApplyFailure,// changing/registering the configured key failed
+        Taken,       // another app holds the configured key
+        YieldFailure,// could not unregister while yielding
+    };
     void warnHotkeyConflict();
     void warnHotkeyTaken(const QString& shortcut);
-    void warnHotkeyFailure(const QString& title, const QString& text);
+    void warnHotkeyFailure(const QString& title,
+                           const QString& text,
+                           HotkeyWarningKind kind =
+                             HotkeyWarningKind::Generic,
+                           const QString& shortcut = QString());
+    bool hotkeyWarningStillApplies(HotkeyWarningKind kind,
+                                   const QString& shortcut) const;
+    void clearPendingHotkeyWarnings();
+    // Show a hotkey warning that arrived while another hotkey dialog
+    // was open. Suppressing it outright lost it forever on the paths
+    // that also stop polling (invalid shortcut, apply failure):
+    // nothing ever re-triggered the warning.
+    void flushPendingHotkeyWarning();
 
     QTimer* m_hotkeyPollTimer = nullptr;
     bool m_hotkeyYielded = false;
+    // True only while yielding is required but unregistering keeps
+    // failing. A queued YieldFailure warning is stale the moment
+    // this clears (other app gone, key changed, yield succeeded),
+    // even though the hotkey is registered again by then.
+    bool m_hotkeyYieldFailed = false;
     bool m_warnedForThisOtherAppRun = false;
     bool m_hotkeyDialogOpen = false;
+    // Warnings queued while a hotkey dialog was open. Conflict and
+    // failure warnings queue separately: latest-wins across both
+    // kinds silently dropped whichever came first, and nothing
+    // re-triggered it (its warned flag was already set). Each queued
+    // warning is revalidated when shown and cleared by
+    // evaluateGlobalHotkey() once its condition is gone.
+    bool m_pendingHotkeyConflict = false;
+    bool m_pendingHotkeyFailure = false;
+    HotkeyWarningKind m_pendingHotkeyFailureKind =
+      HotkeyWarningKind::Generic;
+    QString m_pendingHotkeyFailureShortcut;
+    QString m_pendingHotkeyWarningTitle;
+    QString m_pendingHotkeyWarningText;
     QString m_warnedTakenShortcut;
     QString m_warnedInvalidShortcut;
     QString m_warnedApplyFailureShortcut;

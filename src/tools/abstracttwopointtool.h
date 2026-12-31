@@ -26,7 +26,11 @@ public:
     void drawObjectSelection(QPainter& painter) override;
     int size() const override { return m_thickness; };
     const QColor& color() { return m_color; };
-    const std::pair<QPoint, QPoint> points() const { return m_points; };
+    const std::pair<QPoint, QPoint> points() const { return m_points; }
+    // Pull the second point back inside @p bounds. Ctrl-adjustment
+    // (45°/square) can push it outside the capture selection even
+    // though the mouse point itself was clamped.
+    void clampSecondPointTo(const QRect& bounds);;
     void paintMousePreview(QPainter& painter,
                            const CaptureContext& context) override;
 

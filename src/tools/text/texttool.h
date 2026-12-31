@@ -39,6 +39,15 @@ public:
     void paintMousePreview(QPainter& painter,
                            const CaptureContext& context) override;
     void move(const QPoint& pos) override;
+    // Wrap width from the capture selection (0 = unbounded). Kept in
+    // sync while editing so the committed object wraps exactly as
+    // the editor did, even after the selection is resized/moved.
+    // With limitToCommittedWidth (selection geometry changed after
+    // commit) the effective width only shrinks to the space now
+    // available and grows back at most to the committed width:
+    // narrowing the selection re-wraps instead of clipping, while
+    // widening it never un-wraps the committed shape.
+    void setWrapWidth(int width, bool limitToCommittedWidth = false);
     const QPoint* pos() override;
     void drawObjectSelection(QPainter& painter) override;
 
@@ -77,6 +86,10 @@ private:
     int m_size;
     QColor m_color;
     QRect m_textArea;
+    int m_wrapWidth = 0;
+    // Width the text was committed/edited at; the ceiling for
+    // re-wrapping when the selection geometry changes (0 = none).
+    int m_committedWrapWidth = 0;
     QPointer<TextWidget> m_widget;
     QPointer<TextConfig> m_confW;
     QPoint m_currentPos;

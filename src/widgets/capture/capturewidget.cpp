@@ -14,7 +14,10 @@
 #include "config/generalconf.h"
 #include "core/flameshot.h"
 #include "core/qguiappcurrentscreen.h"
+#include "tools/abstracttwopointtool.h"
 #include "tools/copy/copytool.h"
+#include "tools/text/texttool.h"
+#include "tools/text/textwidget.h"
 #include "utils/abstractlogger.h"
 #include "utils/dprscaling.h"
 #include "utils/dragrouting.h"
@@ -781,6 +784,9 @@ bool CaptureWidget::commitCurrentTool()
     if (m_activeTool) {
         flushSelectionChange();
         if (m_activeTool->type() == CaptureTool::TYPE_TEXT) {
+            // Anchor = where the (clamped) editor actually sits, so
+            // the committed text does not jump.
+            clampToolWidgetIntoSelection();
             // Measure the real text size first, clamp inside the
             // selection, only then draw -- drawing first and
             // clamping after left the screenshot showing the text
@@ -942,14 +948,65 @@ void CaptureWidget::closeEvent(QCloseEvent* event)
           desktopInfo.windowManager() == DesktopInfo::GNOME;
 
         if (needGnomeWorkaround && !m_clipboardWorkaroundDone) {
-            event->ignore();
-            m_clipboardWorkaroundDone = true;
-            m_context.request.removeTask(CaptureRequest::COPY);
-            AbstractLogger::info()
-              << "GNOME Wayland detected; keeping capture window alive until "
-                 "clipboard data is fetched.";
-            saveToClipboardGnomeWorkaround(pixmap(), this);
-            return;
+            // Save BEFORE the workaround copy, in this process:
+            // copying first meant a cancelled Copy+Save save dialog
+            // still left the image on the clipboard, and the
+            // save-after-copy setting was bypassed entirely. One
+            // pixmap instance throughout so the handshake outcome
+            // binds to the capture being copied.
+            const QPixmap capture = pixmap();
+            Flameshot::instance()->beginExport();
+            const bool saveRequested =
+              (m_context.request.tasks() & CaptureRequest::SAVE);
+            if (saveRequested) {
+                expectCopyAfterSave();
+                bool hardFailure = false;
+                if (m_context.request.path().isEmpty()) {
+                    saveToFilesystemGUI(capture, &hardFailure);
+                } else {
+                    saveToFilesystem(capture,
+                                     m_context.request.path(),
+                                     QString(),
+                                     &hardFailure);
+                }
+                if (hardFailure) {
+                    Flameshot::instance()->noteExportFailure();
+                }
+                m_context.request.removeTask(CaptureRequest::SAVE);
+            } else if (m_config.saveAfterCopy() &&
+                       !m_config.savePath().isEmpty()) {
+                bool hardFailure = false;
+                saveToFilesystem(capture,
+                                 m_config.savePath(),
+                                 QObject::tr("Capture saved to clipboard."),
+                                 &hardFailure);
+                if (hardFailure) {
+                    Flameshot::instance()->noteExportFailure();
+                }
+            }
+            bool allowAutoSave = true;
+            if (!takeCopySaveOutcome(capture, allowAutoSave)) {
+                // Save dialog cancelled: cancel the whole Copy+Save,
+                // copy nothing. Fall through to a normal close; the
+                // destructor export then has no SAVE/COPY left.
+                m_context.request.removeTask(CaptureRequest::COPY);
+                AbstractLogger() << QObject::tr("Copy+Save cancelled.");
+            } else {
+                event->ignore();
+                m_clipboardWorkaroundDone = true;
+                m_context.request.removeTask(CaptureRequest::COPY);
+                AbstractLogger::info()
+                  << "GNOME Wayland detected; keeping capture window alive "
+                     "until clipboard data is fetched.";
+                if (!saveToClipboardGnomeWorkaround(capture, this)) {
+                    Flameshot::instance()->noteExportFailure();
+                    // Fall through to a normal close; the destructor
+                    // export (remaining tasks only) must not reset
+                    // the failure, so the CLI exits non-zero.
+                } else {
+                    return;
+                }
+            }
         }
     }
 #endif
@@ -1067,7 +1124,16 @@ void CaptureWidget::paintEvent(QPaintEvent* paintEvent)
     }
 
     if (m_activeTool && m_mouseIsClicked) {
+        // Same selection clip as processPixmapWithTool(): the live
+        // preview (pixelate fringe included) stays inside the
+        // selection, matching the committed export.
+        painter.save();
+        const QRect sel = selectionRect();
+        if (!sel.isEmpty()) {
+            painter.setClipRect(sel);
+        }
         m_activeTool->process(painter, m_context.screenshot);
+        painter.restore();
     } else if (m_previewEnabled && activeButtonTool() &&
                m_activeButton->tool()->showMousePreview()) {
         m_activeButton->tool()->paintMousePreview(painter, m_context);
@@ -1079,13 +1145,13 @@ void CaptureWidget::paintEvent(QPaintEvent* paintEvent)
 
     if (!isActiveWindow()) {
         drawErrorMessage(
-          tr("Flameshot has lost focus. Keyboard shortcuts won't "
+          tr("Screenshot+ has lost focus. Keyboard shortcuts won't "
              "work until you click somewhere."),
           &painter);
     } else if (m_configError) {
         drawErrorMessage(ConfigHandler().errorMessage(), &painter);
     } else if (m_configErrorResolved) {
-        drawErrorMessage(tr("Configuration error resolved. Launch `flameshot "
+        drawErrorMessage(tr("Configuration error resolved. Launch `ScreenshotPlus "
                             "gui` again to apply it."),
                          &painter);
     }
@@ -1313,8 +1379,11 @@ void CaptureWidget::mousePressEvent(QMouseEvent* e)
     // mutates anything, or the stack order inverts.
     flushSelectionChange();
     m_startMove = false;
-    m_startMovePos = QPoint();
     m_mousePressedPos = e->pos();
+    // The move threshold is measured from the press point, not
+    // from the first move event (a single fast jump then never
+    // crossed it, and slow drags needed threshold + first step).
+    m_startMovePos = m_mousePressedPos;
     m_activeToolOffsetToMouseOnStart = QPoint();
     if (m_colorPicker->isVisible()) {
         updateCursor();
@@ -1453,7 +1522,11 @@ void CaptureWidget::mouseDoubleClickEvent(QMouseEvent* event)
                 m_panel->setToolWidget(m_activeTool->configurationWidget());
             }
         }
-    } else if (m_selection->geometry().contains(event->pos())) {
+    } else if (hasSelection() &&
+               m_selection->geometry().contains(event->pos())) {
+        // hasSelection(), not geometry alone: after cancel() the
+        // hidden selection kept its old geometry, and a double-click
+        // there copied the cancelled region.
         if ((event->button() == Qt::LeftButton) &&
             (m_config.copyOnDoubleClick())) {
             CopyTool copyTool;
@@ -1529,10 +1602,8 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
         // Move existing object (blur frames and number bubbles stay
         // movable while their own tool is active)
         if (!m_startMove) {
-            // Check for the minimal offset to start moving an object
-            if (m_startMovePos.isNull()) {
-                m_startMovePos = e->pos();
-            }
+            // Check for the minimal offset to start moving an object,
+            // measured from the press point (m_startMovePos).
             if ((e->pos() - m_startMovePos).manhattanLength() >
                 MOUSE_DISTANCE_TO_START_MOVING) {
                 m_startMove = true;
@@ -1541,10 +1612,16 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
         if (m_startMove) {
             QPointer<CaptureTool> activeTool =
               m_captureToolObjects.at(m_panel->activeLayerIndex());
-            if (m_activeToolOffsetToMouseOnStart.isNull()) {
+            if (!m_activeToolIsMoved) {
                 setCursor(Qt::ClosedHandCursor);
+                // Offset from the press point, not from wherever
+                // the threshold happened to cross: the object then
+                // follows the full drag instead of lagging behind
+                // the cursor by the threshold distance. (Guarded by
+                // m_activeToolIsMoved, not offset.isNull(): a press
+                // exactly on the object origin has offset (0,0).)
                 m_activeToolOffsetToMouseOnStart =
-                  e->pos() - *activeTool->pos();
+                  m_startMovePos - *activeTool->pos();
             }
             if (!m_activeToolIsMoved) {
                 // save state before movement for undo stack
@@ -1568,6 +1645,13 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
         m_context.mousePos = drawPos;
         if (m_adjustmentButtonPressed) {
             m_activeTool->drawMoveWithAdjustment(drawPos);
+            // The adjusted endpoint can land outside the selection
+            // (45° compensation on the other axis) even though the
+            // mouse point was clamped: pull it back to the border.
+            if (auto* twoPoint =
+                  dynamic_cast<AbstractTwoPointTool*>(m_activeTool.data())) {
+                twoPoint->clampSecondPointTo(selectionRect());
+            }
         } else {
             m_activeTool->drawMove(drawPos);
         }
@@ -2036,6 +2120,39 @@ void CaptureWidget::initSelection()
                     toolItem->move(*toolItem->pos() + delta);
                 }
                 clampObjectIntoSelection(toolItem);
+                if (auto* textTool =
+                      dynamic_cast<TextTool*>(toolItem.data());
+                    textTool && !newGeometry.isEmpty()) {
+                    // Committed text re-wraps to the space the new
+                    // selection leaves it (from its clamped anchor
+                    // to the right border, at most the selection
+                    // width): narrowing the selection below the
+                    // text width used to leave the old wrap width
+                    // in place, so the overflow was simply clipped
+                    // out of the exported area. The committed width
+                    // caps the result, so widening again restores
+                    // the committed shape instead of un-wrapping it.
+                    const int availableWidth = qMax(
+                      1,
+                      qMin(newGeometry.width(),
+                           newGeometry.right() + 1 -
+                             textTool->pos()->x()));
+                    textTool->setWrapWidth(availableWidth, true);
+                    // Re-wrapping grows the height: clamp again so
+                    // the taller text is pulled back inside instead
+                    // of spilling past the bottom border.
+                    clampObjectIntoSelection(toolItem);
+                }
+            }
+            if (auto* textWidget =
+                  dynamic_cast<TextWidget*>(m_toolWidget)) {
+                // The open editor follows a selection move and
+                // re-wraps on resize, instead of keeping stale
+                // bounds from when it was opened.
+                if (movedOnly && !delta.isNull()) {
+                    textWidget->move(textWidget->pos() + delta);
+                }
+                clampToolWidgetIntoSelection();
             }
             drawToolsData();
         }
@@ -2077,6 +2194,9 @@ void CaptureWidget::initSelection()
             return;
         }
         flushSelectionChange();
+        if (dynamic_cast<TextWidget*>(m_toolWidget)) {
+            clampToolWidgetIntoSelection();
+        }
         if (m_selection->isVisibleTo(this)) {
             if (!m_selection->geometry().isEmpty()) {
                 m_lastSelectionGeometry =
@@ -2121,10 +2241,13 @@ void CaptureWidget::initSelection()
         initialSelection.setBottom(initialSelection.bottom() / scale);
         initialSelection.setLeft(initialSelection.left() / scale);
         initialSelection.setRight(initialSelection.right() / scale);
+        // A preset/last region from another monitor layout must not
+        // start partly or wholly outside this capture.
+        initialSelection = initialSelection.normalized().intersected(rect());
     }
     m_selection->setGeometry(initialSelection);
-    m_selection->setVisible(!initialSelection.isNull());
-    if (!initialSelection.isNull()) {
+    m_selection->setVisible(!initialSelection.isEmpty());
+    if (!initialSelection.isEmpty()) {
         m_context.selection = extendedRect(m_selection->geometry());
         emit m_selection->geometrySettled();
     }
@@ -2265,26 +2388,12 @@ void CaptureWidget::handleToolSignal(CaptureTool::Request r)
                 makeChild(m_toolWidget);
                 m_context.mousePos = clampToSelection(m_context.mousePos);
                 m_toolWidget->move(m_context.mousePos);
+                // Bounds before show: showEvent/adjustSize then
+                // keeps the editor inside the selection from the
+                // first keystroke, anchor in sync.
+                clampToolWidgetIntoSelection();
                 m_toolWidget->show();
-                // Keep the editor inside the selection as far as its
-                // size allows, and keep mousePos (the text anchor)
-                // in sync with where it actually landed.
-                const QRect sel = selectionRect();
-                if (!sel.isEmpty()) {
-                    QPoint p = m_toolWidget->pos();
-                    p.setX(qBound(sel.left(),
-                                  p.x(),
-                                  qMax(sel.left(),
-                                       sel.right() + 1 -
-                                         m_toolWidget->width())));
-                    p.setY(qBound(sel.top(),
-                                  p.y(),
-                                  qMax(sel.top(),
-                                       sel.bottom() + 1 -
-                                         m_toolWidget->height())));
-                    m_toolWidget->move(p);
-                    m_context.mousePos = p;
-                }
+                clampToolWidgetIntoSelection();
                 m_toolWidget->setFocus();
             }
             break;
@@ -2367,6 +2476,9 @@ void CaptureWidget::onToolSizeChanged(int t)
     if (activeButtonToolType() == CaptureTool::NONE ||
         activeButtonToolType() == CaptureTool::TYPE_MOVESELECTION) {
         // No drawing tool: do not write into any size bucket.
+        // Resync both sliders to the real current size so neither
+        // keeps showing the rejected value.
+        updateStyleBar();
         return;
     }
     m_context.toolSize = t;
@@ -2395,6 +2507,7 @@ void CaptureWidget::onToolSizeChanged(int t)
             clampObjectIntoSelection(m_activeTool);
             if (m_toolWidget && m_activeTool->pos()) {
                 m_toolWidget->move(*m_activeTool->pos());
+                clampToolWidgetIntoSelection();
             }
             drawToolsData();
         }
@@ -2820,6 +2933,13 @@ void CaptureWidget::processPixmapWithTool(QPixmap* pixmap, CaptureTool* tool)
 {
     QPainter painter(pixmap);
     painter.setRenderHint(QPainter::Antialiasing);
+    // Annotations live inside the capture selection only. The clip
+    // also tells PixelateTool where the selection border is, so its
+    // fringe sampling never reads pixels outside the selection.
+    const QRect sel = selectionRect();
+    if (!sel.isEmpty()) {
+        painter.setClipRect(sel);
+    }
     tool->process(painter, *pixmap);
 }
 
@@ -2928,6 +3048,43 @@ void CaptureWidget::clampObjectIntoSelection(CaptureTool* tool)
     }
 }
 
+void CaptureWidget::clampToolWidgetIntoSelection()
+{
+    if (!m_toolWidget) {
+        return;
+    }
+    const QRect sel = selectionRect();
+    if (sel.isEmpty()) {
+        return;
+    }
+    if (auto* textWidget = dynamic_cast<TextWidget*>(m_toolWidget)) {
+        // Bounds first: adjustSize() caps/shifts the editor inside
+        // the selection as the text grows.
+        textWidget->setBoundsRect(sel);
+    }
+    QPoint p = m_toolWidget->pos();
+    p.setX(qBound(sel.left(),
+                  p.x(),
+                  qMax(sel.left(), sel.right() + 1 - m_toolWidget->width())));
+    p.setY(qBound(sel.top(),
+                  p.y(),
+                  qMax(sel.top(),
+                       sel.bottom() + 1 - m_toolWidget->height())));
+    m_toolWidget->move(p);
+    // The anchor follows the editor, so committing does not jump
+    // the text back to the unclamped position.
+    m_context.mousePos = p;
+    if (m_activeTool && m_activeTool->type() == CaptureTool::TYPE_TEXT) {
+        m_activeTool->move(p);
+        if (auto* textTool = dynamic_cast<TextTool*>(m_activeTool.data())) {
+            if (auto* textWidget =
+                  dynamic_cast<TextWidget*>(m_toolWidget)) {
+                textTool->setWrapWidth(textWidget->availableWidth());
+            }
+        }
+    }
+}
+
 void CaptureWidget::hidePanelsExcept(QWidget* keep, bool includeUtility)
 {
     // Colour / Hình / Bút panels share the same spot beside the
@@ -2961,6 +3118,9 @@ void CaptureWidget::showUtilityPanel()
     hidePanelsExcept(m_panel, true);
     m_panel->show();
     m_panel->raise();
+    // Sync size range/value/enabled for the side panel being shown
+    // (disabled with no tool / Move and no selected object).
+    updateStyleBar();
 }
 
 void CaptureWidget::initStyleBar()
@@ -3056,6 +3216,25 @@ void CaptureWidget::updateStyleBar()
     const CaptureTool::Type sizeType =
       editingObject ? selectedObject->type() : t;
     const bool isPixelate = sizeType == CaptureTool::TYPE_PIXELATE;
+    // Nothing to size with no tool / the Move tool and no selected
+    // object: disable both sliders instead of letting a drag snap
+    // back (style bar) or stick at a phantom size (side panel).
+    const bool hasSizeTarget =
+      editingObject || (t != CaptureTool::NONE &&
+                        t != CaptureTool::TYPE_MOVESELECTION);
+    if (m_sizeSlider) {
+        m_sizeSlider->setEnabled(hasSizeTarget);
+        // Resync value/range here, before the early return below
+        // hides the bar for NONE/Move: onToolSizeChanged() relies on
+        // updateStyleBar() to undo a rejected slider value, and the
+        // resync further down never ran on that path, leaving the
+        // hidden slider showing the rejected size. Signal-blocked
+        // and the bar stays hidden, so nothing flashes.
+        const QSignalBlocker blocker(m_sizeSlider);
+        const int maxSize = isPixelate ? maxPixelateSize : maxToolSize;
+        m_sizeSlider->setRange(1, maxSize);
+        m_sizeSlider->setValue(qBound(1, currentToolSize(), maxSize));
+    }
     if (m_sidePanel) {
         // Range first, then the real current size: emitting the
         // size before widening the range clamped it to the old
@@ -3065,6 +3244,7 @@ void CaptureWidget::updateStyleBar()
         m_sidePanel->setToolSizeRange(isPixelate ? maxPixelateSize
                                                  : maxToolSize);
         m_sidePanel->onToolSizeChanged(currentToolSize());
+        m_sidePanel->setToolSizeEnabled(hasSizeTarget);
     }
     if ((!drawingTool && !m_styleBarForcedColor && !editingObject) ||
         !hasSelection()) {
@@ -3538,6 +3718,11 @@ void CaptureWidget::cancel()
     }
     m_selectionHiddenWhileUnarmed = false;
     m_selection->hide();
+    // Forget the cancelled frame entirely: leaving its geometry and
+    // the context selection in place let a later double-click (or
+    // Enter) export the cancelled region as if it still existed.
+    m_selection->setGeometry(QRect());
+    m_context.selection = QRect();
     emit m_selection->geometrySettled();
 }
 

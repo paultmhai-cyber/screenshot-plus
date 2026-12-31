@@ -106,6 +106,15 @@ private:
     QPoint m_handleOffset;
 
     QPoint m_dragStartPos;
+    // Move-drag anchor: frame top-left and real (unclamped) mouse
+    // position at the start of a CENTER drag. Each move recomputes
+    // the frame from this anchor, so overshoot past the capture
+    // border is remembered instead of being lost when the frame
+    // clamps; dragging back only moves the frame once the mouse
+    // has retraced the overshoot.
+    QPoint m_moveAnchorTopLeft;
+    QPoint m_moveAnchorMousePos;
+    bool m_moveAnchorValid = false;
     SideType m_activeSide;
     // Side recorded on press while mouse was ignored (object
     // selected); restored if the press deselects the object, so the

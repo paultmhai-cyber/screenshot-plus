@@ -15,7 +15,6 @@ void CaptureToolObjects::append(const QPointer<CaptureTool>& captureTool)
 {
     if (!captureTool.isNull()) {
         m_captureToolObjects.append(captureTool->copy(captureTool->parent()));
-        m_imageCache.clear();
     }
 }
 
@@ -26,7 +25,6 @@ void CaptureToolObjects::insert(int index,
         index <= m_captureToolObjects.size()) {
         m_captureToolObjects.insert(index,
                                     captureTool->copy(captureTool->parent()));
-        m_imageCache.clear();
     }
 }
 
@@ -57,7 +55,6 @@ void CaptureToolObjects::removeAt(int index)
 {
     if (index >= 0 && index < m_captureToolObjects.size()) {
         m_captureToolObjects.removeAt(index);
-        m_imageCache.clear();
     }
 }
 
@@ -86,56 +83,50 @@ int CaptureToolObjects::findWithRadius(QPainter& painter,
                                        const QPoint& pos,
                                        int radius)
 {
-    int index = m_captureToolObjects.size() - 1;
-    bool useCache = true;
-    m_imageCache.clear();
-    if (m_imageCache.size() != m_captureToolObjects.size() && index >= 0) {
-        // TODO - is not optimal and cache will be used just after first tool
-        // object selecting
-        m_imageCache.clear();
-        useCache = false;
-    }
-    for (; index >= 0; --index) {
-        int currentRadius = radius;
-        QImage image;
+    for (int index = m_captureToolObjects.size() - 1; index >= 0; --index) {
         auto toolItem = m_captureToolObjects.at(index);
-        if (useCache) {
-            image = m_imageCache.at(index);
-        } else {
-            // create transparent image in memory and draw toolItem on it
-            toolItem->drawSearchArea(painter, pixmap);
-
-            // get color at mouse clicked position in area +/- currentRadius
-            image = pixmap.toImage();
-            m_imageCache.insert(0, image);
+        if (!toolItem) {
+            continue;
         }
-
+        int currentRadius = radius;
         if (toolItem->type() == CaptureTool::TYPE_TEXT) {
             if (currentRadius > SEARCH_RADIUS_NEAR) {
-                // Text already has a big currentRadius and no need to search
-                // with a bit bigger currentRadius than
-                // SEARCH_RADIUS_TEXT_HANDICAP + SEARCH_RADIUS_NEAR
+                // Text was already searched with the wider handicap
+                // radius in the near pass; skip it here WITHOUT
+                // drawing it, so its pixels cannot contaminate the
+                // object underneath in this far pass.
                 continue;
             }
-
-            // Text has spaces inside to need to take a bigger currentRadius for
-            // text objects search
+            // Text has spaces inside, so search it with a bigger radius.
             currentRadius += SEARCH_RADIUS_TEXT_HANDICAP;
         }
+        // Isolate each object: clear the search pixmap and restore
+        // painter state between objects, otherwise pixels (and pen /
+        // clip state) from the object above leak into the search for
+        // the object below and it matches where it was never drawn.
+        pixmap.fill(Qt::transparent);
+        painter.save();
+        toolItem->drawSearchArea(painter, pixmap);
+        painter.restore();
+        const QImage image = pixmap.toImage();
 
-        for (int x = pos.x() - currentRadius; x <= pos.x() + currentRadius;
-             ++x) {
-            for (int y = pos.y() - currentRadius; y <= pos.y() + currentRadius;
-                 ++y) {
-                QRgb rgb = image.pixel(x, y);
-                if (rgb != 0) {
-                    // object was found, return it index (layer index)
+        // Clamp the search window into the image: pos can sit on or
+        // outside an edge (click at the capture border), and
+        // QImage::pixel() outside the rect is undefined behaviour.
+        const QRect searchRect =
+          QRect(pos.x() - currentRadius,
+                pos.y() - currentRadius,
+                currentRadius * 2 + 1,
+                currentRadius * 2 + 1)
+            .intersected(image.rect());
+        for (int x = searchRect.left(); x <= searchRect.right(); ++x) {
+            for (int y = searchRect.top(); y <= searchRect.bottom(); ++y) {
+                if (image.pixel(x, y) != 0) {
                     return index;
                 }
             }
         }
     }
-    // no object at current pos found
     return -1;
 }
 

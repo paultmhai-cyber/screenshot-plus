@@ -1,6 +1,7 @@
 #include "valuehandler.h"
 #include "tools/capturetool.h"
 #include "utils/confighandler.h"
+#include "utils/shortcuttext.h"
 #include "utils/screengrabber.h"
 #include "widgets/colorpickerwidget.h"
 
@@ -208,7 +209,10 @@ KeySequence::KeySequence(const QKeySequence& fallback)
 
 bool KeySequence::check(const QVariant& val)
 {
-    QString str = val.toString();
+    // Whitespace is stripped first: " Ctrl + Alt + S " is that
+    // shortcut, and an all-whitespace value is a disabled shortcut,
+    // neither is a configuration error.
+    const QString str = normalizeShortcutText(val.toString());
     if (!str.isEmpty() && QKeySequence(str).toString().isEmpty()) {
         return false;
     }
@@ -227,7 +231,7 @@ QString KeySequence::expected()
 
 QVariant KeySequence::representation(const QVariant& val)
 {
-    QString str(val.toString());
+    QString str = normalizeShortcutText(val.toString());
     if (QKeySequence(str) == QKeySequence(Qt::Key_Return)) {
         return QStringLiteral("Enter");
     }
@@ -236,7 +240,7 @@ QVariant KeySequence::representation(const QVariant& val)
 
 QVariant KeySequence::process(const QVariant& val)
 {
-    QString str(val.toString());
+    QString str = normalizeShortcutText(val.toString());
     if (str == "Enter") {
         return QKeySequence(Qt::Key_Return).toString();
     }
@@ -310,7 +314,10 @@ bool ButtonList::check(const QVariant& val)
     using CTB = CaptureToolButton;
     auto allButtons = CTB::getIterableButtonTypes();
     for (int btn : val.value<QList<int>>()) {
-        if (!allButtons.contains(static_cast<BType>(btn))) {
+        // 7 was TYPE_IMAGEUPLOADER (removed with upload): a legacy
+        // buttons list carrying it is tolerated and filtered out
+        // in process(), not a config error.
+        if (btn != 7 && !allButtons.contains(static_cast<BType>(btn))) {
             return false;
         }
     }
@@ -358,8 +365,12 @@ QList<CaptureTool::Type> ButtonList::fromIntList(const QList<int>& l)
 {
     QList<CaptureTool::Type> buttons;
     buttons.reserve(l.size());
+    const auto allButtons = CaptureToolButton::getIterableButtonTypes();
     for (auto const i : l) {
-        buttons << static_cast<CaptureTool::Type>(i);
+        const auto type = static_cast<CaptureTool::Type>(i);
+        if (allButtons.contains(type)) {
+            buttons << type;
+        }
     }
     return buttons;
 }
@@ -380,10 +391,12 @@ bool ButtonList::normalizeButtons(QList<int>& buttons)
       toIntList(CaptureToolButton::getIterableButtonTypes());
 
     bool hasChanged = false;
-    for (int i = 0; i < buttons.size(); i++) {
+    for (int i = 0; i < buttons.size();) {
         if (!listTypesInt.contains(buttons.at(i))) {
             buttons.removeAt(i);
             hasChanged = true;
+        } else {
+            ++i;
         }
     }
     return hasChanged;

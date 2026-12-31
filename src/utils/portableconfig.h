@@ -9,8 +9,12 @@
 // be unit-tested with plain QtCore.
 //
 // Portable mode is on when the executable's directory contains a marker
-// file `portable.ini` or an existing `screenshot-plus.ini` (or the build
-// was compiled as the portable package), AND that directory is writable.
+// file `portable.ini`, an existing `screenshot-plus.ini`, or a legacy
+// `flameshot.ini` from previous portable builds (migrated once by
+// configFilePath()), AND that directory is writable. The portable ZIP
+// ships the marker; deleting the marker and both config files opts
+// back into per-user settings even in that build, as the marker file
+// and README promise.
 // Otherwise the caller must fall back to the per-user config location
 // (AppData on Windows) so the installer build behaves as before.
 namespace PortableConfig {
@@ -20,15 +24,13 @@ namespace PortableConfig {
 // Program Files or onto read-only media must fall back to AppData.
 bool directoryIsWritable(const QString& directoryPath);
 
-bool isPortableDirectory(const QString& directoryPath,
-                         bool compiledPortable = false);
+bool isPortableDirectory(const QString& directoryPath);
 
 // Full path of the config file to use beside the executable, or an empty
 // string when portable mode is off / the directory is not writable.
 // Migrates a legacy `flameshot.ini` (previous portable builds) to
 // `screenshot-plus.ini` on first use.
-QString configFilePath(const QString& directoryPath,
-                       bool compiledPortable = false);
+QString configFilePath(const QString& directoryPath);
 
 // Turn the stored savePath value into a directory usable on THIS machine.
 // Relative paths resolve against the executable directory (so a folder

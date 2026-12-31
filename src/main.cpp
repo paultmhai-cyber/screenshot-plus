@@ -28,6 +28,7 @@
 #endif
 
 #include <QApplication>
+#include <QDataStream>
 #include <QDir>
 #include <QLibraryInfo>
 #include <QNetworkProxyFactory>
@@ -69,17 +70,19 @@ int requestCaptureAndWait(const CaptureRequest& req)
     flameshot->requestCapture(req);
     QObject::connect(
       flameshot, &Flameshot::captureTaken, qApp, [&](const QPixmap&) {
-#if defined(Q_OS_MACOS)
-          // Only useful on MacOS because each instance hosts its own widgets
-          if (!FlameshotDaemon::isThisInstanceHostingWidgets()) {
-              qApp->exit(0);
-          }
-#else
-        // if this instance is not daemon, make sure it exit after capture finish
-        if (FlameshotDaemon::instance() == nullptr && !Flameshot::instance()->haveExternalWidget()) {
-            qApp->exit(E_OK);
+        // Exit after the capture unless this process is hosting a
+        // pin (closing the last pin quits, subject to
+        // autoCloseIdleDaemon), hosting the Linux clipboard
+        // selection (exiting would lose the copy), or an external
+        // widget. instance() must not gate this: on macOS it
+        // auto-starts, so it is never null and CLI captures hung.
+        // A real copy/pin/save failure exits non-zero.
+        if (!FlameshotDaemon::isThisInstanceHostingWidgets() &&
+            !FlameshotDaemon::isHostingClipboardLocally() &&
+            !Flameshot::instance()->haveExternalWidget()) {
+            qApp->exit(Flameshot::instance()->lastExportOk() ? E_OK
+                                                             : E_GENERAL);
         }
-#endif
       });
     QObject::connect(flameshot, &Flameshot::captureFailed, qApp, []() {
         AbstractLogger::Target logTarget = static_cast<AbstractLogger::Target>(
@@ -93,9 +96,10 @@ int requestCaptureAndWait(const CaptureRequest& req)
     return qApp->exec();
 }
 
-QSharedMemory* guiMutexLock()
+QSharedMemory* guiMutexLock(const QString& suffix = QString())
 {
-    QString key = "org.screenshotplus.ScreenshotPlus-" APP_VERSION;
+    QString key =
+      "org.screenshotplus.ScreenshotPlus-" APP_VERSION + suffix;
     auto* shm = new QSharedMemory(key);
 #ifdef Q_OS_UNIX
     // Destroy shared memory if the last instance crashed on Unix
@@ -150,11 +154,11 @@ void configureTranslation(QTranslator& translator, QTranslator& qtTranslator)
         if (ConfigHandler().uiLanguage() == QStringLiteral("auto")) {
             QLocale l;
             qWarning() << QStringLiteral(
-                            "No Flameshot translation found for %1")
+                            "No Screenshot+ translation found for %1")
                             .arg(l.uiLanguages().join(", "));
         } else {
             qWarning() << QStringLiteral(
-                            "No Flameshot translation found for %1")
+                            "No Screenshot+ translation found for %1")
                             .arg(ConfigHandler().uiLanguage());
         }
     }
@@ -225,10 +229,12 @@ int main(int argc, char* argv[])
     QCoreApplication::setApplicationVersion(APP_VERSION);
     QCoreApplication::setApplicationName(QStringLiteral("ScreenshotPlus"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Screenshot+"));
+    QGuiApplication::setDesktopFileName(
+      QStringLiteral("org.screenshotplus.ScreenshotPlus"));
     QCoreApplication::setOrganizationName(QStringLiteral("ScreenshotPlus"));
     QNetworkProxyFactory::setUseSystemConfiguration(true);
 
-    // no arguments, just launch Flameshot
+    // no arguments, just launch Screenshot+ (daemon/tray)
     if (argc == 1) {
         QApplication app(argc, argv);
         configureTranslation(translator, qtTranslator);
@@ -243,7 +249,29 @@ int main(int argc, char* argv[])
 
         if (!kdsa.isPrimaryInstance() &&
             !ConfigHandler().allowMultipleGuiInstances()) {
+            // Second GUI/daemon launch: tell the running daemon
+            // instead of silently vanishing.
+            QByteArray message;
+            QDataStream messageStream(&message, QIODevice::WriteOnly);
+            messageStream << QStringLiteral("activateDaemon");
+            kdsa.sendMessage(message);
             return 0; // Quit
+        }
+#else
+        // USE_KDSINGLEAPPLICATION=OFF: no daemon channel (copy/pin
+        // fall back to the CLI process itself), but still refuse a
+        // second daemon/tray. Separate key from the gui mutex so a
+        // running daemon never blocks `gui` captures.
+        if (!ConfigHandler().allowMultipleGuiInstances()) {
+            auto* daemonMutex = guiMutexLock(QStringLiteral("-daemon"));
+            if (!daemonMutex) {
+                return 0; // Quit
+            }
+            QObject::connect(
+              qApp, &QCoreApplication::aboutToQuit, qApp, [daemonMutex]() {
+                  daemonMutex->detach();
+                  delete daemonMutex;
+              });
         }
 #endif
 
@@ -251,8 +279,7 @@ int main(int argc, char* argv[])
         auto c = Flameshot::instance();
         FlameshotDaemon::start();
 
-#if defined(USE_KDSINGLEAPPLICATION) &&                                        \
-  (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
+#if defined(USE_KDSINGLEAPPLICATION)
         if (kdsa.isPrimaryInstance()) {
             QObject::connect(
               &kdsa,
@@ -266,11 +293,21 @@ int main(int argc, char* argv[])
         new FlameshotDBusAdapter(c);
         QDBusConnection dbus = QDBusConnection::sessionBus();
         if (!dbus.isConnected()) {
+            // No session bus (bare startx, tiling WM): the daemon
+            // still runs -- tray/hotkey captures work, and CLI
+            // copy/pin fall back to hosting in the CLI process.
+            // Exiting here left no daemon at all.
             AbstractLogger::error()
               << QObject::tr("Unable to connect via DBus");
+        } else {
+            dbus.registerObject(QStringLiteral("/"), c);
+            if (!dbus.registerService(
+                  QStringLiteral("org.screenshotplus.ScreenshotPlus")) &&
+                !ConfigHandler().allowMultipleGuiInstances()) {
+                // Another daemon already owns the service name.
+                return 0;
+            }
         }
-        dbus.registerObject(QStringLiteral("/"), c);
-        dbus.registerService(QStringLiteral("org.screenshotplus.ScreenshotPlus"));
 #endif
         return qApp->exec();
     }
@@ -285,7 +322,7 @@ int main(int argc, char* argv[])
     // Add description
     parser.setDescription(
       QObject::tr("Powerful yet simple to use screenshot software."));
-    parser.setGeneralErrorMessage(QObject::tr("See") + " flameshot --help.");
+    parser.setGeneralErrorMessage(QObject::tr("See") + " ScreenshotPlus --help.");
     // Arguments
     CommandArgument fullArgument(
       QStringLiteral("full"),
@@ -296,7 +333,7 @@ int main(int argc, char* argv[])
       QStringLiteral("gui"),
       QObject::tr("Start a manual capture in GUI mode."));
     CommandArgument configArgument(QStringLiteral("config"),
-                                   QObject::tr("Configure") + " flameshot.");
+                                   QObject::tr("Configure") + " Screenshot+.");
     CommandArgument screenArgument(
       QStringLiteral("screen"),
       QObject::tr("Capture a screenshot of the specified monitor."));
@@ -383,14 +420,21 @@ int main(int argc, char* argv[])
 
     const QString delayErr =
       QObject::tr("Invalid delay, it must be a number greater than 0");
-    const QString numberErr =
-      QObject::tr("Invalid screen number, it must be non negative");
+    const QString numberErr = QObject::tr(
+      "Invalid screen number, it must be -1 or non negative");
     const QString regionErr = QObject::tr(
       "Invalid region, use 'WxH+X+Y' or 'all' or 'screen0/screen1/...'.");
     auto numericChecker = [](const QString& delayValue) -> bool {
         bool ok;
         int value = delayValue.toInt(&ok);
         return ok && value >= 0;
+    };
+    // -1 is the documented default (screen containing the cursor),
+    // so it must be accepted explicitly too; below -1 is invalid.
+    auto screenNumberChecker = [](const QString& numberValue) -> bool {
+        bool ok;
+        int value = numberValue.toInt(&ok);
+        return ok && value >= -1;
     };
     auto regionChecker = [](const QString& region) -> bool {
         Region valueHandler;
@@ -427,7 +471,7 @@ int main(int argc, char* argv[])
     autostartOption.addChecker(booleanChecker, booleanErr);
     notificationOption.addChecker(booleanChecker, booleanErr);
     showHelpOption.addChecker(booleanChecker, booleanErr);
-    screenNumberOption.addChecker(numericChecker, numberErr);
+    screenNumberOption.addChecker(screenNumberChecker, numberErr);
 
     // Relationships
     parser.AddArgument(guiArgument);
@@ -468,9 +512,12 @@ int main(int argc, char* argv[])
                         contrastColorOption,
                         checkOption },
                       configArgument);
-    // Parse
+    // Parse. A syntax error (unknown subcommand/option, missing or
+    // invalid value) must exit non-zero; valid --help/--version parse
+    // successfully and still exit 0 below.
     if (!parser.parse(qApp->arguments())) {
-        goto finish;
+        delete qApp;
+        return E_GENERAL;
     }
 
     // PROCESS DATA
@@ -578,9 +625,9 @@ int main(int argc, char* argv[])
         reinitializeAsQApplication(argc, argv, translator, qtTranslator);
 
         QString numberStr = parser.value(screenNumberOption);
-        // Option values
-        int screenNumber =
-          numberStr.startsWith(QLatin1String("-")) ? -1 : numberStr.toInt();
+        // Option values. The checker guarantees -1 (default, screen
+        // containing the cursor) or a non-negative screen number.
+        int screenNumber = numberStr.toInt();
         QString path = parser.value(pathOption);
         if (!path.isEmpty()) {
             path = QDir(path).absolutePath();
@@ -605,7 +652,7 @@ int main(int argc, char* argv[])
                 AbstractLogger::error()
                   << "The 'screen' command does not support "
                      "'--region screen<N>'.\n"
-                     "See flameshot --help.\n";
+                     "See ScreenshotPlus --help.\n";
                 exit(1);
             }
             req.setInitialSelection(Region().value(region).toRect());

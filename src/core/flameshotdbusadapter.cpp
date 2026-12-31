@@ -16,18 +16,19 @@ void FlameshotDBusAdapter::captureScreen()
     Flameshot::instance()->gui(CaptureRequest(CaptureRequest::GRAPHICAL_MODE));
 }
 
-void FlameshotDBusAdapter::attachScreenshotToClipboard(const QByteArray& data)
+bool FlameshotDBusAdapter::attachScreenshotToClipboard(const QByteArray& data)
 {
-    FlameshotDaemon::instance()->attachScreenshotToClipboard(data);
+    return FlameshotDaemon::instance()->attachScreenshotToClipboard(data);
 }
 
-void FlameshotDBusAdapter::attachTextToClipboard(const QString& text,
+bool FlameshotDBusAdapter::attachTextToClipboard(const QString& text,
                                                  const QString& notification)
 {
-    FlameshotDaemon::instance()->attachTextToClipboard(text, notification);
+    return FlameshotDaemon::instance()->attachTextToClipboard(text,
+                                                              notification);
 }
 
-void FlameshotDBusAdapter::attachPin(const QByteArray& data)
+bool FlameshotDBusAdapter::attachPin(const QByteArray& data)
 {
-    FlameshotDaemon::instance()->attachPin(data);
+    return FlameshotDaemon::instance()->attachPin(data);
 }

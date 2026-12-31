@@ -5,6 +5,10 @@
 #include "tools/text/textconfig.h"
 #include "tools/text/textwidget.h"
 #include "utils/confighandler.h"
+#include "utils/textwrap.h"
+
+#include <QTextLayout>
+#include <QTextOption>
 
 #define BASE_POINT_SIZE 8
 #define MAX_INFO_LENGTH 24
@@ -34,6 +38,8 @@ void TextTool::copyParams(const TextTool* from, TextTool* to)
     to->m_size = from->m_size;
     to->m_color = from->m_color;
     to->m_textArea = from->m_textArea;
+    to->m_wrapWidth = from->m_wrapWidth;
+    to->m_committedWrapWidth = from->m_committedWrapWidth;
     to->m_currentPos = from->m_currentPos;
 }
 
@@ -59,7 +65,30 @@ bool TextTool::showMousePreview() const
 
 QRect TextTool::boundingRect() const
 {
-    return m_textArea;
+    if (m_text.isEmpty()) {
+        return m_textArea;
+    }
+    return QRect(m_textArea.topLeft(),
+                 TextWrap::layoutSize(m_font, m_text, m_wrapWidth, m_alignment));
+}
+
+void TextTool::setWrapWidth(int width, bool limitToCommittedWidth)
+{
+    width = qMax(0, width);
+    if (limitToCommittedWidth) {
+        if (m_committedWrapWidth > 0) {
+            width = qMin(width, m_committedWrapWidth);
+        }
+    } else {
+        // Editing (or committing from the editor) redefines the
+        // committed width the selection may later shrink from.
+        m_committedWrapWidth = width;
+    }
+    m_wrapWidth = width;
+    if (!m_text.isEmpty()) {
+        m_textArea.setSize(
+          TextWrap::layoutSize(m_font, m_text, m_wrapWidth, m_alignment));
+    }
 }
 
 QIcon TextTool::icon(const QColor& background, bool inEditor) const
@@ -205,20 +234,39 @@ void TextTool::process(QPainter& painter, const QPixmap& pixmap)
     if (m_text.isEmpty()) {
         return;
     }
-    const int val = 5;
+    // Wrap exactly as the editor did (same shared layout, same wrap
+    // width from the selection): no overflow past the selection, no
+    // clipped lines, no jump on commit.
+    m_textArea.setSize(
+      TextWrap::layoutSize(m_font, m_text, m_wrapWidth, m_alignment));
     QFont orig_font = painter.font();
     QPen orig_pen = painter.pen();
-    QFontMetrics fm(m_font);
-    QSize fontsize(fm.boundingRect(QRect(), 0, m_text).size());
-    fontsize.setWidth(fontsize.width() + val * 2);
-    fontsize.setHeight(fontsize.height() + val * 2);
-    m_textArea.setSize(fontsize);
-    // draw text
     painter.setFont(m_font);
     painter.setPen(m_color);
     if (!editMode()) {
-        painter.drawText(
-          m_textArea + QMargins(-val, -val, val, val), m_alignment, m_text);
+        const int contentWidth =
+          qMax(1, m_textArea.width() - 2 * TextWrap::kPadding);
+        qreal y = m_textArea.top() + TextWrap::kPadding;
+        for (const QString& paragraph : m_text.split('\n')) {
+            QTextLayout layout(paragraph, m_font);
+            QTextOption option;
+            option.setAlignment(m_alignment);
+            option.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+            layout.setTextOption(option);
+            layout.beginLayout();
+            while (true) {
+                QTextLine line = layout.createLine();
+                if (!line.isValid()) {
+                    break;
+                }
+                line.setLineWidth(contentWidth);
+                line.setPosition(
+                  QPointF(m_textArea.left() + TextWrap::kPadding, y));
+                y += line.height();
+            }
+            layout.endLayout();
+            layout.draw(&painter, QPointF(0, 0));
+        }
     }
     painter.setFont(orig_font);
     painter.setPen(orig_pen);
@@ -250,7 +298,11 @@ void TextTool::drawEnd(const QPoint& point)
 
 void TextTool::drawMove(const QPoint& point)
 {
-    m_widget->move(point);
+    if (m_widget != nullptr) {
+        m_widget->move(point);
+        m_textArea.moveTo(m_widget->pos());
+        setWrapWidth(m_widget->availableWidth());
+    }
 }
 
 void TextTool::drawStart(const CaptureContext& context)
@@ -285,6 +337,12 @@ void TextTool::onSizeChanged(int size)
 void TextTool::updateText(const QString& newText)
 {
     m_text = newText;
+    if (m_widget != nullptr) {
+        // Anchor and wrap width follow the editor, so committing
+        // does not move or re-wrap the text.
+        m_textArea.moveTo(m_widget->pos());
+        setWrapWidth(m_widget->availableWidth());
+    }
 }
 
 void TextTool::updateFamily(const QString& text)

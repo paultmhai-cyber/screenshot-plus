@@ -70,7 +70,7 @@ public:
 
     // Screenshot+: true when config lives beside the executable
     // (portable.ini marker / screenshot-plus.ini present and the folder
-    // writable, or a portable build). False keeps the per-user
+    // writable). False keeps the per-user
     // AppData/GenericConfigLocation behaviour of the installer build.
     static bool portableMode();
 
@@ -119,22 +119,12 @@ public:
                          bool)
     CONFIG_GETTER_SETTER(showQuitPrompt, setShowQuitPrompt, bool)
     CONFIG_GETTER_SETTER(contrastOpacity, setContrastOpacity, int)
-    CONFIG_GETTER_SETTER(copyURLAfterUpload, setCopyURLAfterUpload, bool)
-    CONFIG_GETTER_SETTER(historyConfirmationToDelete,
-                         setHistoryConfirmationToDelete,
-                         bool)
-    CONFIG_GETTER_SETTER(uploadHistoryMax, setUploadHistoryMax, int)
     CONFIG_GETTER_SETTER(saveAfterCopy, setSaveAfterCopy, bool)
     CONFIG_GETTER_SETTER(copyPathAfterSave, setCopyPathAfterSave, bool)
     CONFIG_GETTER_SETTER(saveAsFileExtension, setSaveAsFileExtension, QString)
     CONFIG_GETTER_SETTER(antialiasingPinZoom, setAntialiasingPinZoom, bool)
     CONFIG_GETTER_SETTER(useJpgForClipboard, setUseJpgForClipboard, bool)
-#if defined(Q_OS_MACOS)
     CONFIG_GETTER_SETTER(useNativeFullscreen, setUseNativeFullscreen, bool)
-#endif
-    CONFIG_GETTER_SETTER(uploadWithoutConfirmation,
-                         setUploadWithoutConfirmation,
-                         bool)
     CONFIG_GETTER_SETTER(ignoreUpdateToVersion,
                          setIgnoreUpdateToVersion,
                          QString)
@@ -143,7 +133,6 @@ public:
     CONFIG_GETTER_SETTER(showMagnifier, setShowMagnifier, bool)
     CONFIG_GETTER_SETTER(squareMagnifier, setSquareMagnifier, bool)
     CONFIG_GETTER_SETTER(copyOnDoubleClick, setCopyOnDoubleClick, bool)
-    CONFIG_GETTER_SETTER(uploadClientSecret, setUploadClientSecret, QString)
     CONFIG_GETTER_SETTER(saveLastRegion, setSaveLastRegion, bool)
     CONFIG_GETTER_SETTER(showSelectionGeometry, setShowSelectionGeometry, int)
     CONFIG_GETTER_SETTER(jpegQuality, setJpegQuality, int)
@@ -153,22 +142,16 @@ public:
     CONFIG_GETTER_SETTER(showSelectionGeometryHideTime,
                          showSelectionGeometryHideTime,
                          int)
-#if defined(Q_OS_WIN)
     CONFIG_GETTER_SETTER(ignorePrntScrForcesSnipping,
                          setIgnorePrntScrForcesSnipping,
                          bool)
-#endif
-#if !defined(Q_OS_MACOS)
     // DEPRECATED: migrated to monitorSelectionMode. Kept recognized so that
     // existing config files do not trip the unrecognized-setting check.
     CONFIG_GETTER_SETTER(captureActiveMonitor, setCaptureActiveMonitor, bool)
     CONFIG_GETTER_SETTER(monitorSelectionMode, setMonitorSelectionMode, int)
-#endif
-#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
     CONFIG_GETTER_SETTER(useX11LegacyScreenshot,
                          setUseX11LegacyScreenshot,
                          bool)
-#endif
 
     /// One-shot rewrite of settings whose key or type changed between
     /// releases. Safe to call repeatedly; does nothing once migrated.

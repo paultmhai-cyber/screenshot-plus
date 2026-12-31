@@ -6,6 +6,7 @@
 #include <QPainter>
 #include <QPen>
 #include <QPixmap>
+#include <QtMath>
 
 namespace {
 // Card metrics: 168px square view at 7x over a 24px logical patch,
@@ -85,8 +86,12 @@ void MagnifierWidget::paintEvent(QPaintEvent*)
     // pads black so the crosshair always marks the cursor pixel.
     const int sourceDevice =
       qMax(1, qRound(kSourceLogical * m_devicePixelRatio));
-    const QPoint centreDevice(qRound(m_cursor.x() * m_devicePixelRatio),
-                              qRound(m_cursor.y() * m_devicePixelRatio));
+    // The device pixel containing the centre of the cursor's
+    // logical pixel. qRound(cursor * dpr) picks the wrong pixel at
+    // fractional ratios (125%/150%), shifting the whole patch.
+    const QPoint centreDevice(
+      qFloor((m_cursor.x() + 0.5) * m_devicePixelRatio),
+      qFloor((m_cursor.y() + 0.5) * m_devicePixelRatio));
     const QRect sourceRect(centreDevice.x() - sourceDevice / 2,
                            centreDevice.y() - sourceDevice / 2,
                            sourceDevice,
@@ -105,9 +110,15 @@ void MagnifierWidget::paintEvent(QPaintEvent*)
                       patch,
                       patch.rect());
 
-    // Blue crosshair through the centre + border.
-    const int centreX = kViewSize / 2;
-    const int centreY = kHeaderHeight + kViewSize / 2;
+    // Blue crosshair through the centre of the cursor pixel's cell
+    // (not the view centre, which is the cell boundary when the
+    // source patch has an even pixel count) + border.
+    const qreal cell = qreal(kViewSize) / sourceDevice;
+    // The view pixel containing the centre of the cursor cell.
+    // qRound(...) - 1 landed one pixel left of the cell centre at
+    // fractional DPRs (cell 4.67px at 150%, 4px at 175%).
+    const int centreX = qFloor((sourceDevice / 2 + 0.5) * cell);
+    const int centreY = kHeaderHeight + centreX;
     painter.setPen(QPen(QColor(0x1E, 0x6F, 0xE8), 1));
     painter.drawLine(centreX, kHeaderHeight, centreX, height() - 1);
     painter.drawLine(0, centreY, width() - 1, centreY);

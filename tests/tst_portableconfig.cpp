@@ -16,8 +16,11 @@ private slots:
     void noMarkerNotPortable();
     void markerEnablesPortable();
     void existingConfigEnablesPortable();
-    void compiledPortableEnables();
+    void deletingMarkerAndConfigOptsOut();
+    void legacyRenameDestinationTaken();
     void legacyConfigMigrates();
+    void legacyOnlyIsPortableAndMigrates();
+    void readOnlyLegacyMigratesToWritableConfig();
     void savePathInsideTreeStoredRelative();
     void savePathDefaultStoredEmpty();
     void savePathOutsideKeptAbsoluteAndFallsBack();
@@ -55,10 +58,17 @@ void TestPortableConfig::existingConfigEnablesPortable()
     QVERIFY(PortableConfig::isPortableDirectory(dir.path()));
 }
 
-void TestPortableConfig::compiledPortableEnables()
+// The portable build ships portable.ini; deleting it (and the config)
+// must opt back into per-user settings, as the marker/README promise.
+// There is no compiled-in forcing: no marker + no config = not portable.
+void TestPortableConfig::deletingMarkerAndConfigOptsOut()
 {
     QTemporaryDir dir;
-    QVERIFY(PortableConfig::isPortableDirectory(dir.path(), true));
+    QVERIFY(touch(dir.filePath(QStringLiteral("portable.ini"))));
+    QVERIFY(PortableConfig::isPortableDirectory(dir.path()));
+    QVERIFY(QFile::remove(dir.filePath(QStringLiteral("portable.ini"))));
+    QVERIFY(!PortableConfig::isPortableDirectory(dir.path()));
+    QVERIFY(PortableConfig::configFilePath(dir.path()).isEmpty());
 }
 
 void TestPortableConfig::legacyConfigMigrates()
@@ -75,6 +85,86 @@ void TestPortableConfig::legacyConfigMigrates()
     QFile migrated(path);
     QVERIFY(migrated.open(QIODevice::ReadOnly));
     QVERIFY(migrated.readAll().contains("uiLanguage=vi"));
+}
+
+// Only flameshot.ini beside the exe (no marker, no new config):
+// still portable, and the legacy settings migrate.
+void TestPortableConfig::legacyOnlyIsPortableAndMigrates()
+{
+    QTemporaryDir dir;
+    QFile legacy(dir.filePath(QStringLiteral("flameshot.ini")));
+    QVERIFY(legacy.open(QIODevice::WriteOnly));
+    legacy.write("[General]\nuiLanguage=vi\n");
+    legacy.close();
+
+    QVERIFY(PortableConfig::isPortableDirectory(dir.path()));
+    const QString path = PortableConfig::configFilePath(dir.path());
+    QVERIFY(path.endsWith(QStringLiteral("/screenshot-plus.ini")));
+    QFile migrated(path);
+    QVERIFY(migrated.open(QIODevice::ReadOnly));
+    QVERIFY(migrated.readAll().contains("uiLanguage=vi"));
+    QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("flameshot.ini"))));
+}
+
+// An earlier flameshot.ini.migrated must not make the rename fail and
+// leave flameshot.ini behind to resurrect after the new config is
+// deleted.
+void TestPortableConfig::legacyRenameDestinationTaken()
+{
+    QTemporaryDir dir;
+    QVERIFY(touch(dir.filePath(QStringLiteral("portable.ini"))));
+    QFile parked(dir.filePath(QStringLiteral("flameshot.ini.migrated")));
+    QVERIFY(parked.open(QIODevice::WriteOnly));
+    parked.write("old-parked\n");
+    parked.close();
+    QFile legacy(dir.filePath(QStringLiteral("flameshot.ini")));
+    QVERIFY(legacy.open(QIODevice::WriteOnly));
+    legacy.write("[General]\nuiLanguage=vi\n");
+    legacy.close();
+
+    const QString path = PortableConfig::configFilePath(dir.path());
+    QVERIFY(path.endsWith(QStringLiteral("/screenshot-plus.ini")));
+    QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("flameshot.ini"))));
+    // The earlier parked file is untouched.
+    QFile parkedAgain(dir.filePath(QStringLiteral("flameshot.ini.migrated")));
+    QVERIFY(parkedAgain.open(QIODevice::ReadOnly));
+    QCOMPARE(parkedAgain.readAll(), QByteArray("old-parked\n"));
+    // Deleting the new config does not resurrect the legacy settings.
+    QVERIFY(QFile::remove(path));
+    QCOMPARE(PortableConfig::configFilePath(dir.path()), path);
+    QVERIFY(!QFileInfo::exists(path));
+}
+
+void TestPortableConfig::readOnlyLegacyMigratesToWritableConfig()
+{
+    QTemporaryDir dir;
+    QFile legacy(dir.filePath(QStringLiteral("flameshot.ini")));
+    QVERIFY(legacy.open(QIODevice::WriteOnly));
+    legacy.write("[General]\nuiLanguage=vi\n");
+    legacy.close();
+    QVERIFY(QFile::setPermissions(legacy.fileName(),
+                                  QFileDevice::ReadOwner |
+                                    QFileDevice::ReadUser));
+
+    const QString path = PortableConfig::configFilePath(dir.path());
+    QVERIFY(path.endsWith(QStringLiteral("/screenshot-plus.ini")));
+    QVERIFY(QFileInfo(path).isWritable());
+#if defined(Q_OS_UNIX)
+    // Portable config is 0644, never the temp file's 0600: the next
+    // machine/account must be able to read it.
+    const auto permissions = QFileInfo(path).permissions();
+    QVERIFY(permissions & QFileDevice::ReadGroup);
+    QVERIFY(permissions & QFileDevice::ReadOther);
+    QVERIFY(!(permissions & QFileDevice::WriteGroup));
+    QVERIFY(!(permissions & QFileDevice::WriteOther));
+#endif
+    QFile migrated(path);
+    QVERIFY(migrated.open(QIODevice::ReadOnly));
+    QCOMPARE(migrated.readAll(), QByteArray("[General]\nuiLanguage=vi\n"));
+    // No temp file left behind by the atomic copy.
+    QCOMPARE(QDir(dir.path()).entryList({ QStringLiteral("*.tmp-*") },
+                                        QDir::Files),
+             QStringList());
 }
 
 void TestPortableConfig::savePathInsideTreeStoredRelative()

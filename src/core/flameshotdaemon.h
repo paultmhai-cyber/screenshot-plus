@@ -26,20 +26,33 @@ class FlameshotDaemon : public QObject
 public:
     static void start();
     static FlameshotDaemon* instance();
-    static void createPin(const QPixmap& capture, QRect geometry);
-    static void copyToClipboard(const QPixmap& capture,
+    // Return false only when the capture/text/pin could not be
+    // delivered anywhere (daemon unreachable AND local fallback
+    // failed), so CLI callers can exit non-zero instead of
+    // silently losing the copy/pin. With no daemon running these
+    // fall back to this process: clipboard directly (Windows/macOS
+    // clipboards outlive the process), pin hosted locally (the
+    // process stays alive until the pin closes).
+    static bool createPin(const QPixmap& capture, QRect geometry);
+    static bool copyToClipboard(const QPixmap& capture,
                                 bool allowAutoSave = true);
-    static void copyToClipboard(const QString& text,
+    static bool copyToClipboard(const QString& text,
                                 const QString& notification = "");
     static bool isThisInstanceHostingWidgets();
-
+    // True while this (non-daemon) process owns the clipboard
+    // selection on Linux: it must stay alive until the selection is
+    // replaced, or the copy is lost when it exits.
+    static bool isHostingClipboardLocally();
+    // The started daemon instance, without auto-starting one
+    // (instance() auto-starts on macOS, so it cannot tell a CLI
+    // process whether it is the daemon).
+    static FlameshotDaemon* startedInstance();
     void sendTrayNotification(
       const QString& text,
-      const QString& title = QStringLiteral("Flameshot Info"),
+      const QString& title = QStringLiteral("Screenshot+ Info"),
       const int timeout = 5000);
 
-#if defined(USE_KDSINGLEAPPLICATION) &&                                        \
-  (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
+#if defined(USE_KDSINGLEAPPLICATION)
 public slots:
     void messageReceivedFromSecondaryInstance(const QByteArray& message);
 #endif
@@ -61,14 +74,28 @@ signals:
 
 private:
     FlameshotDaemon();
+    // Unreachable: no daemon/CLI host accepted the message, the
+    // caller falls back to handling it in this process. Ok/Failed:
+    // the other process handled it and reported this result back
+    // (D-Bus reply / KDSingleApplication ack), so no local fallback
+    // may run -- it would duplicate a pin or mask a failure.
+    enum class DaemonResult
+    {
+        Unreachable,
+        Ok,
+        Failed
+    };
+    static DaemonResult sendToDaemon(const QByteArray& kdsaData,
+                                     const QString& dbusMethod,
+                                     const QByteArray& dbusData);
     void quitIfIdle();
-    void attachPin(const QPixmap& pixmap, QRect geometry);
-    void attachScreenshotToClipboard(const QPixmap& pixmap,
+    bool attachPin(const QPixmap& pixmap, QRect geometry);
+    bool attachScreenshotToClipboard(const QPixmap& pixmap,
                                      bool allowAutoSave = true);
 
-    void attachPin(const QByteArray& data);
-    void attachScreenshotToClipboard(const QByteArray& screenshot);
-    void attachTextToClipboard(const QString& text,
+    bool attachPin(const QByteArray& data);
+    bool attachScreenshotToClipboard(const QByteArray& screenshot);
+    bool attachTextToClipboard(const QString& text,
                                const QString& notification);
 
     void initTrayIcon();
@@ -76,8 +103,7 @@ private:
 
 #if !(defined(Q_OS_MACOS) || defined(Q_OS_WIN))
     static QDBusMessage createMethodCall(const QString& method);
-    static void checkDBusConnection(const QDBusConnection& connection);
-    static void call(const QDBusMessage& m);
+    static DaemonResult call(const QDBusMessage& m);
 #endif
 
     bool m_persist;

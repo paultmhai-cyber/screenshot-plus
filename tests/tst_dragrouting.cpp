@@ -51,6 +51,34 @@ private slots:
                  Route::MoveObject);
     }
 
+    // No existing selection: a sub-threshold drag creates the tiny
+    // region instead of being swallowed by the jitter threshold.
+    void tinySelectionWithoutExistingNotBlocked()
+    {
+        QVERIFY(!DragRouting::selectionDragBlockedByThreshold(
+          false, true, false, 2, 4));
+    }
+
+    // Existing selection + press outside + jitter: still blocked, so
+    // a click outside does not replace it with a tiny region.
+    void jitterOutsideExistingBlocked()
+    {
+        QVERIFY(DragRouting::selectionDragBlockedByThreshold(
+          true, true, false, 2, 4));
+        QVERIFY(DragRouting::selectionDragBlockedByThreshold(
+          true, true, false, 4, 4));
+        // Past the threshold, or already dragging the new selection
+        // (drag out and back to tiny), is allowed.
+        QVERIFY(!DragRouting::selectionDragBlockedByThreshold(
+          true, true, false, 5, 4));
+        QVERIFY(!DragRouting::selectionDragBlockedByThreshold(
+          true, true, true, 1, 4));
+        // Press inside/on the existing selection is a resize/move,
+        // never blocked.
+        QVERIFY(!DragRouting::selectionDragBlockedByThreshold(
+          true, false, false, 1, 4));
+    }
+
     void nothingToDrag()
     {
         QCOMPARE(route(false, false, false, false, false, true),

@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2017-2019 Alejandro Sirgo Rica & Contributors
 
 #include "selectionwidget.h"
+#include "utils/dragrouting.h"
 #include "utils/globalvalues.h"
 #include "widgets/capture/capturetoolbutton.h"
 
@@ -182,6 +183,7 @@ bool SelectionWidget::eventFilter(QObject* obj, QEvent* event)
             auto* mouseEvent = static_cast<QMouseEvent*>(event);
             if (mouseEvent->button() == Qt::LeftButton) {
                 m_dragStartPos = mouseEvent->pos();
+                m_moveAnchorValid = false;
                 m_pendingSide = getMouseSide(mouseEvent->pos());
                 if (m_pendingSide == NO_SIDE) {
                     // Press outside: a drag from here starts a new
@@ -196,6 +198,7 @@ bool SelectionWidget::eventFilter(QObject* obj, QEvent* event)
             // Only the left button ends a drag: a chord release
             // must not clear the pending side mid-drag.
             m_pendingSide = NO_SIDE;
+            m_moveAnchorValid = false;
             m_startingNewSelection = false;
         }
         m_activeSide = NO_SIDE;
@@ -217,6 +220,7 @@ void SelectionWidget::parentMousePressEvent(QMouseEvent* e)
     }
 
     m_dragStartPos = e->pos();
+    m_moveAnchorValid = false;
     m_activeSide = getMouseSide(e->pos());
     if ((float)geometry().height() > 0) {
         m_aspectRatio = (float)geometry().width() / (float)geometry().height();
@@ -239,6 +243,7 @@ void SelectionWidget::parentMouseReleaseEvent(QMouseEvent* e)
 
     m_activeSide = NO_SIDE;
     m_pendingSide = NO_SIDE;
+    m_moveAnchorValid = false;
     updateCursor();
     emit geometrySettled();
     m_startingNewSelection = false;
@@ -259,18 +264,34 @@ void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)
     }
 
     // A click outside with a few pixels of jitter must not replace
-    // the existing selection with a tiny one: a brand-new
+    // the existing selection with a tiny one: replacing an existing
     // selection only starts once the drag passes the system drag
     // threshold. m_dragStartPos keeps the press point, so crossing
     // the threshold still anchors at the press.
-    if (!m_newSelectionGeometryReset &&
-        (m_startingNewSelection || !isVisible() ||
-         getMouseSide(m_dragStartPos) == NO_SIDE) &&
-        (e->pos() - m_dragStartPos).manhattanLength() <=
-          QApplication::startDragDistance()) {
+    // With no existing selection there is nothing to protect, so a
+    // deliberate sub-threshold drag creates the tiny region at once
+    // (previously impossible). Replacing an existing selection with
+    // a tiny one still works by dragging past the threshold and
+    // back, or clearing first -- a direct tiny drag there is
+    // indistinguishable from click jitter.
+    if (DragRouting::selectionDragBlockedByThreshold(
+          isVisible() && !geometry().isEmpty(),
+          m_startingNewSelection ||
+            getMouseSide(m_dragStartPos) == NO_SIDE,
+          m_newSelectionGeometryReset,
+          (e->pos() - m_dragStartPos).manhattanLength(),
+          QApplication::startDragDistance())) {
         return;
     }
 
+    // The selection must stay inside the capture area: a drag past
+    // the window edge (mouse capture keeps reporting positions
+    // outside) must clamp to the border, not grow the selection
+    // beyond the screenshot.
+    const QRect parentRect = parentWidget()->rect();
+    const QPoint clampedPos(
+      qBound(parentRect.left(), e->pos().x(), parentRect.right()),
+      qBound(parentRect.top(), e->pos().y(), parentRect.bottom()));
     QPoint pos;
 
     if (m_startingNewSelection && !m_newSelectionGeometryReset) {
@@ -282,18 +303,20 @@ void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)
         show();
         m_activeSide = TOPLEFT_SIDE;
         mouseSide = TOPLEFT_SIDE;
-        pos = m_dragStartPos;
         m_newSelectionGeometryReset = true;
-        setGeometry({ pos, pos });
+        setGeometry({ m_dragStartPos, m_dragStartPos });
+        // Apply this move's extent now: a one-move tiny drag must
+        // not collapse to the 1x1 anchor.
+        pos = clampedPos;
     } else if (!isVisible() || !mouseSide) {
         show();
         m_activeSide = TOPLEFT_SIDE;
         m_startingNewSelection = true;
         m_newSelectionGeometryReset = true;
-        pos = m_dragStartPos;
-        setGeometry({ pos, pos });
+        setGeometry({ m_dragStartPos, m_dragStartPos });
+        pos = clampedPos;
     } else {
-        pos = e->pos();
+        pos = clampedPos;
     }
 
     auto geom = geometry();
@@ -437,7 +460,39 @@ void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)
             break;
         default:
             if (m_activeSide) {
-                move(this->pos() + pos - m_dragStartPos);
+                // Move the whole frame, clamped inside the capture
+                // area with its size preserved (never shrunk by
+                // the border, never partly outside). The frame is
+                // recomputed from the drag anchor (original frame +
+                // real, unclamped mouse delta from the press), not
+                // incrementally from the clamped frame: either
+                // clamping the mouse point or stepping from the
+                // clamped frame loses the overshoot past the
+                // border, so dragging back would move the frame at
+                // once instead of only once the mouse has retraced
+                // the overshoot. Only the resulting frame is clamped.
+                if (!m_moveAnchorValid) {
+                    m_moveAnchorTopLeft = geometry().normalized().topLeft();
+                    m_moveAnchorMousePos = m_dragStartPos;
+                    m_moveAnchorValid = true;
+                }
+                QRect moved = geometry().normalized();
+                moved.moveTopLeft(m_moveAnchorTopLeft + e->pos() -
+                                  m_moveAnchorMousePos);
+                moved.moveLeft(qBound(
+                  parentRect.left(),
+                  moved.left(),
+                  qMax(parentRect.left(),
+                       parentRect.right() + 1 - moved.width())));
+                moved.moveTop(qBound(
+                  parentRect.top(),
+                  moved.top(),
+                  qMax(parentRect.top(),
+                       parentRect.bottom() + 1 - moved.height())));
+                setGeometry(moved);
+                // m_dragStartPos stays the clamped point (the
+                // drag-threshold check above reads the side under
+                // it); the unclamped mouse lives in the anchor.
                 m_dragStartPos = pos;
                 /* do nothing special in case of preserveAspect */
             }
@@ -453,10 +508,26 @@ void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)
               geom.bottomRight() + deltaBottomRight - deltaTopLeft;
         }
         geom = { newTopLeft, newBottomRight };
-        setGeometry(geom.normalized());
+        // Aspect-ratio compensation and symmetric resize can push
+        // an edge past the capture border even with the mouse
+        // clamped: clamp each edge back inside.
+        QRect clamped = geom.normalized();
+        clamped.setLeft(qBound(parentRect.left(),
+                               clamped.left(),
+                               parentRect.right()));
+        clamped.setRight(qBound(parentRect.left(),
+                                clamped.right(),
+                                parentRect.right()));
+        clamped.setTop(qBound(parentRect.top(),
+                              clamped.top(),
+                              parentRect.bottom()));
+        clamped.setBottom(qBound(parentRect.top(),
+                                 clamped.bottom(),
+                                 parentRect.bottom()));
+        setGeometry(clamped);
         m_activeSide = getProperSide(m_activeSide, geom);
     }
-    m_dragStartPos = e->pos();
+    m_dragStartPos = pos;
 }
 
 void SelectionWidget::paintEvent(QPaintEvent*)
@@ -643,12 +714,50 @@ void SelectionWidget::scheduleGeometrySettled()
 
 void SelectionWidget::setGeometryByKeyboard(const QRect& r)
 {
-    QRect rectangle = r.intersected(parentWidget()->rect());
-    if (rectangle.width() <= 0) {
-        rectangle.setWidth(1);
-    }
-    if (rectangle.height() <= 0) {
-        rectangle.setHeight(1);
+    const QRect parentRect = parentWidget()->rect();
+    const QRect current = geometry().normalized();
+    QRect rectangle;
+    if (r.size() == current.size()) {
+        // Move: clamp the translation inside the capture area with
+        // the size preserved. Intersecting with the parent rect
+        // shrank the selection by 1px on every arrow press against
+        // a border instead of simply stopping there.
+        rectangle = r;
+        rectangle.moveLeft(qBound(
+          parentRect.left(),
+          rectangle.left(),
+          qMax(parentRect.left(),
+               parentRect.right() + 1 - rectangle.width())));
+        rectangle.moveTop(qBound(
+          parentRect.top(),
+          rectangle.top(),
+          qMax(parentRect.top(),
+               parentRect.bottom() + 1 - rectangle.height())));
+    } else {
+        // Resize (incl. symmetric): clamp each moving edge to the
+        // capture border and to a 1px minimum, without shrinking
+        // the opposite side.
+        rectangle = r;
+        if (rectangle.width() < 1) {
+            rectangle.setLeft(current.left());
+            rectangle.setRight(current.right());
+        }
+        if (rectangle.height() < 1) {
+            rectangle.setTop(current.top());
+            rectangle.setBottom(current.bottom());
+        }
+        rectangle.setLeft(qBound(parentRect.left(),
+                                 rectangle.left(),
+                                 rectangle.right()));
+        rectangle.setRight(qBound(rectangle.left(),
+                                  rectangle.right(),
+                                  parentRect.right()));
+        rectangle.setTop(qBound(parentRect.top(),
+                                rectangle.top(),
+                                rectangle.bottom()));
+        rectangle.setBottom(qBound(rectangle.top(),
+                                   rectangle.bottom(),
+                                   parentRect.bottom()));
     }
     setGeometry(rectangle);
     scheduleGeometrySettled();

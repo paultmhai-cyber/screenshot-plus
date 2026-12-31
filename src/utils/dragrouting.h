@@ -44,4 +44,18 @@ inline Route route(bool hasResizeHandle,
     return Route::None;
 }
 
+// Whether a new-selection drag is still inside the click-jitter
+// threshold and must not replace the existing selection yet. With no
+// existing selection nothing is protected, so even a sub-threshold
+// drag creates the (tiny) region immediately.
+inline bool selectionDragBlockedByThreshold(bool hasExistingSelection,
+                                            bool pressOutsideExisting,
+                                            bool geometryAlreadyReset,
+                                            int manhattanDistance,
+                                            int dragThreshold)
+{
+    return !geometryAlreadyReset && hasExistingSelection &&
+           pressOutsideExisting && manhattanDistance <= dragThreshold;
+}
+
 } // namespace DragRouting

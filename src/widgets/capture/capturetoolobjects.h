@@ -30,5 +30,4 @@ private:
 
     // class members
     QList<QPointer<CaptureTool>> m_captureToolObjects;
-    QVector<QImage> m_imageCache;
 };

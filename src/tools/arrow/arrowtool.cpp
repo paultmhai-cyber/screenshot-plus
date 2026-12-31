@@ -3,6 +3,7 @@
 
 #include "arrowtool.h"
 #include "utils/confighandler.h"
+#include "utils/inclusiveboundingrect.h"
 
 #include <QComboBox>
 #include <QHBoxLayout>
@@ -164,25 +165,32 @@ QRect ArrowTool::boundingRect() const
 
     int offset = size() <= 1 ? 1 : static_cast<int>(round(size() / 2 + 0.5));
 
+    // Compute the head from the CURRENT endpoints/thickness/style.
+    // m_arrowPath is only refreshed by process(), so after a move,
+    // resize or size change (or before the first process()) it is
+    // stale/empty and the box missed the head -- clamping then let
+    // the head cross the selection edge and get cut off.
+    const bool isArrowReversed = ConfigHandler().reverseArrow();
+    const QPoint& head = isArrowReversed ? points().second : points().first;
+    const QPoint& tail = isArrowReversed ? points().first : points().second;
+    const QPainterPath arrowPath =
+      m_arrowStyle == ArrowStyle::Default
+        ? getArrowHead(head, tail, size())
+        : getCurvedArrowHead(head, tail, size());
+
     // get min and max arrow pos
     int min_x = points().first.x();
     int min_y = points().first.y();
     int max_x = points().first.x();
     int max_y = points().first.y();
-    for (int i = 0; i < m_arrowPath.elementCount(); i++) {
-        QPointF pt = m_arrowPath.elementAt(i);
-        if (static_cast<int>(pt.x()) < min_x) {
-            min_x = static_cast<int>(pt.x());
-        }
-        if (static_cast<int>(pt.y()) < min_y) {
-            min_y = static_cast<int>(pt.y());
-        }
-        if (static_cast<int>(pt.x()) > max_x) {
-            max_x = static_cast<int>(pt.x());
-        }
-        if (static_cast<int>(pt.y()) > max_y) {
-            max_y = static_cast<int>(pt.y());
-        }
+    for (int i = 0; i < arrowPath.elementCount(); i++) {
+        QPointF pt = arrowPath.elementAt(i);
+        // Floor/ceil, not truncation: truncating -1.7 to -1 (or 10.7
+        // to 10) shaves the fractional edge pixel off the box.
+        min_x = std::min(min_x, static_cast<int>(std::floor(pt.x())));
+        min_y = std::min(min_y, static_cast<int>(std::floor(pt.y())));
+        max_x = std::max(max_x, static_cast<int>(std::ceil(pt.x())));
+        max_y = std::max(max_y, static_cast<int>(std::ceil(pt.y())));
     }
 
     // get min and max line pos
@@ -195,12 +203,11 @@ QRect ArrowTool::boundingRect() const
     int line_pos_max_y =
       std::max(std::max(points().first.y(), points().second.y()), max_y);
 
-    QRect rect = QRect(line_pos_min_x - offset,
-                       line_pos_min_y - offset,
-                       line_pos_max_x - line_pos_min_x + offset * 2,
-                       line_pos_max_y - line_pos_min_y + offset * 2);
-
-    return rect.normalized();
+    return inclusiveBoundingRect(line_pos_min_x,
+                                 line_pos_min_y,
+                                 line_pos_max_x,
+                                 line_pos_max_y,
+                                 offset);
 }
 
 QWidget* ArrowTool::configurationWidget()

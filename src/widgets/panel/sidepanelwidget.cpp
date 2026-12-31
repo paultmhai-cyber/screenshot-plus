@@ -177,6 +177,12 @@ void SidePanelWidget::setToolSizeRange(int maxSize)
     m_toolSizeSpin->setValue(m_toolSize);
 }
 
+void SidePanelWidget::setToolSizeEnabled(bool enabled)
+{
+    m_toolSizeSlider->setEnabled(enabled);
+    m_toolSizeSpin->setEnabled(enabled);
+}
+
 void SidePanelWidget::onToolSizeChanged(int t)
 {
     m_toolSize = qBound(1, t, m_maxToolSize);

@@ -1,0 +1,34 @@
+[Custom Commands][net.local.screenshot-plus-2.desktop]
+Exec=screenshot-plus gui --delay 3000
+Name=Take screenshot with delay
+
+[Custom Commands][net.local.screenshot-plus-3.desktop]
+Exec=screenshot-plus full
+Name=Take full-screen screenshot and save
+
+[Custom Commands][net.local.screenshot-plus-4.desktop]
+Exec=screenshot-plus full --clipboard
+Name=Take full-screen screenshot and copy it to clipboard
+
+[Custom Commands][net.local.screenshot-plus-5.desktop]
+Exec=screenshot-plus launcher
+Name=Open Screenshot+ Launcher
+
+[Custom Commands][net.local.screenshot-plus.desktop]
+Exec=screenshot-plus gui
+Name=Take screenshot
+
+[net.local.screenshot-plus-2.desktop][Global Shortcuts]
+_launch=Ctrl+Print
+
+[net.local.screenshot-plus-3.desktop][Global Shortcuts]
+_launch=Shift+Print
+
+[net.local.screenshot-plus-4.desktop][Global Shortcuts]
+_launch=Ctrl+Shift+Print
+
+[net.local.screenshot-plus-5.desktop][Global Shortcuts]
+_launch=
+
+[net.local.screenshot-plus.desktop][Global Shortcuts]
+_launch=Print

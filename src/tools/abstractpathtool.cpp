@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2017-2019 Alejandro Sirgo Rica & Contributors
 
 #include "abstractpathtool.h"
+#include "utils/inclusiveboundingrect.h"
 
 #include <algorithm>
 #include <cmath>
@@ -79,11 +80,7 @@ QRect AbstractPathTool::boundingRect() const
 
     int offset =
       m_thickness <= 1 ? 1 : static_cast<int>(round(m_thickness * 0.7 + 0.5));
-    return QRect(min_x - offset,
-                 min_y - offset,
-                 std::abs(min_x - max_x) + offset * 2,
-                 std::abs(min_y - max_y) + offset * 2)
-      .normalized();
+    return inclusiveBoundingRect(min_x, min_y, max_x, max_y, offset);
 }
 
 void AbstractPathTool::drawEnd(const QPoint& p)

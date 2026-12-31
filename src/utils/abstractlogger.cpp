@@ -131,8 +131,8 @@ QString AbstractLogger::messageHeader(Channel channel, Target target)
 
     if (target == Notification) {
         messageChannel[0] = messageChannel[0].toUpper();
-        return "Flameshot " + messageChannel;
+        return "Screenshot+ " + messageChannel;
     } else {
-        return "flameshot: " + messageChannel + ": ";
+        return "Screenshot+: " + messageChannel + ": ";
     }
 }

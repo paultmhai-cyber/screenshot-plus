@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Paul
 
+#include "utils/inclusiveboundingrect.h"
 #include "utils/selectionclamp.h"
 
 #include <QTest>
@@ -12,6 +13,20 @@ class TestSelectionClamp : public QObject
     Q_OBJECT
 
 private slots:
+    // QRect(x,y,w,h) covers x..x+w-1: the box of inclusive coords
+    // must reach maxX/maxY (+offset), not stop one pixel short.
+    void inclusiveBoundingRectCoversRightAndBottom()
+    {
+        const QRect box = inclusiveBoundingRect(10, 20, 30, 40, 2);
+        QCOMPARE(box.left(), 8);
+        QCOMPARE(box.top(), 18);
+        QCOMPARE(box.right(), 32);
+        QCOMPARE(box.bottom(), 42);
+        QCOMPARE(inclusiveBoundingRect(5, 5, 5, 5), QRect(5, 5, 1, 1));
+        QCOMPARE(inclusiveBoundingRect(30, 40, 10, 20),
+                 QRect(10, 20, 21, 21));
+    }
+
     void pointInsideUnchanged()
     {
         const QRect sel(100, 100, 200, 150);

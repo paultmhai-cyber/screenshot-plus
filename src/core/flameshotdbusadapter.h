@@ -16,8 +16,11 @@ public:
 
 public slots:
     Q_NOREPLY void captureScreen();
-    Q_NOREPLY void attachScreenshotToClipboard(const QByteArray& data);
-    Q_NOREPLY void attachTextToClipboard(const QString& text,
-                                         const QString& notification);
-    Q_NOREPLY void attachPin(const QByteArray& data);
+    // These return the daemon-side result so a CLI caller can exit
+    // non-zero when the copy/pin failed in the daemon instead of
+    // reporting success for a message that was merely delivered.
+    bool attachScreenshotToClipboard(const QByteArray& data);
+    bool attachTextToClipboard(const QString& text,
+                               const QString& notification);
+    bool attachPin(const QByteArray& data);
 };

@@ -176,10 +176,33 @@ void PixelateTool::process(QPainter& painter, const QPixmap& pixmap)
                   1,
                   selectionScaled.height())
         };
+        // The painter clip is the capture selection: fringe must lie
+        // inside it too. A frame touching the selection border has
+        // no fringe on that side -- sampling beyond the border would
+        // pull colours from outside the exported area into the
+        // mosaic. Without a clip, the whole pixmap is the bound.
+        QRect fringeBounds = pixmap.rect();
+        if (painter.hasClipping()) {
+            const QRect clip = painter.clipBoundingRect().toRect();
+            const int clipLeft =
+              static_cast<int>(std::floor(clip.x() * pixelRatio));
+            const int clipTop =
+              static_cast<int>(std::floor(clip.y() * pixelRatio));
+            const int clipRight = static_cast<int>(
+              std::ceil((clip.x() + clip.width()) * pixelRatio));
+            const int clipBottom = static_cast<int>(
+              std::ceil((clip.y() + clip.height()) * pixelRatio));
+            fringeBounds =
+              QRect(clipLeft,
+                    clipTop,
+                    qMax(0, clipRight - clipLeft),
+                    qMax(0, clipBottom - clipTop))
+                .intersected(pixmap.rect());
+        }
         std::array<QImage, 4> fringe;
         std::array<bool, 4> fringeAvailable = { false, false, false, false };
         for (int i = 0; i < 4; ++i) {
-            if (pixmap.rect().contains(fringeRects[i])) {
+            if (fringeBounds.contains(fringeRects[i])) {
                 fringe[i] = pixmap.copy(fringeRects[i]).toImage();
                 fringeAvailable[i] =
                   !fringe[i].isNull() && fringe[i].width() > 0 &&
@@ -229,8 +252,15 @@ void PixelateTool::process(QPainter& painter, const QPixmap& pixmap)
                 }
 
                 // weights of the horizontal resp. vertical interpolation
-                float const weight_h = (qMin(x, width - x) / width) -
-                                       (qMin(y, height - y) / height) + 0.5;
+                // (float division: integer division made both terms 0
+                // and the weight a constant 0.5, so the fringe never
+                // graded across the covered area)
+                float const weight_h =
+                  (static_cast<float>(qMin(x, width - x)) /
+                   static_cast<float>(width)) -
+                  (static_cast<float>(qMin(y, height - y)) /
+                   static_cast<float>(height)) +
+                  0.5f;
 
                 float const weight_v = 1 - weight_h;
 

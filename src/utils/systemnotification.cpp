@@ -13,11 +13,11 @@
 #include "core/flameshotdaemon.h"
 #endif
 
-// work-around for snap, which cannot install icons into
-// the system folder, so instead the absolute path to the
-// icon (saved somewhere in /snap/flameshot/...) is passed
-#ifndef FLAMESHOT_ICON
-#define FLAMESHOT_ICON "flameshot"
+// Work-around for snap, which cannot install icons into the
+// system folder: the absolute icon path inside the snap is passed
+// via SCREENSHOTPLUS_ICON at build time.
+#ifndef SCREENSHOTPLUS_ICON
+#define SCREENSHOTPLUS_ICON "org.screenshotplus.ScreenshotPlus"
 #endif
 
 SystemNotification::SystemNotification(QObject* parent)
@@ -48,7 +48,7 @@ SystemNotification::SystemNotification(QObject* parent)
 void SystemNotification::sendMessage(const QString& text,
                                      const QString& savePath)
 {
-    sendMessage(text, tr("Flameshot Info"), savePath);
+    sendMessage(text, tr("Screenshot+ Info"), savePath);
 }
 
 void SystemNotification::sendMessage(const QString& text,
@@ -84,7 +84,7 @@ void SystemNotification::sendMessage(const QString& text,
 
         args << (qAppName())                 // appname
              << static_cast<unsigned int>(0) // id
-             << FLAMESHOT_ICON               // icon
+             << SCREENSHOTPLUS_ICON               // icon
              << title                        // summary
              << text                         // body
              << QStringList()                // actions

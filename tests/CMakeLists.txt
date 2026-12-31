@@ -76,3 +76,27 @@ add_executable(tst_undopending
 target_include_directories(tst_undopending PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(tst_undopending PRIVATE Qt6::Core Qt6::Test)
 add_test(NAME undopending COMMAND tst_undopending)
+
+# Screenshot+: Copy+Save handshake arm expiry (pure).
+add_executable(tst_copysavehandshake
+  tst_copysavehandshake.cpp
+)
+target_include_directories(tst_copysavehandshake PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_copysavehandshake PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME copysavehandshake COMMAND tst_copysavehandshake)
+
+# Screenshot+: shared text wrapping (editor == committed object).
+add_executable(tst_textwrap
+  tst_textwrap.cpp
+)
+target_include_directories(tst_textwrap PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_textwrap PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+add_test(NAME textwrap COMMAND tst_textwrap)
+
+# Screenshot+: config export secret stripping (pure).
+add_executable(tst_configexport
+  tst_configexport.cpp
+)
+target_include_directories(tst_configexport PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_configexport PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME configexport COMMAND tst_configexport)

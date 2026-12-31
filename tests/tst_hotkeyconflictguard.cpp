@@ -2,6 +2,7 @@
 // Screenshot+ addition.
 
 #include "core/hotkeyconflictguard.h"
+#include "utils/shortcuttext.h"
 
 #include <QtTest>
 
@@ -20,6 +21,22 @@ private slots:
         QVERIFY(!shortcutConflictsWithOtherCaptureApp(QStringLiteral("Ctrl+Alt+X")));
         QVERIFY(!shortcutConflictsWithOtherCaptureApp(QStringLiteral("Ctrl+Shift+S")));
         QVERIFY(!shortcutConflictsWithOtherCaptureApp(QString()));
+    }
+
+    // Hand-edited whitespace is noise: an all-whitespace shortcut is
+    // disabled, and spaces around '+' do not hide a conflict or make
+    // a valid global shortcut invalid.
+    void whitespaceShortcutNormalised()
+    {
+        QCOMPARE(normalizeShortcutText(QStringLiteral("   ")), QString());
+        QCOMPARE(normalizeShortcutText(QStringLiteral(" Ctrl + Alt + S ")),
+                 QStringLiteral("Ctrl+Alt+S"));
+        QCOMPARE(validateGlobalShortcut(QStringLiteral("   ")),
+                 GlobalShortcutError::None);
+        QCOMPARE(validateGlobalShortcut(QStringLiteral(" Ctrl + Alt + X ")),
+                 GlobalShortcutError::None);
+        QVERIFY(shortcutConflictsWithOtherCaptureApp(
+          QStringLiteral(" Ctrl + Alt + S ")));
     }
 
     void globalShortcutNeedsRealModifier()
@@ -100,6 +117,42 @@ private slots:
                    QStringLiteral("Quét mã QR để đăng nhập"), 500, 650),
                  OtherAppWindowKind::Login);
         QCOMPARE(classifyOtherAppWindow(QStringLiteral("Login"), 400, 600),
+                 OtherAppWindowKind::Login);
+    }
+
+    // Hyphenated / bracketed spellings of the same tight login
+    // captions must not read as unknown (yielding for nothing).
+    void hyphenatedAndBracketedLoginTitles()
+    {
+        QCOMPARE(classifyOtherAppWindow(QStringLiteral("Log-in"), 420, 640),
+                 OtherAppWindowKind::Login);
+        QCOMPARE(classifyOtherAppWindow(QStringLiteral("Sign-in"), 420, 640),
+                 OtherAppWindowKind::Login);
+        QCOMPARE(
+          classifyOtherAppWindow(QStringLiteral("(Đăng nhập)"), 420, 640),
+          OtherAppWindowKind::Login);
+        // Still tight: a chat title merely containing the words at
+        // login size stays Other.
+        QCOMPARE(classifyOtherAppWindow(
+                   QStringLiteral("Nhóm log-in không được cho anh em mình"),
+                   700, 500),
+                 OtherAppWindowKind::Other);
+        // Word boundaries: "log-in"/"sign-in" inside another word is
+        // not a login caption.
+        for (const QString& title :
+             { QStringLiteral("Blog-in"), QStringLiteral("Design-in"),
+               QStringLiteral("Catalog-in"),
+               QStringLiteral("ABC - Blog-in") }) {
+            QCOMPARE(classifyOtherAppWindow(title, 420, 640),
+                     OtherAppWindowKind::Other);
+        }
+        // ...while the real hyphenated caption at a segment edge
+        // still counts.
+        QCOMPARE(classifyOtherAppWindow(QStringLiteral("ABC - Log-in"),
+                                        420, 640),
+                 OtherAppWindowKind::Login);
+        QCOMPARE(classifyOtherAppWindow(QStringLiteral("Sign-in ABC"),
+                                        420, 640),
                  OtherAppWindowKind::Login);
     }
 

@@ -130,15 +130,100 @@ Flameshot::Flameshot()
     // needed) or while registration is failing and worth retrying.
     QTimer::singleShot(0, this, &Flameshot::evaluateGlobalHotkey);
 #elif defined(Q_OS_MACOS)
+    // Never auto-register straight from the config: validate first
+    // (applyMacGlobalHotkey), exactly as on Windows.
     m_HotkeyScreenshotCapture = new QHotkey(
-      QKeySequence(ConfigHandler().shortcut("TAKE_SCREENSHOT")), true, this);
+      QKeySequence(ConfigHandler().shortcut("TAKE_SCREENSHOT")), false, this);
     QObject::connect(m_HotkeyScreenshotCapture,
                      &QHotkey::activated,
                      qApp,
                      [this]() { gui(); });
+    QObject::connect(ConfigHandler::getInstance(),
+                     &ConfigHandler::fileChanged,
+                     this,
+                     &Flameshot::applyMacGlobalHotkey);
+    QTimer::singleShot(0, this, &Flameshot::applyMacGlobalHotkey);
 #endif
 }
 
+
+#if defined(Q_OS_MACOS)
+void Flameshot::applyMacGlobalHotkey()
+{
+    if (!m_HotkeyScreenshotCapture || origin() == CLI) {
+        // The global hotkey belongs to the daemon; a CLI capture
+        // registering it too would fight the daemon for the key
+        // (and warn that it is taken).
+        return;
+    }
+    const QString shortcut = ConfigHandler().shortcut("TAKE_SCREENSHOT");
+    const auto unregisterHotkey = [this]() {
+        if (m_HotkeyScreenshotCapture->isRegistered()) {
+            m_HotkeyScreenshotCapture->setRegistered(false);
+        }
+        return !m_HotkeyScreenshotCapture->isRegistered();
+    };
+    // A hand-edited config must never register e.g. a bare "S"
+    // globally, swallowing ordinary typing in every application.
+    if (validateGlobalShortcut(shortcut) != GlobalShortcutError::None) {
+        unregisterHotkey();
+        if (m_warnedInvalidShortcutMac != shortcut) {
+            m_warnedInvalidShortcutMac = shortcut;
+            QMessageBox::warning(
+              nullptr,
+              tr("Screenshot+ — phím tắt không hợp lệ"),
+              tr("Phím tắt toàn cục \"%1\" không dùng được: phím toàn "
+                 "cục phải có Ctrl, Alt hoặc Meta (riêng F1–F12 được "
+                 "đứng một mình), không được là một phím chữ/số đơn "
+                 "lẻ. Screenshot+ chưa đăng ký phím này; hãy đổi phím "
+                 "trong Cài đặt → Phím tắt, hoặc chụp bằng biểu tượng "
+                 "Screenshot+ ở thanh menu.")
+                .arg(shortcut));
+        }
+        return;
+    }
+    m_warnedInvalidShortcutMac.clear();
+    if (shortcut.isEmpty()) {
+        unregisterHotkey();
+        m_warnedTakenShortcutMac.clear();
+        return;
+    }
+    const QKeySequence sequence(shortcut);
+    if (m_HotkeyScreenshotCapture->shortcut() != sequence) {
+        m_warnedTakenShortcutMac.clear();
+        if (!unregisterHotkey() ||
+            !m_HotkeyScreenshotCapture->setShortcut(sequence, false)) {
+            if (m_warnedTakenShortcutMac != shortcut) {
+                m_warnedTakenShortcutMac = shortcut;
+                QMessageBox::warning(
+                  nullptr,
+                  tr("Screenshot+ — không đổi được phím tắt"),
+                  tr("Không áp dụng được phím tắt %1 nên hiện không có "
+                     "phím tắt toàn cục nào đang hoạt động. Hãy chọn "
+                     "phím khác trong Cài đặt → Phím tắt, hoặc chụp "
+                     "bằng biểu tượng Screenshot+ ở thanh menu.")
+                    .arg(shortcut));
+            }
+            return;
+        }
+    }
+    if (!m_HotkeyScreenshotCapture->isRegistered()) {
+        m_HotkeyScreenshotCapture->setRegistered(true);
+    }
+    if (m_HotkeyScreenshotCapture->isRegistered()) {
+        m_warnedTakenShortcutMac.clear();
+    } else if (m_warnedTakenShortcutMac != shortcut) {
+        m_warnedTakenShortcutMac = shortcut;
+        QMessageBox::warning(
+          nullptr,
+          tr("Screenshot+ — phím tắt đang bị giữ"),
+          tr("Không đăng ký được phím tắt %1 vì ứng dụng khác đang giữ "
+             "phím này. Hãy đổi phím trong Cài đặt → Phím tắt, hoặc "
+             "chụp bằng biểu tượng Screenshot+ ở thanh menu.")
+            .arg(shortcut));
+    }
+}
+#endif
 
 #if defined(Q_OS_WIN)
 void Flameshot::setHotkeyYielded(bool yielded)
@@ -156,6 +241,9 @@ void Flameshot::evaluateGlobalHotkey()
     }
     const QString shortcut = ConfigHandler().shortcut("TAKE_SCREENSHOT");
     const QKeySequence sequence(shortcut);
+    // Recomputed below: only a currently-required, currently
+    // failing yield keeps a queued YieldFailure warning live.
+    m_hotkeyYieldFailed = false;
     const bool conflictsWithOtherApp =
       shortcutConflictsWithOtherCaptureApp(shortcut);
     if (!conflictsWithOtherApp) {
@@ -192,7 +280,11 @@ void Flameshot::evaluateGlobalHotkey()
         unregisterHotkey();
         setHotkeyYielded(false);
         setPolling(false);
-        if (m_warnedInvalidShortcut != shortcut && !m_hotkeyDialogOpen) {
+        // Not yielded any more: a queued conflict dialog (offering
+        // Ctrl+Alt+X) would be stale. The invalid warning below is
+        // the live one.
+        m_pendingHotkeyConflict = false;
+        if (m_warnedInvalidShortcut != shortcut) {
             m_warnedInvalidShortcut = shortcut;
             QTimer::singleShot(0, this, [this, shortcut]() {
                 warnHotkeyFailure(
@@ -203,17 +295,24 @@ void Flameshot::evaluateGlobalHotkey()
                      "lẻ. Screenshot+ chưa đăng ký phím này; hãy đổi phím "
                      "trong Cài đặt → Phím tắt, hoặc chụp bằng biểu tượng "
                      "Screenshot+ ở khay hệ thống.")
-                    .arg(shortcut));
+                    .arg(shortcut),
+                  HotkeyWarningKind::Invalid,
+                  shortcut);
             });
         }
         return;
     }
     m_warnedInvalidShortcut.clear();
+    if (m_pendingHotkeyFailure &&
+        m_pendingHotkeyFailureKind == HotkeyWarningKind::Invalid) {
+        m_pendingHotkeyFailure = false;
+    }
 
     if (shortcut.isEmpty()) {
         unregisterHotkey();
         setHotkeyYielded(false);
         setPolling(false);
+        clearPendingHotkeyWarnings();
         return;
     }
 
@@ -226,8 +325,7 @@ void Flameshot::evaluateGlobalHotkey()
           m_HotkeyScreenshotCapture->shortcut().toString();
         if (!unregisterHotkey()) {
             setPolling(conflictsWithOtherApp);
-            if (m_warnedApplyFailureShortcut != shortcut &&
-                !m_hotkeyDialogOpen) {
+            if (m_warnedApplyFailureShortcut != shortcut) {
                 m_warnedApplyFailureShortcut = shortcut;
                 QTimer::singleShot(0, this, [this, previous, shortcut]() {
                     warnHotkeyFailure(
@@ -235,7 +333,9 @@ void Flameshot::evaluateGlobalHotkey()
                       tr("Không gỡ đăng ký được phím cũ %1 nên chưa đổi "
                          "sang %2 được. Phím cũ vẫn đang hoạt động; hãy thử "
                          "đổi lại trong Cài đặt → Phím tắt.")
-                        .arg(previous, shortcut));
+                        .arg(previous, shortcut),
+                      HotkeyWarningKind::ApplyFailure,
+                      shortcut);
                 });
             }
             return;
@@ -246,8 +346,7 @@ void Flameshot::evaluateGlobalHotkey()
             // keeping a dead setting.
             setHotkeyYielded(false);
             setPolling(false);
-            if (m_warnedApplyFailureShortcut != shortcut &&
-                !m_hotkeyDialogOpen) {
+            if (m_warnedApplyFailureShortcut != shortcut) {
                 m_warnedApplyFailureShortcut = shortcut;
                 QTimer::singleShot(0, this, [this, shortcut]() {
                     warnHotkeyFailure(
@@ -257,7 +356,9 @@ void Flameshot::evaluateGlobalHotkey()
                          "phím tắt toàn cục nào đang hoạt động. Hãy chọn "
                          "phím khác trong Cài đặt → Phím tắt, hoặc chụp "
                          "bằng biểu tượng Screenshot+ ở khay hệ thống.")
-                        .arg(shortcut));
+                        .arg(shortcut),
+                      HotkeyWarningKind::ApplyFailure,
+                      shortcut);
                 });
             }
             return;
@@ -279,10 +380,10 @@ void Flameshot::evaluateGlobalHotkey()
         // Yield to the other app; never hook or block its hotkey.
         const bool yielded = unregisterHotkey();
         setHotkeyYielded(yielded);
+        m_hotkeyYieldFailed = !yielded;
         setPolling(true);
         if (!yielded) {
-            if (m_warnedApplyFailureShortcut != shortcut &&
-                !m_hotkeyDialogOpen) {
+            if (m_warnedApplyFailureShortcut != shortcut) {
                 m_warnedApplyFailureShortcut = shortcut;
                 QTimer::singleShot(0, this, [this, shortcut]() {
                     warnHotkeyFailure(
@@ -292,12 +393,19 @@ void Flameshot::evaluateGlobalHotkey()
                          "ký được phím %1, nên phím này có thể vẫn mở "
                          "Screenshot+ thay vì phần mềm kia. Hãy đổi phím trong Cài "
                          "đặt → Phím tắt (ví dụ Ctrl+Alt+X).")
-                        .arg(shortcut));
+                        .arg(shortcut),
+                      HotkeyWarningKind::YieldFailure,
+                      shortcut);
                 });
             }
         } else {
             m_warnedApplyFailureShortcut.clear();
-            if (!m_warnedForThisOtherAppRun && !m_hotkeyDialogOpen) {
+            if (m_pendingHotkeyFailure &&
+                m_pendingHotkeyFailureKind ==
+                  HotkeyWarningKind::YieldFailure) {
+                m_pendingHotkeyFailure = false;
+            }
+            if (!m_warnedForThisOtherAppRun) {
                 m_warnedForThisOtherAppRun = true;
                 QTimer::singleShot(0, this, &Flameshot::warnHotkeyConflict);
             }
@@ -305,13 +413,16 @@ void Flameshot::evaluateGlobalHotkey()
         return;
     }
 
+    // No longer yielding (other app gone / key changed): a queued
+    // conflict warning must not surface now.
+    m_pendingHotkeyConflict = false;
     setHotkeyYielded(false);
     bool registered = m_HotkeyScreenshotCapture->isRegistered();
     if (!registered) {
         const bool ok = m_HotkeyScreenshotCapture->setRegistered(true);
         registered = m_HotkeyScreenshotCapture->isRegistered();
         if (!ok || !registered) {
-            if (m_warnedTakenShortcut != shortcut && !m_hotkeyDialogOpen) {
+            if (m_warnedTakenShortcut != shortcut) {
                 m_warnedTakenShortcut = shortcut;
                 QTimer::singleShot(
                   0, this, [this, shortcut]() { warnHotkeyTaken(shortcut); });
@@ -321,6 +432,13 @@ void Flameshot::evaluateGlobalHotkey()
     if (registered) {
         m_warnedTakenShortcut.clear();
         m_warnedApplyFailureShortcut.clear();
+        // Registered fine now: queued taken/apply/yield warnings
+        // describe a state that no longer exists.
+        if (m_pendingHotkeyFailure &&
+            m_pendingHotkeyFailureKind != HotkeyWarningKind::Generic &&
+            m_pendingHotkeyFailureKind != HotkeyWarningKind::Invalid) {
+            m_pendingHotkeyFailure = false;
+        }
     }
     // Poll only while relevant: watching for the other app starting/stopping when
     // the key conflicts, or retrying a failed registration. A registered
@@ -330,6 +448,22 @@ void Flameshot::evaluateGlobalHotkey()
 
 void Flameshot::warnHotkeyConflict()
 {
+    if (!m_hotkeyYielded) {
+        // Stale: the other app closed (or the key changed) before
+        // this queued/timer warning fired. Offering Ctrl+Alt+X now
+        // would be wrong; re-arm so a future yield warns again.
+        m_pendingHotkeyConflict = false;
+        m_warnedForThisOtherAppRun = false;
+        flushPendingHotkeyWarning();
+        return;
+    }
+    if (m_hotkeyDialogOpen) {
+        // Another hotkey dialog is open: queue, do not drop. The
+        // warned flag is already set, so nothing would re-trigger
+        // this warning after that dialog closes.
+        m_pendingHotkeyConflict = true;
+        return;
+    }
     m_hotkeyDialogOpen = true;
     QMessageBox box;
     box.setWindowTitle(tr("Screenshot+ — trùng phím tắt"));
@@ -346,6 +480,7 @@ void Flameshot::warnHotkeyConflict()
     const bool change = box.clickedButton() == changeButton;
     m_hotkeyDialogOpen = false;
     if (!change) {
+        flushPendingHotkeyWarning();
         return;
     }
     if (!ConfigHandler().setShortcut("TAKE_SCREENSHOT",
@@ -355,12 +490,16 @@ void Flameshot::warnHotkeyConflict()
           tr("Không lưu được phím Ctrl+Alt+X (có thể phím này đang trùng "
              "một phím tắt khác đã lưu, hoặc file cấu hình đang lỗi) nên "
              "phím chụp vẫn giữ nguyên và vẫn nhường phím. Hãy kiểm "
-             "tra Cài đặt → Phím tắt."));
+             "tra Cài đặt → Phím tắt."),
+          HotkeyWarningKind::ApplyFailure,
+          ConfigHandler().shortcut("TAKE_SCREENSHOT"));
+        flushPendingHotkeyWarning();
         return;
     }
     // Apply right away; a registration failure (key held by another app)
     // is reported by evaluateGlobalHotkey() itself.
     evaluateGlobalHotkey();
+    flushPendingHotkeyWarning();
 }
 
 void Flameshot::warnHotkeyTaken(const QString& shortcut)
@@ -370,14 +509,120 @@ void Flameshot::warnHotkeyTaken(const QString& shortcut)
       tr("Không đăng ký được phím tắt %1 vì ứng dụng khác đang giữ phím "
          "này. Hãy đổi phím trong Cài đặt → Phím tắt, hoặc chụp bằng biểu "
          "tượng Screenshot+ ở khay hệ thống.")
-        .arg(shortcut));
+        .arg(shortcut),
+      HotkeyWarningKind::Taken,
+      shortcut);
 }
 
-void Flameshot::warnHotkeyFailure(const QString& title, const QString& text)
+void Flameshot::clearPendingHotkeyWarnings()
 {
+    m_pendingHotkeyConflict = false;
+    m_pendingHotkeyFailure = false;
+    m_pendingHotkeyFailureKind = HotkeyWarningKind::Generic;
+    m_pendingHotkeyFailureShortcut.clear();
+    m_pendingHotkeyWarningTitle.clear();
+    m_pendingHotkeyWarningText.clear();
+}
+
+bool Flameshot::hotkeyWarningStillApplies(HotkeyWarningKind kind,
+                                          const QString& shortcut) const
+{
+    const QString current = ConfigHandler().shortcut("TAKE_SCREENSHOT");
+    switch (kind) {
+        case HotkeyWarningKind::Generic:
+            return true;
+        case HotkeyWarningKind::Invalid:
+            return current == shortcut &&
+                   validateGlobalShortcut(current) !=
+                     GlobalShortcutError::None;
+        case HotkeyWarningKind::Taken:
+            return current == shortcut && !m_hotkeyYielded &&
+                   m_HotkeyScreenshotCapture &&
+                   !m_HotkeyScreenshotCapture->isRegistered();
+        case HotkeyWarningKind::ApplyFailure:
+            // Still applies while the configured key is not the one
+            // registered and working.
+            return current == shortcut &&
+                   !(m_HotkeyScreenshotCapture &&
+                     m_HotkeyScreenshotCapture->isRegistered() &&
+                     m_HotkeyScreenshotCapture->shortcut() ==
+                       QKeySequence(current));
+        case HotkeyWarningKind::YieldFailure:
+            // Registered alone is not enough: after the other app
+            // exits the hotkey is registered on purpose, and the
+            // queued "could not yield" warning is stale.
+            return current == shortcut && m_hotkeyYieldFailed &&
+                   shortcutConflictsWithOtherCaptureApp(current) &&
+                   m_HotkeyScreenshotCapture &&
+                   m_HotkeyScreenshotCapture->isRegistered();
+    }
+    return true;
+}
+
+void Flameshot::warnHotkeyFailure(const QString& title,
+                                  const QString& text,
+                                  HotkeyWarningKind kind,
+                                  const QString& shortcut)
+{
+    if (!hotkeyWarningStillApplies(kind, shortcut)) {
+        // Condition already cleared before this timer/queued
+        // warning fired; showing it would be stale.
+        flushPendingHotkeyWarning();
+        return;
+    }
+    if (m_hotkeyDialogOpen) {
+        // Queue for after the open dialog closes, in its own slot
+        // so it neither overwrites nor is overwritten by a queued
+        // conflict warning. Latest failure wins within the slot;
+        // it is revalidated again when shown.
+        m_pendingHotkeyFailure = true;
+        m_pendingHotkeyFailureKind = kind;
+        m_pendingHotkeyFailureShortcut = shortcut;
+        m_pendingHotkeyWarningTitle = title;
+        m_pendingHotkeyWarningText = text;
+        return;
+    }
     m_hotkeyDialogOpen = true;
     QMessageBox::warning(nullptr, title, text);
     m_hotkeyDialogOpen = false;
+    flushPendingHotkeyWarning();
+}
+
+void Flameshot::flushPendingHotkeyWarning()
+{
+    if (m_hotkeyDialogOpen) {
+        return;
+    }
+    // Conflict first, then failure; each shown warning flushes the
+    // next on close, and each is revalidated at show time, so a
+    // stale one is dropped instead of displayed. This terminates:
+    // showing a warning consumes its slot, and the warned flags
+    // stop evaluateGlobalHotkey() re-queueing the same condition.
+    if (m_pendingHotkeyConflict) {
+        m_pendingHotkeyConflict = false;
+        QTimer::singleShot(0, this, &Flameshot::warnHotkeyConflict);
+        return;
+    }
+    if (m_pendingHotkeyFailure) {
+        const HotkeyWarningKind kind = m_pendingHotkeyFailureKind;
+        const QString shortcut = m_pendingHotkeyFailureShortcut;
+        const QString title = m_pendingHotkeyWarningTitle;
+        const QString text = m_pendingHotkeyWarningText;
+        m_pendingHotkeyFailure = false;
+        m_pendingHotkeyFailureKind = HotkeyWarningKind::Generic;
+        m_pendingHotkeyFailureShortcut.clear();
+        m_pendingHotkeyWarningTitle.clear();
+        m_pendingHotkeyWarningText.clear();
+        QTimer::singleShot(0, this, [this, kind, shortcut, title, text]() {
+            warnHotkeyFailure(title, text, kind, shortcut);
+        });
+        return;
+    }
+    // Nothing queued: re-evaluate once, in case the state changed
+    // while the modal dialog was open (polls during it may have
+    // found a new condition whose warning is now due; the warned
+    // flags keep this from repeating the dialog just closed).
+    QTimer::singleShot(0, this, &Flameshot::evaluateGlobalHotkey);
 }
 #endif
 
@@ -727,6 +972,17 @@ void Flameshot::requestCapture(const CaptureRequest& request)
     }
 }
 
+void Flameshot::beginExport()
+{
+    m_lastExportOk = true;
+    m_exportInProgress = true;
+}
+
+void Flameshot::noteExportFailure()
+{
+    m_lastExportOk = false;
+}
+
 void Flameshot::exportCapture(const QPixmap& capture,
                               QRect& selection,
                               const CaptureRequest& req)
@@ -734,6 +990,9 @@ void Flameshot::exportCapture(const QPixmap& capture,
     using CR = CaptureRequest;
     int tasks = req.tasks(), mode = req.captureMode();
     QString path = req.path();
+    if (!m_exportInProgress) {
+        m_lastExportOk = true;
+    }
 
     if ((tasks & CR::PRINT_GEOMETRY) && !(tasks & CR::PRINT_RAW)) {
         QTextStream(stdout)
@@ -744,18 +1003,40 @@ void Flameshot::exportCapture(const QPixmap& capture,
     if (tasks & CR::PRINT_RAW) {
         QByteArray byteArray;
         QBuffer buffer(&byteArray);
-        capture.save(&buffer, "PNG");
-        if (QFile file; file.open(stdout, QIODevice::WriteOnly)) {
-            file.write(byteArray);
+        bool rawOk = capture.save(&buffer, "PNG") && !byteArray.isEmpty();
+        if (rawOk) {
+            QFile file;
+            rawOk = file.open(stdout, QIODevice::WriteOnly) &&
+                    file.write(byteArray) == byteArray.size() &&
+                    file.flush();
             file.close();
+            rawOk = rawOk && file.error() == QFile::NoError;
         }
+        if (!rawOk) {
+            AbstractLogger::error()
+              << QObject::tr("Could not print the raw capture.");
+            m_lastExportOk = false;
+        }
+    }
+
+    if ((tasks & CR::SAVE) && (tasks & CR::COPY)) {
+        // Arm here, centrally: CLI full/screen -p -c never passes
+        // through the capture widget / Copy+Save tool that used to
+        // arm, so a cancelled/failed save still copied (and could
+        // auto-save silently). Re-arming an already-armed export is
+        // harmless: no save outcome exists yet at this point.
+        expectCopyAfterSave();
     }
 
     if (tasks & CR::SAVE) {
         if (req.path().isEmpty()) {
-            saveToFilesystemGUI(capture);
-        } else {
-            saveToFilesystem(capture, path);
+            bool hardFailure = false;
+            saveToFilesystemGUI(capture, &hardFailure);
+            if (hardFailure) {
+                m_lastExportOk = false;
+            }
+        } else if (!saveToFilesystem(capture, path)) {
+            m_lastExportOk = false;
         }
     }
 
@@ -765,13 +1046,21 @@ void Flameshot::exportCapture(const QPixmap& capture,
         // a cancellation, so forwarding blindly would copy (and
         // possibly auto-save) after the user cancelled.
         bool allowAutoSave = true;
-        if (takeCopySaveOutcome(capture, allowAutoSave)) {
-            FlameshotDaemon::copyToClipboard(capture, allowAutoSave);
+        if (takeCopySaveOutcome(capture, allowAutoSave) &&
+            !FlameshotDaemon::copyToClipboard(capture, allowAutoSave)) {
+            AbstractLogger::error()
+              << QObject::tr("Could not copy the capture to the "
+                             "clipboard.");
+            m_lastExportOk = false;
         }
     }
 
     if (tasks & CR::PIN) {
-        FlameshotDaemon::createPin(capture, selection);
+        if (!FlameshotDaemon::createPin(capture, selection)) {
+            AbstractLogger::error()
+              << QObject::tr("Could not pin the capture.");
+            m_lastExportOk = false;
+        }
         if (mode == CR::SCREEN_MODE || mode == CR::FULLSCREEN_MODE) {
             AbstractLogger::info()
               << QObject::tr("Full screen screenshot pinned to screen");
@@ -779,9 +1068,8 @@ void Flameshot::exportCapture(const QPixmap& capture,
     }
 
 
-    if (!(tasks & CR::UPLOAD)) {
-        emit captureTaken(capture);
-    }
+    m_exportInProgress = false;
+    emit captureTaken(capture);
 }
 
 void Flameshot::setExternalWidget(bool b)

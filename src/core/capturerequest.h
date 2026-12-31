@@ -25,7 +25,6 @@ public:
         PRINT_RAW = 4,
         PRINT_GEOMETRY = 8,
         PIN = 16,
-        UPLOAD = 32,
         ACCEPT_ON_SELECT = 64,
     };
 

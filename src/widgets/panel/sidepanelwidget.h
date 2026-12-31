@@ -52,6 +52,10 @@ public slots:
     // 1..30); without this the side panel could emit sizes past the
     // blur scale.
     void setToolSizeRange(int maxSize);
+    // Disabled while there is nothing to size (no tool / Move tool and
+    // no selected object): dragging then would either snap back or
+    // show a phantom size that belongs to no bucket.
+    void setToolSizeEnabled(bool enabled);
     void onColorChanged(const QColor& color);
     void startColorGrab();
 

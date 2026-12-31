@@ -2,6 +2,7 @@
 // Screenshot+ addition: see hotkeyconflictguard.h for the policy.
 
 #include "hotkeyconflictguard.h"
+#include "utils/shortcuttext.h"
 
 #include <QKeySequence>
 #include <QRegularExpression>
@@ -34,10 +35,32 @@ bool isLoginTitle(const QString& title)
         QStringLiteral("qr"),
     };
     const QString app = otherCaptureAppName().toLower();
-    const QStringList segments = title.toLower().split(
+    // "Log-in"/"Sign-in" are the same captions as "log in"/"sign in";
+    // the hyphen would otherwise split them into meaningless segments
+    // and the login window would read as unknown (yield for nothing).
+    QString lowered = title.toLower();
+    // Word boundaries only: a plain substring replace turned
+    // "Blog-in"/"Catalog-in" into "...log in" and "Design-in" into
+    // "...sign in", and a segment ending in that phrase then read
+    // as a login caption.
+    lowered.replace(
+      QRegularExpression(QStringLiteral("(?<![\\p{L}\\p{N}])log-in(?![\\p{L}\\p{N}])")),
+      QStringLiteral("log in"));
+    lowered.replace(
+      QRegularExpression(QStringLiteral("(?<![\\p{L}\\p{N}])sign-in(?![\\p{L}\\p{N}])")),
+      QStringLiteral("sign in"));
+    const QStringList segments = lowered.split(
       QRegularExpression(QStringLiteral("[-–—|:·/]")), Qt::SkipEmptyParts);
     for (const QString& rawSegment : segments) {
-        const QString segment = rawSegment.simplified();
+        QString segment = rawSegment.simplified();
+        // A bracketed caption "(Đăng nhập)" is the same tight caption.
+        if (segment.size() > 2 &&
+            ((segment.startsWith(QLatin1Char('(')) &&
+              segment.endsWith(QLatin1Char(')'))) ||
+             (segment.startsWith(QLatin1Char('[')) &&
+              segment.endsWith(QLatin1Char(']'))))) {
+            segment = segment.mid(1, segment.size() - 2).simplified();
+        }
         // Login captions are short; a long segment is a chat/window title
         // that happens to mention logging in.
         if (segment.isEmpty() || segment.size() > 40) {
@@ -100,17 +123,18 @@ OtherCaptureAppState otherCaptureAppStateForSnapshot(
 
 bool shortcutConflictsWithOtherCaptureApp(const QString& shortcut)
 {
-    const QKeySequence seq(shortcut);
+    const QKeySequence seq(normalizeShortcutText(shortcut));
     return seq == QKeySequence(QStringLiteral("Ctrl+Alt+S")) ||
            seq == QKeySequence(QStringLiteral("Ctrl+Alt+A"));
 }
 
 GlobalShortcutError validateGlobalShortcut(const QString& shortcut)
 {
-    if (shortcut.trimmed().isEmpty()) {
+    const QString normalized = normalizeShortcutText(shortcut);
+    if (normalized.isEmpty()) {
         return GlobalShortcutError::None; // disabled hotkey
     }
-    const QKeySequence seq(shortcut);
+    const QKeySequence seq(normalized);
     if (seq.isEmpty()) {
         return GlobalShortcutError::InvalidKey;
     }
@@ -178,6 +202,12 @@ struct CachedOtherAppProcess
 {
     DWORD pid;
     FILETIME creationTime;
+    // False when OpenProcess was denied at refresh time. The PID is
+    // still cached: every poll re-checks the snapshot PID set (image
+    // names included), so an unchanged set needs no OpenProcess and
+    // no full refresh. Without this, a denied process made the cache
+    // permanently incomplete and every poll rescanned from scratch.
+    bool creationTimeValid;
 };
 
 std::vector<CachedOtherAppProcess> g_cachedOtherAppProcesses;
@@ -185,12 +215,19 @@ int g_pollsSinceCacheRefresh = 0;
 constexpr int kCacheRefreshPolls = 15; // ~30s at the 2s poll interval
 
 bool otherAppProcessCreationTime(DWORD pid,
-                             FILETIME& creationTime,
-                             bool verifyImageName)
+                                 FILETIME& creationTime,
+                                 bool verifyImageName,
+                                 bool* openDenied = nullptr)
 {
+    if (openDenied) {
+        *openDenied = false;
+    }
     HANDLE process =
       OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
     if (!process) {
+        if (openDenied) {
+            *openDenied = GetLastError() == ERROR_ACCESS_DENIED;
+        }
         return false;
     }
     bool ok = true;
@@ -246,11 +283,17 @@ std::optional<QSet<DWORD>> refreshOtherAppPids()
             pids.insert(entry.th32ProcessID);
             FILETIME creationTime{};
             // Verify the image name once here; later polls only compare
-            // PID + creation time (guards against PID reuse).
-            if (otherAppProcessCreationTime(
-                  entry.th32ProcessID, creationTime, true)) {
+            // PID + creation time (guards against PID reuse). A denied
+            // OpenProcess still caches the PID (creationTimeValid =
+            // false) so the next poll does not rescan everything.
+            // Other failures (exited/reused PID, name mismatch) are
+            // not cached: the next poll refreshes and re-checks.
+            bool openDenied = false;
+            const bool creationTimeValid = otherAppProcessCreationTime(
+              entry.th32ProcessID, creationTime, true, &openDenied);
+            if (creationTimeValid || openDenied) {
                 newCache.push_back(
-                  { entry.th32ProcessID, creationTime });
+                  { entry.th32ProcessID, creationTime, creationTimeValid });
             }
         } while (Process32NextW(snapshot, &entry));
     }
@@ -318,6 +361,13 @@ std::optional<QSet<DWORD>> otherAppPids()
         }
         QSet<DWORD> alive;
         for (const CachedOtherAppProcess& cached : g_cachedOtherAppProcesses) {
+            if (!cached.creationTimeValid) {
+                // OpenProcess was denied for this PID; the snapshot
+                // set equality above already proved this PID still
+                // belongs to the other app on this poll.
+                alive.insert(cached.pid);
+                continue;
+            }
             FILETIME creationTime{};
             if (otherAppProcessCreationTime(cached.pid, creationTime, false) &&
                 creationTime.dwLowDateTime ==
