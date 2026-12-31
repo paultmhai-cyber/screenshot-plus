@@ -1315,7 +1315,12 @@ void CaptureWidget::mouseReleaseEvent(QMouseEvent* e)
 void CaptureWidget::setToolSize(int size)
 {
     int oldSize = m_context.toolSize;
-    m_context.toolSize = qBound(1, size, maxToolSize);
+    // Wheel/keyboard follow the slider range: 1..30 for stroke, text
+    // and rectangle; Che mờ keeps its 1..8 blur scale.
+    const int maxSize = activeButtonToolType() == CaptureTool::TYPE_PIXELATE
+                          ? maxPixelateSize
+                          : maxToolSize;
+    m_context.toolSize = qBound(1, size, maxSize);
     updateTool(activeButtonTool());
 
     QScreen* topLeftScreen = QGuiAppCurrentScreen().currentScreen();
@@ -2315,7 +2320,7 @@ void CaptureWidget::initStyleBar()
     layout->addWidget(m_colorSection);
 
     m_sizeSlider = new QSlider(Qt::Horizontal, m_styleBar);
-    m_sizeSlider->setRange(1, 8);
+    m_sizeSlider->setRange(1, maxToolSize);
     m_sizeSlider->setSingleStep(1);
     m_sizeSlider->setPageStep(1);
     m_sizeSlider->setFocusPolicy(Qt::NoFocus);
@@ -2375,7 +2380,10 @@ void CaptureWidget::updateStyleBar()
     }
     {
         const QSignalBlocker blocker(m_sizeSlider);
-        m_sizeSlider->setValue(qBound(1, m_context.toolSize, 8));
+        // 1..30 for stroke/text/rectangle, 1..8 blur scale for Che mờ.
+        const int maxSize = isPixelate ? maxPixelateSize : maxToolSize;
+        m_sizeSlider->setRange(1, maxSize);
+        m_sizeSlider->setValue(qBound(1, m_context.toolSize, maxSize));
     }
     // Slider knob in the current colour, like Zalo.
     const QColor knob = m_context.color.isValid() ? m_context.color

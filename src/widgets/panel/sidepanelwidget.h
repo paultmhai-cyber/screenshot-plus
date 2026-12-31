@@ -16,7 +16,10 @@ class QColorPickingEventFilter;
 class QSlider;
 class QCheckBox;
 
-constexpr int maxToolSize = 50;
+// Stroke/text/rectangle size range is 1..30 (HAI: thin 1px to bold
+// 30px). Pixelate keeps its own 1..8 blur scale, see CaptureWidget.
+constexpr int maxToolSize = 30;
+constexpr int maxPixelateSize = 8;
 constexpr int minSliderWidth = 100;
 
 class SidePanelWidget : public QWidget

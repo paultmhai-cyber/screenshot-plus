@@ -71,14 +71,18 @@ void PixelateTool::process(QPainter& painter, const QPixmap& pixmap)
     QRect selectionScaled = QRect(selection.topLeft() * pixelRatio,
                                   selection.bottomRight() * pixelRatio);
 
+    // Blur level stays on the old 1..8 scale even if a stored size
+    // from the 1..30 stroke range (or an older config) reaches here:
+    // beyond 8 the mosaic/noise only gets harsher, not clearer.
+    const int level = qBound(1, size(), 8);
     const auto width =
-      static_cast<int>(selection.width() * (0.5 / qMax(1, size() + 1)));
+      static_cast<int>(selection.width() * (0.5 / qMax(1, level + 1)));
     const auto height =
-      static_cast<int>(selection.height() * (0.5 / qMax(1, size() + 1)));
+      static_cast<int>(selection.height() * (0.5 / qMax(1, level + 1)));
     const auto effectSize = QSize(qMax(width, 1), qMax(height, 1));
 
     if (useInsecurePixelate) {
-        if (size() <= 1) {
+        if (level <= 1) {
             auto* blur = new QGraphicsBlurEffect(this);
             blur->setBlurRadius(10);
             auto* item = new QGraphicsPixmapItem(pixmap.copy(selectionScaled));
@@ -107,7 +111,7 @@ void PixelateTool::process(QPainter& painter, const QPixmap& pixmap)
 
         // noise for the sampling process to avoid only sampling from a small
         // subset of the fringe
-        std::normal_distribution<float> sampling_noise(0, 5 * size() + 1);
+        std::normal_distribution<float> sampling_noise(0, 5 * level + 1);
 
         // additional noise that will be added on top of the effect to avoid
         // generating a monochromatic box when the fringe is monochromatic
