@@ -53,7 +53,6 @@ prime/
 stage/
 *.snap
 .snapcraft/
-flameshot*.tar.bz2
 
 .vscode/
 build/
@@ -72,9 +71,6 @@ data/flatpak/.flatpak-builder
 
 #MacOS Crap
 .DS_Store
-
-# Miscellaneous
-!docs/dev/Makefile
 
 # Nix
 result

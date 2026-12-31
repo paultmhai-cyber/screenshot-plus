@@ -97,9 +97,10 @@ cho một bản sao bất kỳ: tạo file trống tên `portable.ini` cạnh
 thì chưa tắt portable nếu `screenshot-plus.ini` vẫn còn cạnh exe (app
 coi file cấu hình đó là dấu hiệu portable); muốn chuyển hẳn sang AppData
 thì đổi tên/xóa cả hai file rồi chạy lại. Cấu hình cũ `flameshot.ini`
-cạnh exe chỉ được chuyển sang `screenshot-plus.ini` một lần rồi đổi tên
-thành `flameshot.ini.migrated`, xóa cấu hình mới không làm cấu hình cũ
-sống lại.
+cạnh exe (kể cả khi không còn `portable.ini`/`screenshot-plus.ini`)
+vẫn được coi là portable: nó chỉ được chuyển sang `screenshot-plus.ini`
+một lần rồi đổi tên thành `flameshot.ini.migrated`, xóa cấu hình mới
+không làm cấu hình cũ sống lại.
 
 ## Trùng phím tắt với phần mềm khác
 
@@ -143,7 +144,7 @@ Build thủ công (Windows, Qt 6, Visual Studio 2022):
 
 ```powershell
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64 `
-  -DCMAKE_BUILD_TYPE=Release -DENABLE_IMGUR=OFF `
+  -DCMAKE_BUILD_TYPE=Release `
   -DDISABLE_UPDATE_CHECKER=ON -DUSE_PORTABLE_CONFIG=ON
 cmake --build build --config Release
 ```

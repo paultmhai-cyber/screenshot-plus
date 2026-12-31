@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.22)
 # cmake_policy(SET CMP0076 OLD)
 
 set(SCREENSHOTPLUS_VERSION 1.0.0)
-# Upstream Flameshot base this fork is derived from (not our version).
-set(FLAMESHOT_BASE_VERSION 15.0.0)
 
 # Flameshot-org
 set(GIT_API_URL "https://api.github.com/repos/paultmhai-cyber/screenshot-plus/releases/latest")
@@ -12,7 +10,6 @@ project(
   screenshot-plus
   VERSION ${SCREENSHOTPLUS_VERSION}
   LANGUAGES CXX)
-set(PROJECT_NAME_CAPITALIZED "ScreenshotPlus")
 
 include(FetchContent)
 #Must be set before fetching external content!
@@ -75,14 +72,32 @@ if(WIN32)
   add_definitions(-DFLAMESHOT_VERSION_BUILD=1)
   add_definitions(-DFLAMESHOT_VERSION_STRING="${PROJECT_VERSION}")
 elseif(APPLE)
-  set(Qt6_DIR "$(brew --prefix qt6)/lib/cmake/Qt6/" CACHE PATH "directory where Qt6Config.cmake exists.")
+  # Homebrew Qt is keg-only; point CMake at it unless the caller already
+  # set Qt6_DIR / CMAKE_PREFIX_PATH. (A literal "$(brew ...)" string is
+  # never expanded by CMake.)
+  if(NOT DEFINED Qt6_DIR)
+    find_program(BREW_EXECUTABLE brew)
+    if(BREW_EXECUTABLE)
+      execute_process(
+        COMMAND ${BREW_EXECUTABLE} --prefix qt@6
+        OUTPUT_VARIABLE _screenshotplus_qt_prefix
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        RESULT_VARIABLE _screenshotplus_brew_result)
+      if(_screenshotplus_brew_result EQUAL 0
+         AND EXISTS "${_screenshotplus_qt_prefix}/lib/cmake/Qt6/Qt6Config.cmake")
+        set(Qt6_DIR "${_screenshotplus_qt_prefix}/lib/cmake/Qt6"
+            CACHE PATH "directory where Qt6Config.cmake exists.")
+      endif()
+    endif()
+  endif()
 endif()
 set(USE_PORTABLE_CONFIG
   ${DEFAULT_USE_PORTABLE_CONFIG}
   CACHE BOOL "Store config in application folder")
-if(USE_PORTABLE_CONFIG)
-add_compile_definitions(USE_PORTABLE_CONFIG)
-endif()
+# No compile definition: portable mode is decided at runtime by the
+# portable.ini marker / screenshot-plus.ini beside the exe, so deleting
+# both opts a portable build back into per-user settings. The option
+# only controls packaging (marker file, ZIP layout).
 
 option(FLAMESHOT_DEBUG_CAPTURE "Enable mode to make debugging easier" OFF)
 option(USE_MONOCHROME_ICON "Build using monochrome icon as default" OFF)
@@ -145,9 +160,6 @@ endif()
 # of potential conflict if ENABLE_QT_DEPRECATION_CHECK is used)
 include(cmake/StaticAnalyzers.cmake)
 
-# ToDo: Check if this is used anywhere
-option(BUILD_STATIC_LIBS ON)
-
 if(WIN32 OR APPLE)
   FetchContent_Declare(
     qHotKey
@@ -205,6 +217,7 @@ if(WIN32)
   else()
     set(CPACK_GENERATOR WIX ZIP)
     set(CPACK_PACKAGE_NAME "ScreenshotPlus")
+    set(CPACK_PACKAGE_FILE_NAME "ScreenshotPlus-${PROJECT_VERSION}-win64")
     set(CPACK_PACKAGE_INSTALL_DIRECTORY "ScreenshotPlus")
     set(CPACK_PACKAGE_EXECUTABLES "ScreenshotPlus" "Screenshot+")
     set(CPACK_CREATE_DESKTOP_LINKS "ScreenshotPlus")

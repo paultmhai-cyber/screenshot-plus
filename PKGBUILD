@@ -1,25 +1,22 @@
-pkgname=flameshot-git
-_pkgname=flameshot
+pkgname=screenshot-plus-git
+_pkgname=screenshot-plus
 pkgver=r2022.277eb2f4
 pkgrel=1
-pkgdesc="Powerful yet simple to use screenshot software"
+pkgdesc="Screenshot+ - powerful yet simple to use screenshot software (based on Flameshot)"
 arch=('i686' 'x86_64' 'aarch64' 'armv7h')
-url="https://github.com/flameshot-org/flameshot"
+url="https://github.com/paultmhai-cyber/screenshot-plus"
 license=('GPL-3.0-or-later')
 depends=('qt6-base' 'qt6-svg' 'hicolor-icon-theme' 'kguiaddons' 'kdsingleapplication')
-makedepends=('qt6-tools' 'cmake' 'ninja')
+makedepends=('qt6-tools' 'cmake' 'ninja' 'git')
 optdepends=(
     'gnome-shell-extension-appindicator: for system tray icon if you are using Gnome'
     'xdg-desktop-portal: for wayland support, you will need the implementation for your wayland desktop environment'
     'qt6-imageformats: for additional export image formats (e.g. tiff, webp, and more)'
 )
-provides=(flameshot)
-conflicts=(flameshot)
-source=()
-
-prepare() {
-    cp -R "${startdir}/" "${srcdir}/${_pkgname}/"
-}
+provides=(screenshot-plus)
+conflicts=(screenshot-plus)
+source=("git+https://github.com/paultmhai-cyber/screenshot-plus.git")
+sha256sums=('SKIP')
 
 pkgver() {
     cd "${srcdir}/${_pkgname}"
