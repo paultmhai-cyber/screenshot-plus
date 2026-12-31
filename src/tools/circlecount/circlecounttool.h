@@ -27,6 +27,8 @@ public:
     bool handleMouseWheelEvent(int, bool, CaptureContext& ctx) override;
     ResizeHandles::Handle handleAt(const QPoint& pos,
                                    int tolerance) const override;
+    void beginHandleDrag(ResizeHandles::Handle handle) override;
+    void dragHandle(const QPoint& pos) override;
     void drawObjectSelection(QPainter& painter) override;
 
 protected:
@@ -42,4 +44,6 @@ private:
 
     QString m_tempString;
     bool m_valid;
+    // Dragging the bubble edge resizes the number (slider 1-30 too).
+    bool m_draggingBubble = false;
 };

@@ -19,8 +19,8 @@ Flameshot. Mã nguồn mở, không bán, giấy phép **GPL-3.0-or-later** (xem
   để di chuyển.
 - Giao diện rút gọn như Zalo, viền vùng chọn nét đứt xanh, tay nắm chấm
   xanh. **Thanh dọc đen** sát phải vùng chọn (thiếu chỗ thì sang trái)
-  chỉ có 6 nút: **Chữ (T), Bút vẽ, Khung chữ nhật, Che mờ, Chọn màu**
-  (chấm tròn màu hiện tại) và **Hoàn tác**. Không còn pin, mũi tên,
+  chỉ có 7 nút lớn: **Nhận diện chữ, Chữ (T), Bút vẽ, Hình, Che mờ,
+  Chọn màu** (chấm tròn màu hiện tại) và **Hoàn tác**. Không còn pin,
   tròn, highlight, số thứ tự, redo… trên màn hình chụp.
 - **Thanh hành động đen** dưới vùng chọn, căn phải như Zalo: **X hủy,
   Lưu PNG, Copy+Lưu, tick xanh lá** (copy/hoàn tất). Không có nút Copy
@@ -33,6 +33,19 @@ Flameshot. Mã nguồn mở, không bán, giấy phép **GPL-3.0-or-later** (xem
   panel bên trái, luôn ưu tiên phía đủ chỗ và không che vùng chụp);
   với Chữ thanh trượt là cỡ chữ, với Che mờ là mức mờ. Màu và độ dày
   được nhớ cho lần chụp sau.
+- **Hình như Zalo:** bấm nút **Hình** mở panel trắng cạnh thanh gồm
+  **chữ nhật, mũi tên, tròn, đường thẳng, đánh số 1-2-3-4…**; chọn
+  hình nào vẽ hình đó, đánh số thì bấm vào ảnh đặt số tăng dần, vòng
+  số to/nhỏ theo thanh trượt độ dày hoặc kéo mép vòng số, hoàn tác
+  xóa số cuối và số đếm lùi đúng,
+  nút Hình trên thanh đổi icon theo hình đang chọn, màu + độ dày nét
+  (1–30) áp chung. Mũi tên/tròn/đường thẳng chỉ nằm trong panel này,
+  không phô riêng trên thanh dọc.
+- **Kính lúp như Zalo:** khi kéo tạo vùng chọn hoặc kéo tay nắm
+  giãn/di chuyển vùng, kính lúp hiện cạnh con trỏ (tự lật phía khi
+  sát mép), phóng to khoảng 7 lần điểm ảnh tại con trỏ, chữ thập
+  xanh qua tâm, thanh đen trên ghi tọa độ **(x,y)**; thả chuột thì
+  ẩn, đang vẽ ghi chú thì không hiện.
 - **Che mờ như Zalo:** chọn công cụ che mờ, kéo tạo khung mờ; khung còn
   chọn được, kéo trong khung để di chuyển, kéo tay nắm cạnh/góc để giãn
   4 chiều, phần trong khung luôn mờ theo khung mới. Tạo được nhiều khung;
@@ -44,6 +57,17 @@ Flameshot. Mã nguồn mở, không bán, giấy phép **GPL-3.0-or-later** (xem
   - **Ctrl+S** hoặc nút Lưu: lưu file **PNG** (chỉ PNG, không JPEG).
   - **Ctrl+Shift+S** hoặc nút Copy+Lưu: copy hình và lưu PNG cùng lúc.
   - **Esc**: hủy, không lưu gì.
+- **Nhận diện chữ (OCR)** như nút trên cùng của Zalo: chọn vùng có chữ
+  rồi bấm nút **Nhận diện chữ** ở đầu thanh dọc đen. Chữ nhận diện hiện
+  trong panel trắng cạnh thanh, bấm **Copy chữ** để copy. OCR chạy
+  **offline ngay trên máy** bằng engine sẵn có của Windows 10/11
+  (Windows.Media.Ocr), không gửi ảnh đi đâu, không lưu ảnh xuống đĩa,
+  và nhận diện trên vùng gốc chưa vẽ ghi chú. Ưu tiên tiếng Việt, máy
+  không có gói tiếng Việt thì dùng ngôn ngữ hồ sơ/tiếng Anh. Nếu máy
+  chưa có gói ngôn ngữ OCR nào, app báo rõ cách cài: **Settings →
+  Time & language → Language & region → Add a language** → thêm
+  **Tiếng Việt** (hoặc English) và cài thêm gói nhận diện chữ
+  (OCR / Optical character recognition) trong tùy chọn của ngôn ngữ đó.
 - Không có tính năng tải ảnh lên mạng (Imgur đã khóa hẳn).
 
 ## Bản portable dùng nhiều máy (free)

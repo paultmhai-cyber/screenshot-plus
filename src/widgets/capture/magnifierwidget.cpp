@@ -3,177 +3,115 @@
 
 #include "magnifierwidget.h"
 
-#include <QApplication>
-#include <QEvent>
-#include <QMouseEvent>
 #include <QPainter>
-#include <QPainterPath>
 #include <QPen>
 #include <QPixmap>
 
-MagnifierWidget::MagnifierWidget(const QPixmap& p,
-                                 const QColor& c,
+namespace {
+// Card metrics: 168px square view at 7x over a 24px logical patch,
+// 32px black coordinate header on top, like Zalo.
+constexpr int kViewSize = 168;
+constexpr int kHeaderHeight = 32;
+constexpr int kSourceLogical = 24; // 168 / 24 = 7x
+constexpr int kCursorGap = 26;
+} // namespace
+
+MagnifierWidget::MagnifierWidget(const QPixmap& screenshot,
+                                 const QColor& color,
                                  bool isSquare,
                                  QWidget* parent)
   : QWidget(parent)
-  , m_color(c)
-  , m_borderColor(c)
-  , m_screenshot(p)
-  , m_square(isSquare)
+  , m_screenshot(screenshot.toImage())
+  , m_devicePixelRatio(screenshot.devicePixelRatio())
 {
-    setFixedSize(parent->width(), parent->height());
+    Q_UNUSED(color)
+    Q_UNUSED(isSquare)
+    setFixedSize(kViewSize, kHeaderHeight + kViewSize);
     setAttribute(Qt::WA_TransparentForMouseEvents);
-    m_color.setAlpha(130);
-    // add padding for circular magnifier
-    QImage padded(p.width() + 2 * m_magPixels,
-                  p.height() + 2 * m_magPixels,
-                  QImage::Format_ARGB32);
-    padded.fill(Qt::black);
-    QPainter painter(&padded);
-    painter.drawPixmap(m_magPixels, m_magPixels, p);
-    m_paddedScreenshot.convertFromImage(padded);
+    hide();
 }
+
+void MagnifierWidget::showAt(const QPoint& cursor, const QRect& bounds)
+{
+    m_cursor = cursor;
+    int x = cursor.x() + kCursorGap;
+    if (x + width() > bounds.right() + 1) {
+        x = cursor.x() - kCursorGap - width();
+    }
+    int y = cursor.y() + kCursorGap;
+    if (y + height() > bounds.bottom() + 1) {
+        y = cursor.y() - kCursorGap - height();
+    }
+    x = qBound(bounds.left(),
+               x,
+               qMax(bounds.left(), bounds.right() + 1 - width()));
+    y = qBound(bounds.top(),
+               y,
+               qMax(bounds.top(), bounds.bottom() + 1 - height()));
+    move(x, y);
+    raise();
+    show();
+    update();
+}
+
 void MagnifierWidget::paintEvent(QPaintEvent*)
 {
-    QPainter p(this);
-    if (!p.isActive()) {
+    QPainter painter(this);
+    if (!painter.isActive()) {
         return;
     }
-    if (m_square) {
-        drawMagnifier(p);
-    } else {
-        drawMagnifierCircle(p);
-    }
-}
+    // Header: black bar, magnifier glyph + "(x,y)".
+    painter.fillRect(0, 0, width(), kHeaderHeight, QColor(0x1A, 0x1A, 0x1A));
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(QPen(Qt::white, 2));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawEllipse(QRectF(12, 8, 13, 13));
+    painter.drawLine(QPointF(22, 19), QPointF(28, 25));
+    painter.drawLine(QPointF(15, 14), QPointF(22, 14));
+    painter.drawLine(QPointF(18, 11), QPointF(18, 18));
+    QFont font = painter.font();
+    font.setPixelSize(16);
+    font.setBold(true);
+    painter.setFont(font);
+    painter.setPen(Qt::white);
+    painter.drawText(QRect(38, 0, width() - 42, kHeaderHeight),
+                     Qt::AlignVCenter | Qt::AlignLeft,
+                     QStringLiteral("(%1,%2)")
+                       .arg(m_cursor.x())
+                       .arg(m_cursor.y()));
 
-void MagnifierWidget::drawMagnifierCircle(QPainter& painter)
-{
-    auto relativeCursor = QCursor::pos();
-    auto translated = QWidget::mapFromGlobal(relativeCursor);
-    auto x = translated.x() + m_magPixels;
-    auto y = translated.y() + m_magPixels;
+    // Magnified patch from the frozen screenshot. The source patch is
+    // centred on the cursor in device pixels; outside the screen it
+    // pads black so the crosshair always marks the cursor pixel.
+    const int sourceDevice =
+      qMax(1, qRound(kSourceLogical * m_devicePixelRatio));
+    const QPoint centreDevice(qRound(m_cursor.x() * m_devicePixelRatio),
+                              qRound(m_cursor.y() * m_devicePixelRatio));
+    const QRect sourceRect(centreDevice.x() - sourceDevice / 2,
+                           centreDevice.y() - sourceDevice / 2,
+                           sourceDevice,
+                           sourceDevice);
+    QImage patch(sourceDevice, sourceDevice, QImage::Format_ARGB32);
+    patch.fill(Qt::black);
+    const QRect inside = sourceRect.intersected(m_screenshot.rect());
+    if (!inside.isEmpty()) {
+        QPainter patchPainter(&patch);
+        patchPainter.drawImage(inside.topLeft() - sourceRect.topLeft(),
+                               m_screenshot,
+                               inside);
+    }
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
+    painter.drawImage(QRect(0, kHeaderHeight, kViewSize, kViewSize),
+                      patch,
+                      patch.rect());
 
-    int magX = static_cast<int>(x * m_devicePixelRatio - m_magPixels);
-    int magY = static_cast<int>(y * m_devicePixelRatio - m_magPixels);
-    QRectF magniRect(magX, magY, m_pixels, m_pixels);
-
-    qreal drawPosX = x + m_magOffset + m_pixels * magZoom / 2;
-    if (drawPosX > width() - m_pixels * magZoom / 2) {
-        drawPosX = x - m_magOffset - m_pixels * magZoom / 2;
-    }
-    qreal drawPosY = y + m_magOffset + m_pixels * magZoom / 2;
-    if (drawPosY > height() - m_pixels * magZoom / 2) {
-        drawPosY = y - m_magOffset - m_pixels * magZoom / 2;
-    }
-    QPointF drawPos(drawPosX, drawPosY);
-    QRectF crossHairTop(drawPos.x() + magZoom * (-0.5),
-                        drawPos.y() - magZoom * (m_magPixels + 0.5),
-                        magZoom,
-                        magZoom * (m_magPixels));
-    QRectF crossHairRight(drawPos.x() + magZoom * (0.5),
-                          drawPos.y() + magZoom * (-0.5),
-                          magZoom * (m_magPixels),
-                          magZoom);
-    QRectF crossHairBottom(drawPos.x() + magZoom * (-0.5),
-                           drawPos.y() + magZoom * (0.5),
-                           magZoom,
-                           magZoom * (m_magPixels));
-    QRectF crossHairLeft(drawPos.x() - magZoom * (m_magPixels + 0.5),
-                         drawPos.y() + magZoom * (-0.5),
-                         magZoom * (m_magPixels),
-                         magZoom);
-    const auto frag =
-      QPainter::PixmapFragment::create(drawPos, magniRect, magZoom, magZoom);
-
-    painter.setRenderHint(QPainter::Antialiasing, true);
-    QPainterPath path = QPainterPath();
-    path.addEllipse(drawPos, m_pixels * magZoom / 2, m_pixels * magZoom / 2);
-    painter.setClipPath(path);
-
-    painter.drawPixmapFragments(
-      &frag, 1, m_paddedScreenshot, QPainter::OpaqueHint);
-    painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
-    for (const auto& rect :
-         { crossHairTop, crossHairRight, crossHairBottom, crossHairLeft }) {
-        painter.fillRect(rect, m_color);
-    }
-    QPen pen(m_borderColor);
-    pen.setWidth(4);
-    painter.setPen(pen);
-    painter.drawEllipse(
-      drawPos, m_pixels * magZoom / 2, m_pixels * magZoom / 2);
-}
-// https://invent.kde.org/graphics/spectacle/-/blob/master/src/QuickEditor/QuickEditor.cpp#L841
-void MagnifierWidget::drawMagnifier(QPainter& painter)
-{
-    auto relativeCursor = QCursor::pos();
-    auto translated = QWidget::mapFromGlobal(relativeCursor);
-    auto x = translated.x();
-    auto y = translated.y();
-
-    int magX = static_cast<int>(x * m_devicePixelRatio - m_magPixels);
-    int offsetX = 0;
-    if (magX < 0) {
-        offsetX = magX;
-        magX = 0;
-    } else {
-        const int maxX = m_screenshot.width() - m_pixels;
-        if (magX > maxX) {
-            offsetX = magX - maxX;
-            magX = maxX;
-        }
-    }
-    int magY = static_cast<int>(y * m_devicePixelRatio - m_magPixels);
-    int offsetY = 0;
-    if (magY < 0) {
-        offsetY = magY;
-        magY = 0;
-    } else {
-        const int maxY = m_screenshot.height() - m_pixels;
-        if (magY > maxY) {
-            offsetY = magY - maxY;
-            magY = maxY;
-        }
-    }
-    QRectF magniRect(magX, magY, m_pixels, m_pixels);
-
-    qreal drawPosX = x + m_magOffset + m_pixels * magZoom / 2;
-    if (drawPosX > width() - m_pixels * magZoom / 2) {
-        drawPosX = x - m_magOffset - m_pixels * magZoom / 2;
-    }
-    qreal drawPosY = y + m_magOffset + m_pixels * magZoom / 2;
-    if (drawPosY > height() - m_pixels * magZoom / 2) {
-        drawPosY = y - m_magOffset - m_pixels * magZoom / 2;
-    }
-    QPointF drawPos(drawPosX, drawPosY);
-    QRectF crossHairTop(drawPos.x() + magZoom * (offsetX - 0.5),
-                        drawPos.y() - magZoom * (m_magPixels + 0.5),
-                        magZoom,
-                        magZoom * (m_magPixels + offsetY));
-    QRectF crossHairRight(drawPos.x() + magZoom * (0.5 + offsetX),
-                          drawPos.y() + magZoom * (offsetY - 0.5),
-                          magZoom * (m_magPixels - offsetX),
-                          magZoom);
-    QRectF crossHairBottom(drawPos.x() + magZoom * (offsetX - 0.5),
-                           drawPos.y() + magZoom * (0.5 + offsetY),
-                           magZoom,
-                           magZoom * (m_magPixels - offsetY));
-    QRectF crossHairLeft(drawPos.x() - magZoom * (m_magPixels + 0.5),
-                         drawPos.y() + magZoom * (offsetY - 0.5),
-                         magZoom * (m_magPixels + offsetX),
-                         magZoom);
-    QRectF crossHairBorder(drawPos.x() - magZoom * (m_magPixels + 0.5) - 1,
-                           drawPos.y() - magZoom * (m_magPixels + 0.5) - 1,
-                           m_pixels * magZoom + 2,
-                           m_pixels * magZoom + 2);
-    const auto frag =
-      QPainter::PixmapFragment::create(drawPos, magniRect, magZoom, magZoom);
-
-    painter.fillRect(crossHairBorder, m_borderColor);
-    painter.drawPixmapFragments(&frag, 1, m_screenshot, QPainter::OpaqueHint);
-    painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
-    for (const auto& rect :
-         { crossHairTop, crossHairRight, crossHairBottom, crossHairLeft }) {
-        painter.fillRect(rect, m_color);
-    }
+    // Blue crosshair through the centre + border.
+    const int centreX = kViewSize / 2;
+    const int centreY = kHeaderHeight + kViewSize / 2;
+    painter.setPen(QPen(QColor(0x1E, 0x6F, 0xE8), 1));
+    painter.drawLine(centreX, kHeaderHeight, centreX, height() - 1);
+    painter.drawLine(0, centreY, width() - 1, centreY);
+    painter.setBrush(Qt::NoBrush);
+    painter.drawRect(0, kHeaderHeight, width() - 1, kViewSize - 1);
+    painter.drawRect(0, 0, width() - 1, height() - 1);
 }

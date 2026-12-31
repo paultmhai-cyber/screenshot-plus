@@ -17,6 +17,7 @@
 #include "tools/copy/copytool.h"
 #include "utils/abstractlogger.h"
 #include "utils/dprscaling.h"
+#include "utils/ocrrecognizer.h"
 #include "utils/screengrabber.h"
 #include "utils/screenshotsaver.h"
 #include "widgets/capture/colorpicker.h"
@@ -40,9 +41,11 @@
 #include <QPaintEvent>
 #include <QPainter>
 #include <QScreen>
+#include <QClipboard>
 #include <QShortcut>
-#include <QSlider>
 #include <QSignalBlocker>
+#include <QSlider>
+#include <QTextEdit>
 #include <QWindow>
 
 #if !defined(DISABLE_UPDATE_CHECKER)
@@ -234,11 +237,9 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     initButtons();
     initSelection(); // button handler must be initialized before
     initShortcuts(); // must be called after initSelection
-    // init magnify
-    if (m_config.showMagnifier()) {
-        m_magnifier = new MagnifierWidget(
-          m_context.screenshot, m_uiColor, m_config.squareMagnifier(), this);
-    }
+    // Zalo magnifier while dragging the selection; hidden until then.
+    m_magnifier = new MagnifierWidget(
+      m_context.origScreenshot, m_uiColor, true, this);
 
     // Init color picker
     m_colorPicker = new ColorPicker(this);
@@ -246,6 +247,8 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     m_notifierBox = new NotifierBox(this);
     initPanel();
     initStyleBar();
+    initOcrPanel();
+    initShapePanel();
 
     // TODO: Make it more clear why this has moved. In Qt6 some timing related
     // to constructors / connect signals has changed so if initPanel is called
@@ -396,8 +399,8 @@ void CaptureWidget::setArmed(bool armed)
         m_opacity = 0;
     }
 
-    if (m_magnifier) {
-        m_magnifier->setVisible(armed && m_config.showMagnifier());
+    if (m_magnifier && !armed) {
+        m_magnifier->hide();
     }
     if (m_panelToggleButton) {
         m_panelToggleButton->setVisible(armed);
@@ -508,6 +511,18 @@ void CaptureWidget::initButtons()
         }
 
         m_tools[t] = b->tool();
+        if (t == CaptureTool::TYPE_OCR) {
+            m_ocrButton = b;
+        }
+        if (t == CaptureTool::TYPE_RECTANGLE ||
+            t == CaptureTool::TYPE_ARROW || t == CaptureTool::TYPE_CIRCLE ||
+            t == CaptureTool::TYPE_DRAWER ||
+            t == CaptureTool::TYPE_CIRCLECOUNT) {
+            m_shapeToolButtons[t] = b;
+            if (t == CaptureTool::TYPE_RECTANGLE) {
+                m_shapeBarButton = b;
+            }
+        }
 
         connect(b->tool(),
                 &CaptureTool::requestAction,
@@ -541,7 +556,7 @@ void CaptureWidget::initColorButton()
     // detail panel on its colour section (4 colours + size slider).
     m_colorButton = new CaptureButton(this);
     m_colorButton->setColor(m_uiColor);
-    m_colorButton->resize(44, 44);
+    m_colorButton->resize(56, 56);
     m_colorButton->setToolTip(QStringLiteral("Chọn màu"));
     m_colorButton->setAttribute(Qt::WA_NoMousePropagation);
     m_colorButton->hide();
@@ -573,19 +588,23 @@ void CaptureWidget::updateColorButton()
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setPen(QPen(QColor(0, 0, 0, 60), 2));
     painter.setBrush(Qt::white);
-    painter.drawEllipse(QRectF(6, 6, 52, 52));
+    painter.drawEllipse(QRectF(4, 4, 56, 56));
     painter.setPen(Qt::NoPen);
     painter.setBrush(current);
-    painter.drawEllipse(QRectF(22, 22, 20, 20));
+    painter.drawEllipse(QRectF(20, 20, 24, 24));
     painter.end();
     m_colorButton->setIcon(QIcon(dot));
-    m_colorButton->setIconSize(QSize(26, 26));
+    m_colorButton->setIconSize(QSize(34, 34));
     m_colorButton->setActive(m_styleBarForcedColor);
 }
 
 void CaptureWidget::handleButtonRightClick(CaptureToolButton* b)
 {
     if (!b) {
+        return;
+    }
+    if (b == m_shapeBarButton) {
+        handleButtonLeftClick(b);
         return;
     }
 
@@ -603,7 +622,24 @@ void CaptureWidget::handleButtonLeftClick(CaptureToolButton* b)
     if (!b) {
         return;
     }
+    if (b == m_shapeBarButton) {
+        // Zalo: the Hình button activates the current shape and opens
+        // the white shape panel; clicking again just toggles it.
+        const bool shapeActive =
+          activeButtonToolType() == m_currentShape;
+        if (!shapeActive) {
+            chooseShape(m_currentShape);
+        }
+        toggleShapePanel();
+        return;
+    }
+    if (m_shapePanel) {
+        m_shapePanel->hide();
+    }
     setState(b);
+    if (m_shapeBarButton && b != m_shapeBarButton) {
+        m_shapeBarButton->setActive(false);
+    }
 }
 
 void CaptureWidget::xywhTick()
@@ -1171,9 +1207,21 @@ void CaptureWidget::mouseDoubleClickEvent(QMouseEvent* event)
 void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
 {
     if (m_magnifier) {
-        if (!m_activeButton) {
-            m_magnifier->show();
-            m_magnifier->update();
+        const CaptureTool::Type toolType = activeButtonToolType();
+        const bool selectionTool = toolType == CaptureTool::NONE ||
+                                   toolType == CaptureTool::TYPE_MOVESELECTION;
+        const auto side = m_selection->getMouseSide(e->pos());
+        const bool movingObject =
+          m_panel->activeLayerIndex() >= 0 &&
+          (side == SelectionWidget::CENTER ||
+           side == SelectionWidget::NO_SIDE);
+        const bool draggingSelection =
+          m_config.showMagnifier() &&
+          e->buttons() == Qt::LeftButton && selectionTool && !m_activeTool &&
+          m_resizeHandle == ResizeHandles::None && !movingObject &&
+          !m_colorPicker->isVisible();
+        if (draggingSelection) {
+            m_magnifier->showAt(e->pos(), rect());
         } else {
             m_magnifier->hide();
         }
@@ -1262,6 +1310,9 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
 
 void CaptureWidget::mouseReleaseEvent(QMouseEvent* e)
 {
+    if (m_magnifier) {
+        m_magnifier->hide();
+    }
     if (e->button() == Qt::LeftButton && m_colorPicker->isVisible()) {
         // Color picker
         if (m_colorPicker->isVisible() && m_panel->activeLayerIndex() >= 0 &&
@@ -1592,6 +1643,12 @@ void CaptureWidget::initSelection()
         m_context.selection = extendedRect(constrainedToCaptureArea);
 
         m_buttonHandler->hide();
+        if (m_ocrPanel) {
+            m_ocrPanel->hide();
+        }
+        if (m_shapePanel) {
+            m_shapePanel->hide();
+        }
         updateStyleBar();
         updateCursor();
         updateSizeIndicator();
@@ -1750,6 +1807,9 @@ void CaptureWidget::handleToolSignal(CaptureTool::Request r)
             break;
         case CaptureTool::REQ_DECREASE_TOOL_SIZE:
             setToolSize(m_context.toolSize - 1);
+            break;
+        case CaptureTool::REQ_OCR_TEXT:
+            startOcr();
             break;
         case CaptureTool::REQ_COMMIT_CURRENT_TOOL: {
             const bool editingExistingTool =
@@ -2287,13 +2347,13 @@ void CaptureWidget::initStyleBar()
       "QWidget#styleBar { background-color: #FFFFFF;"
       " border: 1px solid #E1E4EA; border-radius: 10px; }"));
     auto* layout = new QVBoxLayout(m_styleBar);
-    layout->setContentsMargins(14, 12, 14, 12);
-    layout->setSpacing(12);
+    layout->setContentsMargins(18, 16, 18, 16);
+    layout->setSpacing(16);
 
     m_colorSection = new QWidget(m_styleBar);
     auto* colorRow = new QHBoxLayout(m_colorSection);
     colorRow->setContentsMargins(0, 0, 0, 0);
-    colorRow->setSpacing(18);
+    colorRow->setSpacing(22);
     const QList<QColor> palette = { QColor(0xFF, 0x2E, 0x1F),
                                     QColor(0x79, 0xD7, 0x0F),
                                     QColor(0x1E, 0x40, 0xFF),
@@ -2305,7 +2365,7 @@ void CaptureWidget::initStyleBar()
     for (int i = 0; i < palette.size(); ++i) {
         const QColor c = palette.at(i);
         auto* swatch = new QPushButton(m_colorSection);
-        swatch->setFixedSize(26, 26);
+        swatch->setFixedSize(34, 34);
         swatch->setCursor(Qt::PointingHandCursor);
         swatch->setFocusPolicy(Qt::NoFocus);
         swatch->setToolTip(paletteNames.at(i));
@@ -2325,7 +2385,7 @@ void CaptureWidget::initStyleBar()
     m_sizeSlider->setPageStep(1);
     m_sizeSlider->setFocusPolicy(Qt::NoFocus);
     m_sizeSlider->setCursor(Qt::PointingHandCursor);
-    m_sizeSlider->setFixedWidth(158);
+    m_sizeSlider->setFixedWidth(202);
     connect(m_sizeSlider, &QSlider::valueChanged, this, [this](int value) {
         emit toolSizeChanged(value);
     });
@@ -2353,6 +2413,10 @@ void CaptureWidget::updateStyleBar()
     const bool drawingTool = t == CaptureTool::TYPE_TEXT ||
                              t == CaptureTool::TYPE_PENCIL ||
                              t == CaptureTool::TYPE_RECTANGLE ||
+                             t == CaptureTool::TYPE_ARROW ||
+                             t == CaptureTool::TYPE_CIRCLE ||
+                             t == CaptureTool::TYPE_DRAWER ||
+                             t == CaptureTool::TYPE_CIRCLECOUNT ||
                              t == CaptureTool::TYPE_PIXELATE;
     if ((!drawingTool && !m_styleBarForcedColor) || !hasSelection()) {
         m_styleBar->hide();
@@ -2371,7 +2435,7 @@ void CaptureWidget::updateStyleBar()
         const bool selected = c.rgb() == m_context.color.rgb();
         swatch->setStyleSheet(
           QStringLiteral(
-            "QPushButton { background-color: %1; border-radius: 13px;"
+            "QPushButton { background-color: %1; border-radius: 17px;"
             " border: %2; }"
             "QPushButton:hover { border: 2px solid #999999; }")
             .arg(c.name(),
@@ -2390,12 +2454,12 @@ void CaptureWidget::updateStyleBar()
                                                    : QColor(0xFF, 0x2E, 0x1F);
     m_sizeSlider->setStyleSheet(
       QStringLiteral(
-        "QSlider::groove:horizontal { height: 3px; border-radius: 1px;"
+        "QSlider::groove:horizontal { height: 4px; border-radius: 2px;"
         " background-color: #E5E5E5; }"
         "QSlider::sub-page:horizontal { background-color: #CCCCCC;"
-        " border-radius: 1px; }"
-        "QSlider::handle:horizontal { width: 14px; height: 14px;"
-        " margin: -6px 0; border-radius: 7px; background-color: %1;"
+        " border-radius: 2px; }"
+        "QSlider::handle:horizontal { width: 20px; height: 20px;"
+        " margin: -8px 0; border-radius: 10px; background-color: %1;"
         " border: 2px solid #FFFFFF; }")
         .arg(knob.name()));
     m_styleBar->adjustSize();
@@ -2439,6 +2503,296 @@ void CaptureWidget::updateStyleBar()
     m_styleBar->move(x, y);
     m_styleBar->raise();
     m_styleBar->show();
+}
+
+void CaptureWidget::initOcrPanel()
+{
+    // White rounded card like the colour panel, beside the tool bar.
+    m_ocrPanel = new QWidget(this);
+    m_ocrPanel->setAttribute(Qt::WA_NoMousePropagation);
+    m_ocrPanel->setObjectName(QStringLiteral("ocrPanel"));
+    m_ocrPanel->setStyleSheet(QStringLiteral(
+      "QWidget#ocrPanel { background-color: #FFFFFF;"
+      " border: 1px solid #E1E4EA; border-radius: 10px; }"
+      "QLabel { color: #333333; font-size: 15px; font-weight: 600; }"
+      "QTextEdit { color: #222222; background-color: #FFFFFF;"
+      " border: 1px solid #E1E4EA; border-radius: 6px;"
+      " font-size: 14px; }"
+      "QPushButton { color: #FFFFFF; background-color: #0068FF;"
+      " border: none; border-radius: 6px; padding: 7px 16px;"
+      " font-size: 14px; }"
+      "QPushButton:hover { background-color: #0052CC; }"
+      "QPushButton:disabled { background-color: #B9C9DE; }"
+      "QPushButton#ocrClose { color: #333333;"
+      " background-color: #EEF1F5; }"
+      "QPushButton#ocrClose:hover { background-color: #E1E4EA; }"));
+    auto* layout = new QVBoxLayout(m_ocrPanel);
+    layout->setContentsMargins(16, 14, 16, 14);
+    layout->setSpacing(10);
+
+    m_ocrTitle = new QLabel(m_ocrPanel);
+    layout->addWidget(m_ocrTitle);
+
+    m_ocrText = new QTextEdit(m_ocrPanel);
+    m_ocrText->setReadOnly(true);
+    m_ocrText->setFixedSize(340, 180);
+    layout->addWidget(m_ocrText);
+
+    auto* buttonRow = new QHBoxLayout();
+    buttonRow->setContentsMargins(0, 0, 0, 0);
+    buttonRow->setSpacing(10);
+    m_ocrCopyButton =
+      new QPushButton(QStringLiteral("Copy chữ"), m_ocrPanel);
+    m_ocrCopyButton->setCursor(Qt::PointingHandCursor);
+    connect(m_ocrCopyButton, &QPushButton::clicked, this, [this]() {
+        QApplication::clipboard()->setText(m_ocrText->toPlainText());
+        m_ocrCopyButton->setText(QStringLiteral("Đã copy"));
+    });
+    auto* closeButton =
+      new QPushButton(QStringLiteral("Đóng"), m_ocrPanel);
+    closeButton->setObjectName(QStringLiteral("ocrClose"));
+    closeButton->setCursor(Qt::PointingHandCursor);
+    connect(closeButton, &QPushButton::clicked, this, [this]() {
+        m_ocrPanel->hide();
+        setFocus();
+    });
+    buttonRow->addStretch();
+    buttonRow->addWidget(closeButton);
+    buttonRow->addWidget(m_ocrCopyButton);
+    layout->addLayout(buttonRow);
+
+    m_ocrPanel->adjustSize();
+    m_ocrPanel->hide();
+    makeChild(m_ocrPanel);
+}
+
+void CaptureWidget::positionOcrPanel()
+{
+    placePanelBesideBars(m_ocrPanel);
+}
+
+void CaptureWidget::placePanelBesideBars(QWidget* panel)
+{
+    // Same side rules as the colour panel: beside the vertical bar,
+    // preferred side by selection position, never over the capture
+    // when a side fits; below/above only as a last resort.
+    const QRect sel = m_selection->geometry();
+    const QRect toolBar = m_buttonHandler->toolBarRect();
+    const int gap = 10;
+    const int w = panel->width();
+    const int h = panel->height();
+    const int rightEdge =
+      toolBar.isValid() && toolBar.left() >= sel.right()
+        ? toolBar.right() + 1
+        : sel.right() + 1;
+    const int leftEdge =
+      toolBar.isValid() && toolBar.right() < sel.left() ? toolBar.left()
+                                                        : sel.left();
+    int x;
+    int y = qBound(4, sel.top(), qMax(4, height() - h - 4));
+    const bool preferRight = sel.center().x() <= width() / 2;
+    const bool fitsRight = rightEdge + gap + w <= width() - 4;
+    const bool fitsLeft = leftEdge - gap - w >= 4;
+    if ((preferRight && fitsRight) || (!preferRight && !fitsLeft && fitsRight)) {
+        x = rightEdge + gap;
+    } else if (fitsLeft) {
+        x = leftEdge - gap - w;
+    } else {
+        x = qBound(4, sel.left(), qMax(4, width() - w - 4));
+        const QRect actionBar = m_buttonHandler->actionBarRect();
+        y = (actionBar.isValid() ? actionBar.bottom() + 1
+                                 : sel.bottom() + 1) +
+            gap;
+        if (y + h > height() - 4) {
+            y = sel.top() - gap - h;
+        }
+        y = qBound(4, y, qMax(4, height() - h - 4));
+    }
+    panel->move(x, y);
+}
+
+void CaptureWidget::showOcrPanel(const QString& title,
+                                 const QString& body,
+                                 bool canCopy)
+{
+    m_ocrTitle->setText(title);
+    m_ocrText->setPlainText(body);
+    m_ocrCopyButton->setText(QStringLiteral("Copy chữ"));
+    m_ocrCopyButton->setEnabled(canCopy);
+    m_ocrPanel->adjustSize();
+    positionOcrPanel();
+    m_ocrPanel->raise();
+    m_ocrPanel->show();
+}
+
+void CaptureWidget::startOcr()
+{
+    if (m_ocrBusy) {
+        return;
+    }
+    if (!hasSelection()) {
+        showOcrPanel(QStringLiteral("Nhận diện chữ"),
+                     QStringLiteral("Hãy kéo chọn vùng có chữ trước, "
+                                    "rồi bấm Nhận diện chữ."),
+                     false);
+        return;
+    }
+    // OCR the ORIGINAL selection, without annotations drawn on top,
+    // so marks never pollute the recognised text.
+    const QRect area = extendedSelection();
+    const QPixmap original = m_context.origScreenshot.copy(area);
+    if (original.isNull()) {
+        showOcrPanel(QStringLiteral("Nhận diện chữ"),
+                     QStringLiteral("Vùng chụp trống, không có gì để "
+                                    "nhận diện."),
+                     false);
+        return;
+    }
+    m_ocrBusy = true;
+    if (m_ocrButton) {
+        m_ocrButton->setActive(true);
+        m_ocrButton->setToolTip(QStringLiteral("Đang nhận diện chữ…"));
+    }
+    showOcrPanel(QStringLiteral("Đang nhận diện chữ…"), QString(), false);
+    OcrRecognizer::recognizeAsync(
+      original.toImage(), this, [this](const OcrRecognizer::Outcome& outcome) {
+          m_ocrBusy = false;
+          if (m_ocrButton) {
+              m_ocrButton->setActive(false);
+              m_ocrButton->setToolTip(QStringLiteral("Nhận diện chữ"));
+          }
+          if (!outcome.ok) {
+              QString body = outcome.error;
+              if (outcome.noLanguagePack) {
+                  body += QStringLiteral(
+                    "\n\nCách cài: mở Settings → Time & language → "
+                    "Language & region → Add a language → thêm "
+                    "Tiếng Việt (hoặc English), rồi trong tùy chọn "
+                    "ngôn ngữ đó cài thêm gói nhận diện chữ "
+                    "(OCR / Optical character recognition). "
+                    "Cài xong mở lại Screenshot+ và thử lại.");
+              }
+              showOcrPanel(QStringLiteral("Nhận diện chữ"), body, false);
+              return;
+          }
+          if (outcome.text.trimmed().isEmpty()) {
+              showOcrPanel(
+                QStringLiteral("Nhận diện chữ"),
+                QStringLiteral("Không nhận diện được chữ trong vùng "
+                               "này."),
+                false);
+              return;
+          }
+          showOcrPanel(QStringLiteral("Chữ nhận diện được"), outcome.text,
+                       true);
+      });
+}
+
+void CaptureWidget::initShapePanel()
+{
+    // Zalo shape panel: one white row -- rectangle, arrow, circle,
+    // line -- beside the vertical bar. These four tools live only
+    // here; the bar keeps a single Hình button.
+    m_shapePanel = new QWidget(this);
+    m_shapePanel->setAttribute(Qt::WA_NoMousePropagation);
+    m_shapePanel->setObjectName(QStringLiteral("shapePanel"));
+    m_shapePanel->setStyleSheet(QStringLiteral(
+      "QWidget#shapePanel { background-color: #FFFFFF;"
+      " border: 1px solid #E1E4EA; border-radius: 10px; }"));
+    auto* layout = new QHBoxLayout(m_shapePanel);
+    layout->setContentsMargins(10, 10, 10, 10);
+    layout->setSpacing(8);
+
+    const QList<QPair<CaptureTool::Type, QString>> shapes = {
+        { CaptureTool::TYPE_RECTANGLE, QStringLiteral("Chữ nhật") },
+        { CaptureTool::TYPE_ARROW, QStringLiteral("Mũi tên") },
+        { CaptureTool::TYPE_CIRCLE, QStringLiteral("Tròn") },
+        { CaptureTool::TYPE_DRAWER, QStringLiteral("Đường thẳng") },
+        { CaptureTool::TYPE_CIRCLECOUNT, QStringLiteral("Đánh số") },
+    };
+    for (const auto& shape : shapes) {
+        auto* button = new QPushButton(m_shapePanel);
+        button->setFixedSize(56, 56);
+        button->setIconSize(QSize(32, 32));
+        button->setCursor(Qt::PointingHandCursor);
+        button->setFocusPolicy(Qt::NoFocus);
+        button->setToolTip(shape.second);
+        if (CaptureTool* tool = m_tools.value(shape.first)) {
+            // Black glyph set on the white panel.
+            button->setIcon(tool->icon(QColor(0xFF, 0xFF, 0xFF), true));
+        }
+        const CaptureTool::Type type = shape.first;
+        connect(button, &QPushButton::clicked, this, [this, type]() {
+            chooseShape(type);
+            m_shapePanel->hide();
+            setFocus();
+        });
+        m_shapePanelButtons[type] = button;
+        layout->addWidget(button);
+    }
+    m_shapePanel->adjustSize();
+    m_shapePanel->hide();
+    makeChild(m_shapePanel);
+    refreshShapePanel();
+}
+
+void CaptureWidget::refreshShapePanel()
+{
+    for (auto it = m_shapePanelButtons.constBegin();
+         it != m_shapePanelButtons.constEnd();
+         ++it) {
+        const bool selected = it.key() == m_currentShape;
+        it.value()->setStyleSheet(
+          selected ? QStringLiteral(
+                       "QPushButton { background-color: #E5F0FF;"
+                       " border: 2px solid #0068FF; border-radius: 8px; }")
+                   : QStringLiteral(
+                       "QPushButton { background-color: #FFFFFF;"
+                       " border: 1px solid #E1E4EA; border-radius: 8px; }"
+                       "QPushButton:hover { background-color: #F2F5F9; }"));
+    }
+    // The bar button wears the chosen shape's white glyph.
+    if (m_shapeBarButton) {
+        if (CaptureTool* tool = m_tools.value(m_currentShape)) {
+            m_shapeBarButton->setIconOverride(
+              tool->icon(QColor(0x1A, 0x1A, 0x1A), true));
+        }
+    }
+}
+
+void CaptureWidget::toggleShapePanel()
+{
+    if (!m_shapePanel) {
+        return;
+    }
+    if (m_shapePanel->isVisible()) {
+        m_shapePanel->hide();
+        return;
+    }
+    refreshShapePanel();
+    m_shapePanel->adjustSize();
+    placePanelBesideBars(m_shapePanel);
+    m_shapePanel->raise();
+    m_shapePanel->show();
+}
+
+void CaptureWidget::chooseShape(CaptureTool::Type type)
+{
+    m_currentShape = type;
+    refreshShapePanel();
+    CaptureToolButton* button = m_shapeToolButtons.value(type);
+    if (!button) {
+        return;
+    }
+    if (activeButtonToolType() != type) {
+        setState(button);
+    }
+    // The visible Hình button carries the active highlight; the
+    // hidden per-shape button is the actual active tool.
+    if (m_shapeBarButton) {
+        m_shapeBarButton->setActive(true);
+    }
+    updateStyleBar();
 }
 
 void CaptureWidget::togglePanel()

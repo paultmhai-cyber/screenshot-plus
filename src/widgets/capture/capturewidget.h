@@ -29,6 +29,7 @@
 
 class QLabel;
 class QPushButton;
+class QTextEdit;
 class QSlider;
 class QPaintEvent;
 class QResizeEvent;
@@ -158,6 +159,22 @@ private:
     void updateStyleBar();
     void initColorButton();
     void updateColorButton();
+    // Screenshot+ OCR (Zalo top button): white result panel beside
+    // the tool bar, Copy chữ / Đóng, busy state on the OCR button.
+    void initOcrPanel();
+    // Screenshot+ shape panel (Zalo): white row of rectangle / arrow
+    // / circle / line beside the bar; the bar button shows the
+    // chosen shape. Those tools live only in this panel.
+    void initShapePanel();
+    void toggleShapePanel();
+    void chooseShape(CaptureTool::Type type);
+    void refreshShapePanel();
+    void placePanelBesideBars(QWidget* panel);
+    void startOcr();
+    void showOcrPanel(const QString& title,
+                      const QString& body,
+                      bool canCopy);
+    void positionOcrPanel();
     void initSelection();
     void initShortcuts();
     void initButtons();
@@ -258,6 +275,17 @@ private:
     // the detail panel open on its colour section.
     CaptureButton* m_colorButton = nullptr;
     bool m_styleBarForcedColor = false;
+    QWidget* m_ocrPanel = nullptr;
+    QLabel* m_ocrTitle = nullptr;
+    QTextEdit* m_ocrText = nullptr;
+    QPushButton* m_ocrCopyButton = nullptr;
+    CaptureToolButton* m_ocrButton = nullptr;
+    bool m_ocrBusy = false;
+    QWidget* m_shapePanel = nullptr;
+    QMap<CaptureTool::Type, QPushButton*> m_shapePanelButtons;
+    QMap<CaptureTool::Type, CaptureToolButton*> m_shapeToolButtons;
+    CaptureToolButton* m_shapeBarButton = nullptr;
+    CaptureTool::Type m_currentShape = CaptureTool::TYPE_RECTANGLE;
     SidePanelWidget* m_sidePanel;
     ColorPicker* m_colorPicker;
     ConfigHandler m_config;

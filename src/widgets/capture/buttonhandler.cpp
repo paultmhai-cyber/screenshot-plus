@@ -9,23 +9,49 @@
 #include <QSize>
 #include <algorithm>
 #include <QPoint>
+#include <QPushButton>
 #include <QWidget>
 
 namespace {
-// Zalo bar metrics: 44px buttons, tight padding, small gap between
-// buttons so the bar reads as one piece.
-constexpr int kButtonSize = 44;
-constexpr int kBarPadding = 4;
-constexpr int kButtonGap = 2;
+// Zalo bar metrics: big 56px buttons with ~32px icons, tight padding
+// and a small gap so the bar reads as one piece. On a short screen
+// the vertical bar shrinks its buttons (down to 36px) instead of
+// overflowing; the default stays big.
+constexpr int kButtonSize = 56;
+constexpr int kMinButtonSize = 36;
+constexpr int kBarPadding = 5;
+constexpr int kButtonGap = 3;
 constexpr int kSelectionGap = 8;
 constexpr int kScreenMargin = 4;
 
-QSize barSize(int items, bool vertical)
+QSize barSize(int items, bool vertical, int buttonSize)
 {
     const int length =
-      kBarPadding * 2 + items * kButtonSize + (items - 1) * kButtonGap;
-    const int thickness = kBarPadding * 2 + kButtonSize;
+      kBarPadding * 2 + items * buttonSize + (items - 1) * kButtonGap;
+    const int thickness = kBarPadding * 2 + buttonSize;
     return vertical ? QSize(thickness, length) : QSize(length, thickness);
+}
+
+// Largest button size (<= kButtonSize, >= kMinButtonSize) whose bar
+// of @p items fits in @p available pixels along its long axis.
+int fittedButtonSize(int items, int available)
+{
+    if (items <= 0) {
+        return kButtonSize;
+    }
+    const int room =
+      available - kBarPadding * 2 - (items - 1) * kButtonGap;
+    return qBound(kMinButtonSize, room / items, kButtonSize);
+}
+
+void placeItem(QWidget* item, const QRect& geometry)
+{
+    item->setGeometry(geometry);
+    if (auto* button = qobject_cast<QPushButton*>(item)) {
+        const int glyph =
+          qMax(20, qRound(geometry.width() * 0.57));
+        button->setIconSize(QSize(glyph, glyph));
+    }
 }
 
 int clampTo(int value, int low, int high)
@@ -133,7 +159,11 @@ void ButtonHandler::updatePosition(const QRect& selection)
     m_buttonsAreInside = false;
 
     // --- Vertical tool bar ---
-    const QSize toolSize = barSize(m_toolItems.size(), true);
+    const int toolButtonSize = fittedButtonSize(
+      static_cast<int>(m_toolItems.size()),
+      screen.height() - kScreenMargin * 2);
+    const QSize toolSize =
+      barSize(static_cast<int>(m_toolItems.size()), true, toolButtonSize);
     int toolX;
     const int rightX = selection.right() + 1 + kSelectionGap;
     const int leftX = selection.left() - kSelectionGap - toolSize.width();
@@ -155,7 +185,11 @@ void ButtonHandler::updatePosition(const QRect& selection)
     m_toolBarRect = QRect(QPoint(toolX, toolY), toolSize);
 
     // --- Horizontal action bar ---
-    const QSize actionSize = barSize(m_actionItems.size(), false);
+    const int actionButtonSize = fittedButtonSize(
+      static_cast<int>(m_actionItems.size()),
+      screen.width() - kScreenMargin * 2);
+    const QSize actionSize = barSize(
+      static_cast<int>(m_actionItems.size()), false, actionButtonSize);
     const int actionX = clampTo(selection.right() + 1 - actionSize.width(),
                                 screen.left() + kScreenMargin,
                                 screen.right() + 1 - kScreenMargin -
@@ -184,19 +218,21 @@ void ButtonHandler::updatePosition(const QRect& selection)
     }
     int y = m_toolBarRect.top() + kBarPadding;
     for (QWidget* item : m_toolItems) {
-        item->setGeometry(m_toolBarRect.left() + kBarPadding,
-                          y,
-                          kButtonSize,
-                          kButtonSize);
-        y += kButtonSize + kButtonGap;
+        placeItem(item,
+                  QRect(m_toolBarRect.left() + kBarPadding,
+                        y,
+                        toolButtonSize,
+                        toolButtonSize));
+        y += toolButtonSize + kButtonGap;
     }
     int x = m_actionBarRect.left() + kBarPadding;
     for (QWidget* item : m_actionItems) {
-        item->setGeometry(x,
-                          m_actionBarRect.top() + kBarPadding,
-                          kButtonSize,
-                          kButtonSize);
-        x += kButtonSize + kButtonGap;
+        placeItem(item,
+                  QRect(x,
+                        m_actionBarRect.top() + kBarPadding,
+                        actionButtonSize,
+                        actionButtonSize));
+        x += actionButtonSize + kButtonGap;
     }
 }
 
@@ -258,6 +294,7 @@ void ButtonHandler::setButtons(const QVector<CaptureToolButton*>& v)
     m_actionItems.clear();
     for (CaptureToolButton* b : sorted) {
         switch (b->buttonType()) {
+            case CaptureTool::TYPE_OCR:
             case CaptureTool::TYPE_TEXT:
             case CaptureTool::TYPE_PENCIL:
             case CaptureTool::TYPE_RECTANGLE:

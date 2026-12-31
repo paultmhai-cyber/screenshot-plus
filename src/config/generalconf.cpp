@@ -81,7 +81,8 @@ GeneralConf::GeneralConf(QWidget* parent)
     m_layout->addStretch();
 
     initShowMagnifier();
-    initSquareMagnifier();
+    // Square/circle magnifier choice is gone: the Zalo magnifier is
+    // always the square card with coordinates.
     initJpegQuality();
     initReverseArrow();
     initDrawCircleCounterOutline();
@@ -107,7 +108,9 @@ void GeneralConf::_updateComponents(bool allowEmptySavePath)
 #endif
     m_allowMultipleGuiInstances->setChecked(config.allowMultipleGuiInstances());
     m_showMagnifier->setChecked(config.showMagnifier());
-    m_squareMagnifier->setChecked(config.squareMagnifier());
+    if (m_squareMagnifier) {
+        m_squareMagnifier->setChecked(config.squareMagnifier());
+    }
     m_saveLastRegion->setChecked(config.saveLastRegion());
     m_reverseArrow->setChecked(config.reverseArrow());
     m_drawCircleCounterOutline->setChecked(config.drawCircleCounterOutline());

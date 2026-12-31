@@ -41,14 +41,18 @@ void CaptureToolButton::initButton()
     }
     m_tool = ToolFactory().CreateTool(m_buttonType, this);
 
-    // Zalo-size touch target on the black bars.
-    resize(44, 44);
-    setMask(QRegion(QRect(0, 0, 44, 44)));
+    // Zalo-size touch target on the black bars: big 56px buttons so
+    // the icons read clearly, not tiny like the first builds.
+    resize(56, 56);
+    setMask(QRegion(QRect(0, 0, 56, 56)));
 
     // Set a tooltip showing a shortcut in parentheses (if there is a shortcut)
     QString tooltip = m_tool->description();
     // Screenshot+ visible buttons get plain Vietnamese tooltips.
     switch (m_buttonType) {
+        case CaptureTool::TYPE_OCR:
+            tooltip = QStringLiteral("Nhận diện chữ");
+            break;
         case CaptureTool::TYPE_TEXT:
             tooltip = QStringLiteral("Chữ");
             break;
@@ -56,7 +60,7 @@ void CaptureToolButton::initButton()
             tooltip = QStringLiteral("Bút vẽ");
             break;
         case CaptureTool::TYPE_RECTANGLE:
-            tooltip = QStringLiteral("Khung chữ nhật");
+            tooltip = QStringLiteral("Hình");
             break;
         case CaptureTool::TYPE_PIXELATE:
             tooltip = QStringLiteral("Che mờ");
@@ -95,13 +99,16 @@ void CaptureToolButton::initButton()
     m_emergeAnimation->setEasingCurve(QEasingCurve::InOutQuad);
     m_emergeAnimation->setDuration(80);
     m_emergeAnimation->setStartValue(QSize(0, 0));
-    m_emergeAnimation->setEndValue(QSize(44, 44));
+    m_emergeAnimation->setEndValue(QSize(56, 56));
 }
 
 void CaptureToolButton::updateIcon()
 {
     setIcon(icon());
-    setIconSize(size() * 0.6);
+    // ~32px glyph on the 56px button (scales down with the button
+    // when ButtonHandler shrinks the bar to fit a short screen).
+    const int glyph = qMax(20, qRound(qMin(width(), height()) * 0.57));
+    setIconSize(QSize(glyph, glyph));
 }
 
 const QList<CaptureTool::Type>& CaptureToolButton::getIterableButtonTypes()
@@ -110,8 +117,17 @@ const QList<CaptureTool::Type>& CaptureToolButton::getIterableButtonTypes()
 }
 
 // get icon returns the icon for the type of button
+void CaptureToolButton::setIconOverride(const QIcon& icon)
+{
+    m_iconOverride = icon;
+    updateIcon();
+}
+
 QIcon CaptureToolButton::icon() const
 {
+    if (!m_iconOverride.isNull()) {
+        return m_iconOverride;
+    }
     // Buttons sit on the black Zalo bars: pass a dark background so the
     // tool returns its white glyph set (data/img/material/white). The
     // selected tool keeps a white glyph on the accent background.
@@ -135,11 +151,11 @@ QList<CaptureTool::Type> CaptureToolButton::visibleButtonTypes()
 {
     // Vertical tool bar first (the colour button sits between Pixelate
     // and Undo, added by CaptureWidget), then the action bar.
-    return { CaptureTool::TYPE_TEXT,      CaptureTool::TYPE_PENCIL,
-             CaptureTool::TYPE_RECTANGLE, CaptureTool::TYPE_PIXELATE,
-             CaptureTool::TYPE_UNDO,      CaptureTool::TYPE_EXIT,
-             CaptureTool::TYPE_SAVE,      CaptureTool::TYPE_COPYSAVE,
-             CaptureTool::TYPE_ACCEPT };
+    return { CaptureTool::TYPE_OCR,       CaptureTool::TYPE_TEXT,
+             CaptureTool::TYPE_PENCIL,    CaptureTool::TYPE_RECTANGLE,
+             CaptureTool::TYPE_PIXELATE,  CaptureTool::TYPE_UNDO,
+             CaptureTool::TYPE_EXIT,      CaptureTool::TYPE_SAVE,
+             CaptureTool::TYPE_COPYSAVE,  CaptureTool::TYPE_ACCEPT };
 }
 
 void CaptureToolButton::mousePressEvent(QMouseEvent* e)
@@ -164,6 +180,9 @@ void CaptureToolButton::animatedShow()
 {
     if (!isVisible()) {
         show();
+        // End at the size ButtonHandler laid out (56px normally,
+        // smaller when the bar shrank to fit a short screen).
+        m_emergeAnimation->setEndValue(size());
         m_emergeAnimation->start();
         connect(m_emergeAnimation,
                 &QPropertyAnimation::finished,
@@ -191,15 +210,16 @@ void CaptureToolButton::setActive(bool active)
 
 static std::map<CaptureTool::Type, int> buttonTypeOrder{
     // Screenshot+ visible buttons first, in Zalo bar order.
-    { CaptureTool::TYPE_TEXT, 0 },
-    { CaptureTool::TYPE_PENCIL, 1 },
-    { CaptureTool::TYPE_RECTANGLE, 2 },
-    { CaptureTool::TYPE_PIXELATE, 3 },
-    { CaptureTool::TYPE_UNDO, 4 },
-    { CaptureTool::TYPE_EXIT, 5 },
-    { CaptureTool::TYPE_SAVE, 6 },
-    { CaptureTool::TYPE_COPYSAVE, 7 },
-    { CaptureTool::TYPE_ACCEPT, 8 },
+    { CaptureTool::TYPE_OCR, 0 },
+    { CaptureTool::TYPE_TEXT, 1 },
+    { CaptureTool::TYPE_PENCIL, 2 },
+    { CaptureTool::TYPE_RECTANGLE, 3 },
+    { CaptureTool::TYPE_PIXELATE, 4 },
+    { CaptureTool::TYPE_UNDO, 5 },
+    { CaptureTool::TYPE_EXIT, 6 },
+    { CaptureTool::TYPE_SAVE, 7 },
+    { CaptureTool::TYPE_COPYSAVE, 8 },
+    { CaptureTool::TYPE_ACCEPT, 9 },
     // Hidden tools keep a stable order for settings/shortcuts only.
     { CaptureTool::TYPE_DRAWER, 10 },
     { CaptureTool::TYPE_ARROW, 11 },
@@ -244,4 +264,5 @@ QList<CaptureTool::Type> CaptureToolButton::iterableButtonTypes = {
 #endif
     CaptureTool::TYPE_PIN,           CaptureTool::TYPE_SIZEINCREASE,
     CaptureTool::TYPE_SIZEDECREASE,  CaptureTool::TYPE_ACCEPT,
+    CaptureTool::TYPE_OCR,
 };

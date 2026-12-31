@@ -37,6 +37,9 @@ public:
 
     void setColor(const QColor& c);
     void setActive(bool active) override;
+    // Screenshot+ shape button: show the currently chosen shape's
+    // glyph (rectangle/arrow/circle/line) instead of its own.
+    void setIconOverride(const QIcon& icon);
     void animatedShow();
 
 protected:
@@ -52,6 +55,7 @@ signals:
 private:
     CaptureToolButton(QWidget* parent = nullptr);
     CaptureTool::Type m_buttonType;
+    QIcon m_iconOverride;
 
     QPropertyAnimation* m_emergeAnimation;
 

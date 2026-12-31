@@ -148,7 +148,7 @@ static QMap<class QString, QSharedPointer<ValueHandler>>
     OPTION("checkForUpdates"             ,Bool               ( true          )),
 #endif
     OPTION("allowMultipleGuiInstances"   ,Bool               ( false         )),
-    OPTION("showMagnifier"               ,Bool               ( false         )),
+    OPTION("showMagnifier"               ,Bool               ( true          )),
     OPTION("squareMagnifier"             ,Bool               ( false         )),
     OPTION("autoCloseIdleDaemon"         ,Bool               ( false         )),
     OPTION("startupLaunch"               ,Bool               ( false         )),

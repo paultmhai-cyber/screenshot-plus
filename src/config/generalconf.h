@@ -147,7 +147,7 @@ private:
     QComboBox* m_setSaveAsFileExtension;
     QCheckBox* m_predefinedColorPaletteLarge;
     QCheckBox* m_showMagnifier;
-    QCheckBox* m_squareMagnifier;
+    QCheckBox* m_squareMagnifier = nullptr;
     QCheckBox* m_copyOnDoubleClick;
     QCheckBox* m_showSelectionGeometry;
     QComboBox* m_selectGeometryLocation;

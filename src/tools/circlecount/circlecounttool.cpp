@@ -75,22 +75,49 @@ bool CircleCountTool::hasPointer() const
            size() + THICKNESS_OFFSET;
 }
 
-// Only the pointer's tip has a handle: the bubble itself is moved, not resized.
+// Pointer tip drags the pointer; the bubble edge drags the bubble
+// size (same 1-30 scale as the thickness slider).
 ResizeHandles::Handle CircleCountTool::handleAt(const QPoint& pos,
                                                 int tolerance) const
 {
     if (hasPointer() && QLineF(pos, points().second).length() <= tolerance) {
         return ResizeHandles::End;
     }
+    const qreal radius = size() + THICKNESS_OFFSET;
+    const qreal distance = QLineF(pos, points().first).length();
+    if (qAbs(distance - radius) <= tolerance) {
+        return ResizeHandles::Start;
+    }
     return ResizeHandles::None;
+}
+
+void CircleCountTool::beginHandleDrag(ResizeHandles::Handle handle)
+{
+    m_draggingBubble = handle == ResizeHandles::Start;
+    AbstractTwoPointTool::beginHandleDrag(handle);
+}
+
+void CircleCountTool::dragHandle(const QPoint& pos)
+{
+    if (m_draggingBubble) {
+        const qreal distance = QLineF(pos, points().first).length();
+        onSizeChanged(
+          qBound(1, qRound(distance) - THICKNESS_OFFSET, 30));
+        return;
+    }
+    AbstractTwoPointTool::dragHandle(pos);
 }
 
 void CircleCountTool::drawObjectSelection(QPainter& painter)
 {
     CaptureTool::drawObjectSelection(painter);
+    QVector<QPoint> handles = {
+        points().first + QPoint(size() + THICKNESS_OFFSET, 0)
+    };
     if (hasPointer()) {
-        drawHandles(painter, { points().second });
+        handles.append(points().second);
     }
+    drawHandles(painter, handles);
 }
 
 QString CircleCountTool::name() const

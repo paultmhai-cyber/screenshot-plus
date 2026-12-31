@@ -52,6 +52,8 @@ public:
         TYPE_CANCEL = 24,
         // Screenshot+: Copy image to clipboard AND save PNG in one action.
         TYPE_COPYSAVE = 25,
+        // Screenshot+: OCR the selection (Windows.Media.Ocr), Zalo-style.
+        TYPE_OCR = 26,
     };
     Q_ENUM(Type);
 
@@ -81,7 +83,9 @@ public:
         // decrease tool size for all tools
         REQ_DECREASE_TOOL_SIZE,
         // Commit the active tool.
-        REQ_COMMIT_CURRENT_TOOL
+        REQ_COMMIT_CURRENT_TOOL,
+        // Screenshot+: run OCR on the current selection.
+        REQ_OCR_TEXT
     };
 
     explicit CaptureTool(QObject* parent = nullptr)
