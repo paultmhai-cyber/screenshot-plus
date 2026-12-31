@@ -25,6 +25,7 @@ public:
     void paintMousePreview(QPainter& painter,
                            const CaptureContext& context) override;
     bool handleMouseWheelEvent(int, bool, CaptureContext& ctx) override;
+    bool containsPoint(const QPoint& pos) const override;
     ResizeHandles::Handle handleAt(const QPoint& pos,
                                    int tolerance) const override;
     void beginHandleDrag(ResizeHandles::Handle handle) override;

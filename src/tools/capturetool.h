@@ -160,6 +160,11 @@ public:
     {
         process(painter, pixmap);
     };
+    // Hit test for selecting a placed object with its own tool active.
+    virtual bool containsPoint(const QPoint& pos) const
+    {
+        return boundingRect().contains(pos);
+    }
     virtual void drawObjectSelection(QPainter& painter)
     {
         drawObjectSelectionRect(painter, boundingRect());

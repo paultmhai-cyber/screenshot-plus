@@ -56,6 +56,20 @@
 
 auto const MOUSE_WHEEL_TRESHOLD = 60;
 
+namespace {
+// Blur frames and number bubbles stay editable (select, move, drag
+// handles, colour/size panel) while their own tool is still active,
+// like Zalo; pressing elsewhere places the next one.
+bool editableWithActiveTool(CaptureTool::Type activeType,
+                            CaptureTool::Type objectType)
+{
+    return (activeType == CaptureTool::TYPE_PIXELATE &&
+            objectType == CaptureTool::TYPE_PIXELATE) ||
+           (activeType == CaptureTool::TYPE_CIRCLECOUNT &&
+            objectType == CaptureTool::TYPE_CIRCLECOUNT);
+}
+}
+
 // CaptureWidget is the main component used to capture the screen. It contains
 // an area of selection with its respective buttons.
 
@@ -1132,17 +1146,29 @@ void CaptureWidget::mousePressEvent(QMouseEvent* e)
     } else if (e->button() == Qt::LeftButton) {
         m_mouseIsClicked = true;
 
-        // Zalo-style blur frames: pressing inside an existing blur frame
-        // selects it and drags it (handles resize it); pressing outside
-        // starts a new frame. Multiple frames are allowed.
-        if (activeButtonToolType() == CaptureTool::TYPE_PIXELATE) {
+        // Zalo-style blur frames and number bubbles: pressing on an
+        // existing one selects it and drags it (handles resize it /
+        // swing the number's pointer); pressing elsewhere starts a
+        // new one. Multiple are allowed.
+        if (activeButtonToolType() == CaptureTool::TYPE_PIXELATE ||
+            activeButtonToolType() == CaptureTool::TYPE_CIRCLECOUNT) {
             const auto objects = m_captureToolObjects.captureToolObjects();
             for (int i = objects.size() - 1; i >= 0; --i) {
                 if (objects.at(i) &&
-                    objects.at(i)->type() == CaptureTool::TYPE_PIXELATE &&
-                    objects.at(i)->boundingRect().contains(
-                      m_mousePressedPos)) {
+                    objects.at(i)->type() == activeButtonToolType() &&
+                    objects.at(i)->containsPoint(m_mousePressedPos)) {
                     m_panel->setActiveLayer(i);
+                    // Grabbing the pointer tip or bubble edge of a
+                    // number starts that handle drag at once, even
+                    // if the number was not selected before.
+                    const auto handle =
+                      objects.at(i)->handleAt(m_mousePressedPos, 8);
+                    if (handle != ResizeHandles::None) {
+                        m_resizeHandle = handle;
+                        m_resizeTool = objects.at(i);
+                        m_resizeTool->beginHandleDrag(handle);
+                        m_captureToolObjectsBackup = m_captureToolObjects;
+                    }
                     drawToolsData();
                     updateCursor();
                     return;
@@ -1248,12 +1274,11 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
         }
     } else if (m_panel->activeLayerIndex() >= 0 &&
                (!m_activeButton ||
-                (activeButtonToolType() == CaptureTool::TYPE_PIXELATE &&
-                 activeToolObject() &&
-                 activeToolObject()->type() ==
-                   CaptureTool::TYPE_PIXELATE))) {
-        // Move existing object (blur frames stay movable while the
-        // pixelate tool is active)
+                (activeToolObject() &&
+                 editableWithActiveTool(activeButtonToolType(),
+                                        activeToolObject()->type())))) {
+        // Move existing object (blur frames and number bubbles stay
+        // movable while their own tool is active)
         if (!m_startMove) {
             // Check for the minimal offset to start moving an object
             if (m_startMovePos.isNull()) {
@@ -2076,10 +2101,10 @@ void CaptureWidget::updateSizeIndicator()
 ResizeHandles::Handle CaptureWidget::resizeHandleAt(const QPoint& pos)
 {
     auto toolItem = activeToolObject();
-    const bool blurFrameEditable =
-      activeButtonToolType() == CaptureTool::TYPE_PIXELATE && toolItem &&
-      toolItem->type() == CaptureTool::TYPE_PIXELATE;
-    if ((m_activeButton && !blurFrameEditable) || !toolItem ||
+    const bool editable =
+      toolItem &&
+      editableWithActiveTool(activeButtonToolType(), toolItem->type());
+    if ((m_activeButton && !editable) || !toolItem ||
         toolItem->editMode()) {
         return ResizeHandles::None;
     }
@@ -2096,8 +2121,7 @@ void CaptureWidget::updateCursor()
     const bool objectSelected =
       toolItem && !toolItem->editMode() &&
       (!m_activeButton ||
-       (activeButtonToolType() == CaptureTool::TYPE_PIXELATE &&
-        toolItem->type() == CaptureTool::TYPE_PIXELATE));
+       editableWithActiveTool(activeButtonToolType(), toolItem->type()));
     if (objectSelected) {
         auto handle =
           m_resizeTool ? m_resizeHandle : resizeHandleAt(m_context.mousePos);
@@ -2194,17 +2218,19 @@ void CaptureWidget::pushToolToStack()
         // function again on text objects
         m_panel->blockSignals(true);
 
-        const bool isPixelate =
-          m_activeTool->type() == CaptureTool::TYPE_PIXELATE;
+        const bool selectNew =
+          m_activeTool->type() == CaptureTool::TYPE_PIXELATE ||
+          m_activeTool->type() == CaptureTool::TYPE_CIRCLECOUNT;
         m_captureToolObjectsBackup = m_captureToolObjects;
         m_captureToolObjects.append(m_activeTool);
         pushObjectsStateToUndoStack();
         releaseActiveTool();
         drawToolsData();
         updateLayersPanel();
-        if (isPixelate) {
-            // Show the new blur frame selected with its resize handles,
-            // ready to move/stretch like Zalo.
+        if (selectNew) {
+            // Show the new blur frame / number bubble selected with
+            // its handles, ready to move/stretch like Zalo; the
+            // colour and size panel then edits this object.
             m_panel->setActiveLayer(m_captureToolObjects.size() - 1);
             drawToolsData();
         }
@@ -2240,11 +2266,12 @@ void CaptureWidget::drawObjectSelection()
         if (m_context.toolSize != toolItem->size()) {
             m_context.toolSize = toolItem->size();
         }
-        // A selected blur frame stays editable while the pixelate tool
-        // is active (Zalo-style); other tools keep the old behaviour.
+        // A selected blur frame / number bubble stays editable while
+        // its own tool is active (Zalo-style); other tools keep the
+        // old behaviour.
         if (activeToolObject() && m_activeButton &&
-            !(activeButtonToolType() == CaptureTool::TYPE_PIXELATE &&
-              toolItem->type() == CaptureTool::TYPE_PIXELATE)) {
+            !editableWithActiveTool(activeButtonToolType(),
+                                    toolItem->type())) {
             uncheckActiveTool();
         }
     }

@@ -91,6 +91,36 @@ ResizeHandles::Handle CircleCountTool::handleAt(const QPoint& pos,
     return ResizeHandles::None;
 }
 
+bool CircleCountTool::containsPoint(const QPoint& pos) const
+{
+    if (!isValid()) {
+        return false;
+    }
+    const qreal radius = size() + THICKNESS_OFFSET;
+    if (QLineF(pos, points().first).length() <= radius + PADDING_VALUE) {
+        return true;
+    }
+    if (!hasPointer()) {
+        return false;
+    }
+    if (QLineF(pos, points().second).length() <= 8) {
+        return true;
+    }
+    // Same cone geometry as process(): bubble centre, two base points
+    // one radius out along the normal, and the sharp tip.
+    QLineF normal(points().first, points().second);
+    normal = normal.normalVector();
+    normal.setLength(radius);
+    const QPoint p1 = normal.p2().toPoint();
+    const QPoint p2(2 * points().first.x() - p1.x(),
+                    2 * points().first.y() - p1.y());
+    const QPolygonF cone({ QPointF(points().first),
+                           QPointF(p1),
+                           QPointF(points().second),
+                           QPointF(p2) });
+    return cone.containsPoint(QPointF(pos), Qt::OddEvenFill);
+}
+
 void CircleCountTool::beginHandleDrag(ResizeHandles::Handle handle)
 {
     m_draggingBubble = handle == ResizeHandles::Start;
