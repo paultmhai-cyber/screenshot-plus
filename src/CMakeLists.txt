@@ -340,6 +340,13 @@ install(TARGETS flameshot
 if (WIN32)
     install(TARGETS flameshot-cli
             RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    if (USE_PORTABLE_CONFIG)
+        # Screenshot+: marker beside the exe so the portable ZIP keeps
+        # its config in the same folder on every machine. The installer
+        # build (USE_PORTABLE_CONFIG=OFF) does not ship it.
+        install(FILES ${CMAKE_SOURCE_DIR}/packaging/portable.ini
+                DESTINATION ${CMAKE_INSTALL_BINDIR})
+    endif ()
 endif ()
 
 if (UNIX)

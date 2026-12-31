@@ -4,6 +4,7 @@
 #include "confighandler.h"
 #include "tools/capturetool.h"
 #include "utils/abstractlogger.h"
+#include "utils/portableconfig.h"
 #include "utils/valuehandler.h"
 
 #include <QCoreApplication>
@@ -25,6 +26,59 @@
 
 // HELPER FUNCTIONS
 
+namespace {
+
+// Screenshot+: resolve once per process where the config file lives.
+// Portable (beside the exe) wins when portable.ini / screenshot-plus.ini
+// is present and the folder is writable, or for portable builds;
+// otherwise the per-user location (AppData on Windows) is used exactly
+// as before, so the installer build does not change behaviour.
+struct ResolvedConfig
+{
+    QString filePath;
+    bool portable = false;
+};
+
+const ResolvedConfig& resolvedConfig()
+{
+    static const ResolvedConfig resolved = [] {
+        ResolvedConfig result;
+#ifdef USE_PORTABLE_CONFIG
+        const bool compiledPortable = true;
+#else
+        const bool compiledPortable = false;
+#endif
+        const QString portablePath = PortableConfig::configFilePath(
+          QCoreApplication::applicationDirPath(), compiledPortable);
+        if (!portablePath.isEmpty()) {
+            result.filePath = portablePath;
+            result.portable = true;
+            return result;
+        }
+        QString organization = QCoreApplication::organizationName();
+        QString application = QCoreApplication::applicationName();
+        if (organization.isEmpty()) {
+            organization = QStringLiteral("ScreenshotPlus");
+        }
+        if (application.isEmpty()) {
+            application = QStringLiteral("ScreenshotPlus");
+        }
+        result.filePath =
+          QSettings(QSettings::IniFormat, QSettings::UserScope, organization,
+                    application)
+            .fileName();
+        return result;
+    }();
+    return resolved;
+}
+
+QString defaultSavePath()
+{
+    return ExistingDir().fallback().toString();
+}
+
+} // namespace
+
 bool verifyLaunchFile()
 {
 #if defined(Q_OS_UNIX)
@@ -37,9 +91,18 @@ bool verifyLaunchFile()
     QSettings bootUpSettings(
       "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
       QSettings::NativeFormat);
-    bool res =
-      bootUpSettings.value("Flameshot").toString() ==
+    const QString appPath =
       QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
+    auto registeredForThisExe = [&bootUpSettings, &appPath](const char* name) {
+        QString value = bootUpSettings.value(name).toString().trimmed();
+        if (value.startsWith('"') && value.endsWith('"') && value.size() > 1) {
+            value = value.mid(1, value.size() - 2);
+        }
+        return QString::compare(QDir::toNativeSeparators(value), appPath,
+                                Qt::CaseInsensitive) == 0;
+    };
+    bool res = registeredForThisExe("ScreenshotPlus") ||
+               registeredForThisExe("Flameshot");
 #endif
     return res;
 }
@@ -219,16 +282,18 @@ static QMap<QString, QSharedPointer<KeySequence>> recognizedShortcuts = {
 
 // CLASS CONFIGHANDLER
 
+bool ConfigHandler::portableMode()
+{
+    return resolvedConfig().portable;
+}
+
+QString ConfigHandler::resolvedConfigFilePath()
+{
+    return resolvedConfig().filePath;
+}
+
 ConfigHandler::ConfigHandler()
-#ifndef USE_PORTABLE_CONFIG
-  : m_settings(QSettings::IniFormat,
-               QSettings::UserScope,
-               qApp->organizationName(),
-               qApp->applicationName())
-#else
-  : m_settings(qApp->applicationDirPath() + "/flameshot.ini",
-               QSettings::IniFormat)
-#endif
+  : m_settings(resolvedConfigFilePath(), QSettings::IniFormat)
 {
     static bool firstInitialization = true;
     if (firstInitialization) {
@@ -271,6 +336,12 @@ ConfigHandler* ConfigHandler::getInstance()
 
 bool ConfigHandler::startupLaunch()
 {
+    // Screenshot+ portable: autostart is a per-machine choice stored in
+    // that machine's registry, never carried in the portable config to
+    // the next PC.
+    if (portableMode()) {
+        return verifyLaunchFile();
+    }
     bool res = value(QStringLiteral("startupLaunch")).toBool();
     if (res != verifyLaunchFile()) {
         setStartupLaunch(res);
@@ -280,10 +351,12 @@ bool ConfigHandler::startupLaunch()
 
 void ConfigHandler::setStartupLaunch(const bool start)
 {
-    if (start == value(QStringLiteral("startupLaunch")).toBool()) {
-        return;
+    if (!portableMode() &&
+        start != value(QStringLiteral("startupLaunch")).toBool()) {
+        setValue(QStringLiteral("startupLaunch"), start);
     }
-    setValue(QStringLiteral("startupLaunch"), start);
+    // Always (re)apply the OS registration: the portable folder may have
+    // moved to another drive letter or machine since it was enabled.
 #if defined(Q_OS_MACOS)
     /* TODO - there should be more correct way via API, but didn't find it
      without extra dependencies, there should be something like that:
@@ -341,20 +414,45 @@ void ConfigHandler::setStartupLaunch(const bool start)
       "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App "
       "Paths",
       QSettings::NativeFormat);
+    const QString appPath =
+      QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
     if (start) {
-        QString app_path =
-          QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
-        bootUpSettings.setValue("Flameshot", app_path);
+        // Quote the path: portable folders often contain spaces.
+        bootUpSettings.setValue("ScreenshotPlus",
+                                QStringLiteral("\"%1\"").arg(appPath));
+        // Drop the legacy entry if it pointed at this same executable,
+        // so the app is not launched twice at logon.
+        QString legacy = bootUpSettings.value("Flameshot").toString().trimmed();
+        if (legacy.startsWith('"') && legacy.endsWith('"') &&
+            legacy.size() > 1) {
+            legacy = legacy.mid(1, legacy.size() - 2);
+        }
+        if (QString::compare(QDir::toNativeSeparators(legacy), appPath,
+                             Qt::CaseInsensitive) == 0) {
+            bootUpSettings.remove("Flameshot");
+        }
 
         // set application workdir
-        bootUpPath.beginGroup("flameshot.exe");
+        bootUpPath.beginGroup("ScreenshotPlus.exe");
         bootUpPath.setValue("Path", QCoreApplication::applicationDirPath());
         bootUpPath.endGroup();
 
     } else {
-        bootUpSettings.remove("Flameshot");
+        bootUpSettings.remove("ScreenshotPlus");
+        QString legacy = bootUpSettings.value("Flameshot").toString().trimmed();
+        if (legacy.startsWith('"') && legacy.endsWith('"') &&
+            legacy.size() > 1) {
+            legacy = legacy.mid(1, legacy.size() - 2);
+        }
+        if (QString::compare(QDir::toNativeSeparators(legacy), appPath,
+                             Qt::CaseInsensitive) == 0) {
+            bootUpSettings.remove("Flameshot");
+        }
 
         // remove application workdir
+        bootUpPath.beginGroup("ScreenshotPlus.exe");
+        bootUpPath.remove("");
+        bootUpPath.endGroup();
         bootUpPath.beginGroup("flameshot.exe");
         bootUpPath.remove("");
         bootUpPath.endGroup();
@@ -530,6 +628,20 @@ void ConfigHandler::setValue(const QString& key, const QVariant& value)
     if (!hasError()) {
         // don't let the file watcher initiate another error check
         m_skipNextErrorCheck = true;
+        if (key == QStringLiteral("savePath")) {
+            // Screenshot+: store portable-friendly form (relative inside
+            // the portable tree, empty for this machine's Pictures
+            // folder) so the config works on the next PC.
+            const QString stored = PortableConfig::storableSavePath(
+              value.toString(), QCoreApplication::applicationDirPath(),
+              defaultSavePath(), portableMode());
+            if (stored.isEmpty()) {
+                m_settings.remove(key);
+            } else {
+                m_settings.setValue(key, stored);
+            }
+            return;
+        }
         auto val = valueHandler(key)->representation(value);
         m_settings.setValue(key, val);
     }
@@ -538,6 +650,18 @@ void ConfigHandler::setValue(const QString& key, const QVariant& value)
 QVariant ConfigHandler::value(const QString& key) const
 {
     assertKeyRecognized(key);
+
+    if (key == QStringLiteral("savePath")) {
+        // Screenshot+: a savePath written on another machine (missing
+        // absolute folder, relative portable folder, or empty) must
+        // resolve against this machine, not raise a config error.
+        if (m_hasError) {
+            return defaultSavePath();
+        }
+        return PortableConfig::resolveSavePath(
+          m_settings.value(key).toString(),
+          QCoreApplication::applicationDirPath(), defaultSavePath());
+    }
 
     auto val = m_settings.value(key);
 
@@ -561,6 +685,11 @@ void ConfigHandler::remove(const QString& key)
 
 void ConfigHandler::resetValue(const QString& key)
 {
+    if (key == QStringLiteral("savePath")) {
+        // Absent key = derive this machine's Pictures folder.
+        m_settings.remove(key);
+        return;
+    }
     m_settings.setValue(key, valueHandler(key)->fallback());
 }
 
@@ -711,6 +840,12 @@ bool ConfigHandler::checkSemantics(AbstractLogger* log,
         }
         QVariant val = m_settings.value(key);
         auto valueHandler = this->valueHandler(key);
+        // savePath may legitimately be empty, relative to the portable
+        // folder, or an absolute folder from another machine; value()
+        // resolves it per machine instead of flagging a config error.
+        if (key == QStringLiteral("savePath")) {
+            continue;
+        }
         if (val.isValid() && !valueHandler->check(val)) {
             // Key does not pass the check
             ok = false;

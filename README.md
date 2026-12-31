@@ -27,6 +27,33 @@ Flameshot. Mã nguồn mở, không bán, giấy phép **GPL-3.0-or-later** (xem
   - **Esc**: hủy, không lưu gì.
 - Không có tính năng tải ảnh lên mạng (Imgur đã khóa hẳn).
 
+## Bản portable dùng nhiều máy (free)
+
+Bản portable là file ZIP, không cần cài đặt và không cần quyền quản trị:
+
+1. Giải nén ZIP ra một thư mục (ổ cứng hoặc USB) và **giữ nguyên cả thư
+   mục** — đừng tách riêng file exe khỏi các file đi kèm.
+2. Chạy `ScreenshotPlus.exe` trong thư mục đó.
+3. Lần đầu chạy trên mỗi máy, Windows SmartScreen có thể cảnh báo vì bản
+   build chưa ký số: bấm **More info → Run anyway**. Máy đó sẽ nhớ cho
+   các lần sau.
+4. Cấu hình đi theo thư mục: ZIP kèm sẵn file đánh dấu `portable.ini`
+   cạnh exe, nên phím tắt/cài đặt được lưu vào `screenshot-plus.ini`
+   ngay trong thư mục portable (kèm thư mục `history/`), mang sang máy
+   khác hay đổi ký tự ổ USB vẫn giữ nguyên. Thư mục lưu ảnh mặc định là
+   thư mục Pictures của từng máy; nếu chọn thư mục lưu nằm trong thư mục
+   portable thì đường dẫn được lưu tương đối để dùng được mọi máy.
+5. Muốn gỡ: tắt app rồi xóa cả thư mục portable. Không để lại cài đặt
+   trong AppData.
+6. Tự chạy khi mở máy (autostart) là tùy chọn **theo từng máy**: bật ở
+   máy nào thì chỉ máy đó tự chạy, không mang theo sang máy khác.
+
+Lưu ý: nếu thư mục portable nằm ở nơi không ghi được (ví dụ Program
+Files hoặc USB khóa ghi), app tự chuyển sang lưu cấu hình trong AppData
+của máy đó như bản installer. Muốn tự bật portable cho một bản sao bất
+kỳ: tạo file trống tên `portable.ini` cạnh `ScreenshotPlus.exe` rồi chạy
+lại app.
+
 ## Sống chung với Zalo
 
 Screenshot+ **không chặn/hook phím của Zalo**.

@@ -220,7 +220,7 @@ void GeneralConf::importConfiguration()
 
 void GeneralConf::exportFileConfiguration()
 {
-    QString defaultFileName = QSettings().fileName();
+    QString defaultFileName = ConfigHandler().configFilePath();
     QString fileName =
       QFileDialog::getSaveFileName(this, tr("Save File"), defaultFileName);
 

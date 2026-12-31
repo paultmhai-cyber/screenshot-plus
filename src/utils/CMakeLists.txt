@@ -3,6 +3,7 @@ target_sources(
   flameshot
   PRIVATE abstractlogger.h
           filenamehandler.h
+          portableconfig.h
           screengrabber.h
           systemnotification.h
           valuehandler.h
@@ -15,6 +16,7 @@ target_sources(
           filenamehandler.cpp
           screengrabber.cpp
           monitorfocus.cpp
+          portableconfig.cpp
           dprscaling.cpp
           resizehandles.cpp
           monitorpreview.cpp

@@ -1,6 +1,7 @@
 #include "history.h"
 #include "utils/confighandler.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QProcessEnvironment>
@@ -8,14 +9,24 @@
 
 History::History()
 {
-    // Get cache history path
-    ConfigHandler config;
+    // Get cache history path. Screenshot+ portable: history thumbnails
+    // travel inside the portable folder; installer builds keep the
+    // per-user location.
+    if (ConfigHandler::portableMode()) {
+        m_historyPath =
+          QCoreApplication::applicationDirPath() + "/history/";
+    }
 #ifdef Q_OS_WIN
-    m_historyPath = QDir::homePath() + "/AppData/Roaming/flameshot/history/";
+    else {
+        m_historyPath =
+          QDir::homePath() + "/AppData/Roaming/flameshot/history/";
+    }
 #else
-    QString cachepath = QProcessEnvironment::systemEnvironment().value(
-      "XDG_CACHE_HOME", QDir::homePath() + "/.cache");
-    m_historyPath = cachepath + "/flameshot/history/";
+    else {
+        QString cachepath = QProcessEnvironment::systemEnvironment().value(
+          "XDG_CACHE_HOME", QDir::homePath() + "/.cache");
+        m_historyPath = cachepath + "/flameshot/history/";
+    }
 #endif
 
     // Check if directory for history exists and create if doesn't

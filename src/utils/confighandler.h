@@ -68,6 +68,12 @@ public:
 
     static ConfigHandler* getInstance();
 
+    // Screenshot+: true when config lives beside the executable
+    // (portable.ini marker / screenshot-plus.ini present and the folder
+    // writable, or a portable build). False keeps the per-user
+    // AppData/GenericConfigLocation behaviour of the installer build.
+    static bool portableMode();
+
     // Definitions of getters and setters for config options
     // Some special cases are implemented regularly, without the macro
     // NOTE: When adding new options, make sure to add an entry in
@@ -216,6 +222,7 @@ private:
     static bool m_hasError, m_errorCheckPending, m_skipNextErrorCheck;
     static QSharedPointer<QFileSystemWatcher> m_configWatcher;
 
+    static QString resolvedConfigFilePath();
     void ensureFileWatched() const;
     QSharedPointer<ValueHandler> valueHandler(const QString& key) const;
     void assertKeyRecognized(const QString& key) const;

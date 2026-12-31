@@ -43,3 +43,12 @@ add_executable(tst_zalohotkeyguard
 target_include_directories(tst_zalohotkeyguard PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(tst_zalohotkeyguard PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
 add_test(NAME zalohotkeyguard COMMAND tst_zalohotkeyguard)
+
+# Screenshot+: portable config path logic (pure QtCore).
+add_executable(tst_portableconfig
+  tst_portableconfig.cpp
+  ${CMAKE_SOURCE_DIR}/src/utils/portableconfig.cpp
+)
+target_include_directories(tst_portableconfig PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_portableconfig PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME portableconfig COMMAND tst_portableconfig)
