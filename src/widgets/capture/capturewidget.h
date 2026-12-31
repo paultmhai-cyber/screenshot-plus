@@ -169,6 +169,13 @@ private:
     void toggleShapePanel();
     void chooseShape(CaptureTool::Type type);
     void refreshShapePanel();
+    // Screenshot+ pen panel: white row of Bút vẽ / Highlight beside
+    // the bar; the bar button shows the chosen pen. Highlight
+    // (marker) lives only in this panel, no extra bar button.
+    void initPenPanel();
+    void togglePenPanel();
+    void choosePen(CaptureTool::Type type);
+    void refreshPenPanel();
     void placePanelBesideBars(QWidget* panel);
     void startOcr();
     void showOcrPanel(const QString& title,
@@ -286,6 +293,11 @@ private:
     QMap<CaptureTool::Type, CaptureToolButton*> m_shapeToolButtons;
     CaptureToolButton* m_shapeBarButton = nullptr;
     CaptureTool::Type m_currentShape = CaptureTool::TYPE_RECTANGLE;
+    QWidget* m_penPanel = nullptr;
+    QMap<CaptureTool::Type, QPushButton*> m_penPanelButtons;
+    QMap<CaptureTool::Type, CaptureToolButton*> m_penToolButtons;
+    CaptureToolButton* m_penBarButton = nullptr;
+    CaptureTool::Type m_currentPen = CaptureTool::TYPE_PENCIL;
     SidePanelWidget* m_sidePanel;
     ColorPicker* m_colorPicker;
     ConfigHandler m_config;

@@ -173,7 +173,7 @@ static QMap<class QString, QSharedPointer<ValueHandler>>
     OPTION("uiLanguage"                  ,String             ( "vi"          )),
     OPTION("uiColor"                     ,Color              ( {0, 104, 255} )), // Zalo blue #0068FF
     OPTION("contrastUiColor"             ,Color              ( {0, 82, 204}  )), // darker Zalo blue
-    OPTION("contrastOpacity"             ,BoundedInt         ( 0, 255, 190   )),
+    OPTION("contrastOpacity"             ,BoundedInt         ( 0, 255, 80    )),
     OPTION("buttons"                     ,ButtonList         ( {}            )),
     OPTION("copySaveButtonMigrated"      ,Bool               ( false         )),
     OPTION("minimalButtonsMigrated"      ,Bool               ( false         )),
@@ -753,6 +753,16 @@ void ConfigHandler::migrateLegacyOptions()
     migrateColor(QStringLiteral("contrastUiColor"),
                  QColor(39, 0, 50),
                  QColor(0, 82, 204));
+
+    // Screenshot+ light dimming: HAI found the old 190/255 black
+    // overlay outside the selection too dark to see what was left
+    // out. A config still holding that exact old default moves to
+    // a light 80/255; any other value is a deliberate choice.
+    if (m_settings.contains(QStringLiteral("contrastOpacity")) &&
+        m_settings.value(QStringLiteral("contrastOpacity")).toInt() ==
+          190) {
+        write(QStringLiteral("contrastOpacity"), 80);
+    }
 
     if (changed) {
         m_settings.sync();

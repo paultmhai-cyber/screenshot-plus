@@ -21,7 +21,7 @@ Flameshot. Mã nguồn mở, không bán, giấy phép **GPL-3.0-or-later** (xem
   xanh. **Thanh dọc đen** sát phải vùng chọn (thiếu chỗ thì sang trái)
   chỉ có 7 nút lớn: **Nhận diện chữ, Chữ (T), Bút vẽ, Hình, Che mờ,
   Chọn màu** (chấm tròn màu hiện tại) và **Hoàn tác**. Không còn pin,
-  tròn, highlight, số thứ tự, redo… trên màn hình chụp.
+  redo… phô riêng trên màn hình chụp.
 - **Thanh hành động đen** dưới vùng chọn, căn phải như Zalo: **X hủy,
   Lưu PNG, Copy+Lưu, tick xanh lá** (copy/hoàn tất). Không có nút Copy
   trùng riêng.
@@ -33,6 +33,12 @@ Flameshot. Mã nguồn mở, không bán, giấy phép **GPL-3.0-or-later** (xem
   panel bên trái, luôn ưu tiên phía đủ chỗ và không che vùng chụp);
   với Chữ thanh trượt là cỡ chữ, với Che mờ là mức mờ. Màu và độ dày
   được nhớ cho lần chụp sau.
+- **Bút vẽ / Highlight:** bấm nút **Bút vẽ** mở panel trắng cạnh thanh
+  gồm **Bút vẽ** và **Highlight** (nét trong suốt tô nền chữ); chọn
+  loại nào vẽ loại đó, nút trên thanh đổi icon theo loại đang chọn,
+  màu 4 màu + thanh trượt độ dày 1–30 áp cho cả hai, mỗi loại nhớ độ
+  dày riêng (highlight mặc định dày hơn). Highlight chỉ nằm trong
+  panel này, không thêm nút riêng trên thanh dọc.
 - **Hình như Zalo:** bấm nút **Hình** mở panel trắng cạnh thanh gồm
   **chữ nhật, mũi tên, tròn, đường thẳng, đánh số 1-2-3-4…**; chọn
   hình nào vẽ hình đó, đánh số thì bấm vào ảnh đặt số tăng dần, vòng

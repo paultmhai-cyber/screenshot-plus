@@ -263,6 +263,7 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     initStyleBar();
     initOcrPanel();
     initShapePanel();
+    initPenPanel();
 
     // TODO: Make it more clear why this has moved. In Qt6 some timing related
     // to constructors / connect signals has changed so if initPanel is called
@@ -537,6 +538,13 @@ void CaptureWidget::initButtons()
                 m_shapeBarButton = b;
             }
         }
+        if (t == CaptureTool::TYPE_PENCIL ||
+            t == CaptureTool::TYPE_MARKER) {
+            m_penToolButtons[t] = b;
+            if (t == CaptureTool::TYPE_PENCIL) {
+                m_penBarButton = b;
+            }
+        }
 
         connect(b->tool(),
                 &CaptureTool::requestAction,
@@ -617,7 +625,7 @@ void CaptureWidget::handleButtonRightClick(CaptureToolButton* b)
     if (!b) {
         return;
     }
-    if (b == m_shapeBarButton) {
+    if (b == m_shapeBarButton || b == m_penBarButton) {
         handleButtonLeftClick(b);
         return;
     }
@@ -644,15 +652,38 @@ void CaptureWidget::handleButtonLeftClick(CaptureToolButton* b)
         if (!shapeActive) {
             chooseShape(m_currentShape);
         }
+        if (m_penPanel) {
+            m_penPanel->hide();
+        }
         toggleShapePanel();
+        return;
+    }
+    if (b == m_penBarButton) {
+        // Same pattern: the Bút button activates the current pen
+        // (Bút vẽ or Highlight) and opens the white pen panel;
+        // clicking again just toggles it.
+        const bool penActive = activeButtonToolType() == m_currentPen;
+        if (!penActive) {
+            choosePen(m_currentPen);
+        }
+        if (m_shapePanel) {
+            m_shapePanel->hide();
+        }
+        togglePenPanel();
         return;
     }
     if (m_shapePanel) {
         m_shapePanel->hide();
     }
+    if (m_penPanel) {
+        m_penPanel->hide();
+    }
     setState(b);
     if (m_shapeBarButton && b != m_shapeBarButton) {
         m_shapeBarButton->setActive(false);
+    }
+    if (m_penBarButton && b != m_penBarButton) {
+        m_penBarButton->setActive(false);
     }
 }
 
@@ -1769,6 +1800,19 @@ void CaptureWidget::setState(CaptureToolButton* b)
         updateSelectionState();
         updateTool(b->tool());
     }
+    // Keyboard shortcuts can switch Bút vẽ / Highlight directly;
+    // keep the bar button icon + highlight in sync with reality.
+    const CaptureTool::Type activeType = activeButtonToolType();
+    if (activeType == CaptureTool::TYPE_PENCIL ||
+        activeType == CaptureTool::TYPE_MARKER) {
+        m_currentPen = activeType;
+        refreshPenPanel();
+    }
+    if (m_penBarButton) {
+        m_penBarButton->setActive(
+          activeType == CaptureTool::TYPE_PENCIL ||
+          activeType == CaptureTool::TYPE_MARKER);
+    }
     updateStyleBar();
 }
 
@@ -2439,6 +2483,7 @@ void CaptureWidget::updateStyleBar()
     // colour button can also force it open on the colour section.
     const bool drawingTool = t == CaptureTool::TYPE_TEXT ||
                              t == CaptureTool::TYPE_PENCIL ||
+                             t == CaptureTool::TYPE_MARKER ||
                              t == CaptureTool::TYPE_RECTANGLE ||
                              t == CaptureTool::TYPE_ARROW ||
                              t == CaptureTool::TYPE_CIRCLE ||
@@ -2818,6 +2863,121 @@ void CaptureWidget::chooseShape(CaptureTool::Type type)
     // hidden per-shape button is the actual active tool.
     if (m_shapeBarButton) {
         m_shapeBarButton->setActive(true);
+    }
+    updateStyleBar();
+}
+
+void CaptureWidget::initPenPanel()
+{
+    // Pen panel: one white row -- Bút vẽ, Highlight -- beside the
+    // vertical bar, same look as the shape panel. Highlight (the
+    // translucent marker) lives only here; the bar keeps a single
+    // Bút button.
+    m_penPanel = new QWidget(this);
+    m_penPanel->setAttribute(Qt::WA_NoMousePropagation);
+    m_penPanel->setObjectName(QStringLiteral("penPanel"));
+    m_penPanel->setStyleSheet(QStringLiteral(
+      "QWidget#penPanel { background-color: #FFFFFF;"
+      " border: 1px solid #E1E4EA; border-radius: 10px; }"));
+    auto* layout = new QHBoxLayout(m_penPanel);
+    layout->setContentsMargins(10, 10, 10, 10);
+    layout->setSpacing(8);
+
+    const QList<QPair<CaptureTool::Type, QString>> pens = {
+        { CaptureTool::TYPE_PENCIL, QStringLiteral("Bút vẽ") },
+        { CaptureTool::TYPE_MARKER, QStringLiteral("Highlight") },
+    };
+    for (const auto& pen : pens) {
+        auto* button = new QPushButton(m_penPanel);
+        button->setFixedSize(56, 56);
+        button->setIconSize(QSize(32, 32));
+        button->setCursor(Qt::PointingHandCursor);
+        button->setFocusPolicy(Qt::NoFocus);
+        button->setToolTip(pen.second);
+        if (CaptureTool* tool = m_tools.value(pen.first)) {
+            // Black glyph set on the white panel.
+            button->setIcon(tool->icon(QColor(0xFF, 0xFF, 0xFF), true));
+        }
+        const CaptureTool::Type type = pen.first;
+        connect(button, &QPushButton::clicked, this, [this, type]() {
+            choosePen(type);
+            m_penPanel->hide();
+            setFocus();
+        });
+        m_penPanelButtons[type] = button;
+        layout->addWidget(button);
+    }
+    m_penPanel->adjustSize();
+    m_penPanel->hide();
+    makeChild(m_penPanel);
+    refreshPenPanel();
+}
+
+void CaptureWidget::refreshPenPanel()
+{
+    for (auto it = m_penPanelButtons.constBegin();
+         it != m_penPanelButtons.constEnd();
+         ++it) {
+        const bool selected = it.key() == m_currentPen;
+        it.value()->setStyleSheet(
+          selected ? QStringLiteral(
+                       "QPushButton { background-color: #E5F0FF;"
+                       " border: 2px solid #0068FF; border-radius: 8px; }")
+                   : QStringLiteral(
+                       "QPushButton { background-color: #FFFFFF;"
+                       " border: 1px solid #E1E4EA; border-radius: 8px; }"
+                       "QPushButton:hover { background-color: #F2F5F9; }"));
+    }
+    // The bar button wears the chosen pen's white glyph and name.
+    if (m_penBarButton) {
+        if (CaptureTool* tool = m_tools.value(m_currentPen)) {
+            m_penBarButton->setIconOverride(
+              tool->icon(QColor(0x1A, 0x1A, 0x1A), true));
+        }
+        m_penBarButton->setToolTip(
+          m_currentPen == CaptureTool::TYPE_MARKER
+            ? QStringLiteral("Highlight")
+            : QStringLiteral("Bút vẽ"));
+    }
+}
+
+void CaptureWidget::togglePenPanel()
+{
+    if (!m_penPanel) {
+        return;
+    }
+    if (m_penPanel->isVisible()) {
+        m_penPanel->hide();
+        return;
+    }
+    refreshPenPanel();
+    m_penPanel->adjustSize();
+    placePanelBesideBars(m_penPanel);
+    m_penPanel->raise();
+    m_penPanel->show();
+}
+
+void CaptureWidget::choosePen(CaptureTool::Type type)
+{
+    m_currentPen = type;
+    refreshPenPanel();
+    CaptureToolButton* button = m_penToolButtons.value(type);
+    if (!button) {
+        return;
+    }
+    if (activeButtonToolType() != type) {
+        setState(button);
+    }
+    // The visible Bút button carries the active highlight; the
+    // hidden Highlight button is the actual active tool. Pencil
+    // and Highlight keep separate remembered sizes (drawThickness
+    // vs drawMarkerSize, marker renders +14px wide translucent),
+    // loaded by setState above.
+    if (m_penBarButton) {
+        m_penBarButton->setActive(true);
+    }
+    if (m_shapeBarButton) {
+        m_shapeBarButton->setActive(false);
     }
     updateStyleBar();
 }
