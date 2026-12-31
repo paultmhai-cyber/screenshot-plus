@@ -270,13 +270,13 @@
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="777"/>
-        <source>Flameshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
-        <translation>Flameshot przeszedł w tryb działania w tle. Skróty klawiszowe nie zadziałają dopóki gdzieś nie klikniesz.</translation>
+        <source>Screenshot+ has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
+        <translation>Screenshot+ przeszedł w tryb działania w tle. Skróty klawiszowe nie zadziałają dopóki gdzieś nie klikniesz.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="783"/>
-        <source>Configuration error resolved. Launch `flameshot gui` again to apply it.</source>
-        <translation>Błąd konfiguracji rozwiązany. Otwórz &apos;flameshot gui&apos; ponownie.</translation>
+        <source>Configuration error resolved. Launch `ScreenshotPlus gui` again to apply it.</source>
+        <translation>Błąd konfiguracji rozwiązany. Otwórz &apos;Screenshot+ gui&apos; ponownie.</translation>
     </message>
     <message>
         <source>Select an area with the mouse, or press Esc to exit.
@@ -580,7 +580,7 @@ Spacja, aby pokazać panel boczny.</translation>
     <message>
         <location filename="../../src/config/configresolver.cpp" line="89"/>
         <source>Some keyboard shortcuts have conflicts.
-This will NOT prevent flameshot from starting.
+This will NOT prevent Screenshot+ from starting.
 Please solve them manually in the configuration file.</source>
         <translation>Niektóre skróty klawiszowe są w konflikcie.
 To NIE spowoduje zamknięcia programu.
@@ -681,10 +681,6 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
     <message>
         <source>Check for updates</source>
         <translation type="vanished">Sprawdź aktualizacje</translation>
-    </message>
-    <message>
-        <source>&amp;Latest Uploads</source>
-        <translation type="vanished">&amp;Ostatnio wysłane</translation>
     </message>
     <message>
         <source>URL copied to clipboard.</source>
@@ -896,8 +892,8 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
         <translation type="vanished">Uruchom podczas startu</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">Uruchom Flameshot</translation>
+        <source>Launch Screenshot+</source>
+        <translation type="vanished">Uruchom Screenshot+</translation>
     </message>
     <message>
         <source>Close after capture</source>
@@ -906,14 +902,6 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
     <message>
         <source>Close after taking a screenshot</source>
         <translation type="vanished">Zamknij po wykonaniu zrzutu ekranu</translation>
-    </message>
-    <message>
-        <source>Copy URL after upload</source>
-        <translation type="vanished">Kopiuj adres URL po wysłaniu</translation>
-    </message>
-    <message>
-        <source>Copy URL and close window after upload</source>
-        <translation type="vanished">Kopiuj adres URL po wysłaniu i zamknij okno</translation>
     </message>
 </context>
 <context>
@@ -991,11 +979,6 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
         <translation type="vanished">Pokaż ikonę w zasobniku systemowym</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="352"/>
-        <source>Confirmation required to delete screenshot from the latest uploads</source>
-        <translation>Potwierdź aby usunąć zrzuty z ostatnio wysłanych</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="367"/>
         <source>Configuration File</source>
         <translation>Plik konfiguracyjny</translation>
@@ -1017,12 +1000,12 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="411"/>
-        <source>Allow multiple flameshot GUI instances simultaneously</source>
-        <translation>Zezwól na wiele instancji flameshot GUI jednocześnie</translation>
+        <source>Allow multiple Screenshot+ GUI instances simultaneously</source>
+        <translation>Zezwól na wiele instancji Screenshot+ GUI jednocześnie</translation>
     </message>
     <message>
-        <source>This allows you to take screenshots of flameshot itself for example.</source>
-        <translation type="vanished">To ustawienie zezwala na chociażby tworzenie zrzutu ekranów samego flameshot&apos;a.</translation>
+        <source>This allows you to take screenshots of Screenshot+ itself for example.</source>
+        <translation type="vanished">To ustawienie zezwala na chociażby tworzenie zrzutu ekranów samego Screenshot+&apos;a.</translation>
     </message>
     <message>
         <source>Automatically close daemon when it is not needed</source>
@@ -1033,8 +1016,8 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
         <translation type="vanished">Uruchom podczas startu</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">Uruchom Flameshot</translation>
+        <source>Launch Screenshot+</source>
+        <translation type="vanished">Uruchom Screenshot+</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="448"/>
@@ -1045,15 +1028,6 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
         <location filename="../../src/config/generalconf.cpp" line="476"/>
         <source>Use large predefined color palette</source>
         <translation>Używaj dużej predefiniowanej palety kolorów</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="500"/>
-        <source>Copy URL after upload</source>
-        <translation>Kopiuj adres URL po wysłaniu</translation>
-    </message>
-    <message>
-        <source>Copy URL and close window after upload</source>
-        <translation type="vanished">Kopiuj adres URL i zamknij okno po wysłaniu</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="512"/>
@@ -1113,23 +1087,18 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
         <translation type="vanished">Grim to narzędzie dostępne wyłącznie w środowisku Wayland, służące do przechwytywania ekranów w oparciu o protokół screencopy. Zasadniczo należy je włączać tylko w minimalnych menedżerach okien Wayland, takich jak sway, hyprland itp.</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="355"/>
-        <source>Ask for confirmation to delete screenshot from the latest uploads</source>
-        <translation>Pytaj o potwierdzenie usunięcia zrzutu ekranu z ostatnich przesłanych plików</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="398"/>
         <source>Check for updates automatically</source>
         <translation>Sprawdzaj aktualizacje automatycznie</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="412"/>
-        <source>This allows you to take screenshots of Flameshot itself for example</source>
-        <translation>Umożliwia to na przykład wykonanie zrzutu ekranu samego programu Flameshot</translation>
+        <source>This allows you to take screenshots of Screenshot+ itself for example</source>
+        <translation>Umożliwia to na przykład wykonanie zrzutu ekranu samego programu Screenshot+</translation>
     </message>
     <message>
-        <source>Launch Flameshot daemon when computer is booted</source>
-        <translation type="vanished">Launch Flameshot daemon when computer is booted</translation>
+        <source>Launch Screenshot+ daemon when computer is booted</source>
+        <translation type="vanished">Launch Screenshot+ daemon when computer is booted</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="451"/>
@@ -1151,10 +1120,6 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
         <translation type="vanished">Enable Copy on Double Click</translation>
     </message>
     <message>
-        <source>Copy URL and close window after uploading was successful</source>
-        <translation type="vanished">Copy URL and close window after uploading was successful</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="424"/>
         <source>Automatically unload from memory when it is not needed</source>
         <translation>Automatycznie usuwaj z pamięci, gdy nie jest potrzebne</translation>
@@ -1171,8 +1136,8 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="437"/>
-        <source>Launch Flameshot daemon (background process) when computer is booted</source>
-        <translation>Uruchom demona Flameshot (proces w tle) podczas uruchamiania komputera</translation>
+        <source>Launch Screenshot+ daemon (background process) when computer is booted</source>
+        <translation>Uruchom demona Screenshot+ (proces w tle) podczas uruchamiania komputera</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="462"/>
@@ -1188,11 +1153,6 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
         <location filename="../../src/config/generalconf.cpp" line="490"/>
         <source>Enable Copy to clipboard on Double Click</source>
         <translation>Włącz kopiowanie do schowka po dwukrotnym kliknięciu</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="502"/>
-        <source>Copy URL after uploading was successful</source>
-        <translation>Skopiuj adres URL po pomyślnym przesłaniu pliku</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="514"/>
@@ -1218,16 +1178,6 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
         <location filename="../../src/config/generalconf.cpp" line="557"/>
         <source>Preferred save file extension:</source>
         <translation>Preferowane rozszerzenie plików zapisu:</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="586"/>
-        <source>Latest Uploads Max Size</source>
-        <translation>Maksymalny rozmiar ostatniego wysyłania</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="608"/>
-        <source>Imgur Application Client ID</source>
-        <translation>Identyfikator klienta aplikacji Imgur</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="639"/>
@@ -1263,12 +1213,6 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
         <location filename="../../src/config/generalconf.cpp" line="716"/>
         <source>After zooming the pinned image, should the image get smoothened or stay pixelated</source>
         <translation>Po przybliżeniu przypiętego obrazu, obraz powinien zostać wygładzony czy rozmazany</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="727"/>
-        <location filename="../../src/config/generalconf.cpp" line="729"/>
-        <source>Upload image without confirmation</source>
-        <translation>Wyślij obraz bez potwierdzenia</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="745"/>
@@ -1402,233 +1346,6 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
     </message>
 </context>
 <context>
-    <name>HistoryWidget</name>
-    <message>
-        <source>Latest Uploads</source>
-        <translation type="vanished">Ostatnio wysłane</translation>
-    </message>
-    <message>
-        <source>Screenshots history is empty</source>
-        <translation type="vanished">Historia zrzutów jest pusta</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">Kopiuj URL</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">URL skopiowany do schowka.</translation>
-    </message>
-    <message>
-        <source>Open in browser</source>
-        <translation type="vanished">Otwórz w przeglądarce</translation>
-    </message>
-    <message>
-        <source>Confirm to delete</source>
-        <translation type="vanished">Potwierdź usunięcie</translation>
-    </message>
-    <message>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation type="vanished">Czy na pewno chcesz usunąć zrzut ekranu z ostatnio wysłanych i z serwera?</translation>
-    </message>
-</context>
-<context>
-    <name>ImgS3Uploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">Wysyłanie obrazka</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">URL skopiowany do schowka.</translation>
-    </message>
-    <message>
-        <source>Error</source>
-        <translation type="obsolete">Błąd</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploadDialog</name>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="19"/>
-        <source>Upload Confirmation</source>
-        <translation>Potwierdzenie wysyłania</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="23"/>
-        <source>Do you want to upload this capture?</source>
-        <translation>Czy na pewno chcesz wysłać ten zrzut ekranu?</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="36"/>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="37"/>
-        <source>Upload without confirmation</source>
-        <translation>Wyślij bez potwierdzenia</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">Wysyłanie obrazka</translation>
-    </message>
-    <message>
-        <source>Unable to open the URL.</source>
-        <translation type="obsolete">Nie można otworzyć adresu URL.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">URL skopiowany do schowka.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="obsolete">Zrzut ekranu skopiowany do schowka.</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="obsolete">Kopiuj URL</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="obsolete">Otwórz URL</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="obsolete">Usuń obrazek</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="obsolete">Obrazek do schowka.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderBase</name>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="38"/>
-        <source>Upload image</source>
-        <translation>Wyślij obraz</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="50"/>
-        <source>Uploading Image</source>
-        <translation>Wysyłanie obrazu</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="129"/>
-        <source>Copy URL</source>
-        <translation>Kopiuj URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="130"/>
-        <source>Open URL</source>
-        <translation>Otwórz URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="131"/>
-        <source>Delete image</source>
-        <translation>Usuń obraz</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="132"/>
-        <source>Image to Clipboard.</source>
-        <translation>Obraz do schowka.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="133"/>
-        <source>Save image</source>
-        <translation>Zapisz obraz</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="163"/>
-        <source>Unable to open the URL.</source>
-        <translation>Nie można otworzyć adresu URL.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="170"/>
-        <source>URL copied to clipboard.</source>
-        <translation>URL skopiowany do schowka.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="176"/>
-        <source>Screenshot copied to clipboard.</source>
-        <translation>Zrzut ekranu skopiowany do schowka.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="190"/>
-        <source>Unable to save the screenshot to disk.</source>
-        <translation>Nie można zapisać zrzutu ekranu na dysku.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="193"/>
-        <source>Screenshot saved.</source>
-        <translation>Zapisano zrzut ekranu.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderTool</name>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="23"/>
-        <source>Image Uploader</source>
-        <translation>Wysyłanie obrazów</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="33"/>
-        <source>Upload the selection</source>
-        <translation>Wyślij zaznaczenie</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploader</name>
-    <message>
-        <source>Upload to Imgur</source>
-        <translation type="vanished">Wyślij do Imgur</translation>
-    </message>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="vanished">Wysyłanie obrazka</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">Kopiuj URL</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="vanished">Otwórz URL</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="vanished">Usuń obrazek</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="vanished">Obrazek do schowka.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imgur/imguruploader.cpp" line="108"/>
-        <source>Unable to open the URL.</source>
-        <translation>Nie można otworzyć adresu URL.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">URL skopiowany do schowka.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="vanished">Zrzut ekranu skopiowany do schowka.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploaderTool</name>
-    <message>
-        <source>Image Uploader</source>
-        <translation type="vanished">Uploader obrazów</translation>
-    </message>
-    <message>
-        <source>Upload the selection to Imgur</source>
-        <translation type="vanished">Wyślij zaznaczenie do Imgur</translation>
-    </message>
-</context>
-<context>
     <name>InfoWindow</name>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="14"/>
@@ -1663,8 +1380,8 @@ Rozwiąż błędy ręcznie w pliku konfiguracyjnym.</translation>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="102"/>
         <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="121"/>
-        <source>Flameshot v</source>
-        <translation>Flameshot v</translation>
+        <source>Screenshot+ v</source>
+        <translation>Screenshot+ v</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="115"/>
@@ -2048,10 +1765,6 @@ Kliknij, aby wybrać</translation>
         <translation>Przypnij zrzut do ekranu</translation>
     </message>
     <message>
-        <source>Upload screenshot</source>
-        <translation type="vanished">Wyślij zrzut ekranu</translation>
-    </message>
-    <message>
         <location filename="../../src/main.cpp" line="295"/>
         <source>Delay time in milliseconds</source>
         <translation>Opóźnienie w milisekundach</translation>
@@ -2254,12 +1967,12 @@ Może być konieczne opuszczenie znaku &apos;#&apos; jak np.: &apos;\#FFF&apos;<
     </message>
     <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="334"/>
-        <source>Per default runs Flameshot in the background and adds a tray icon for configuration.</source>
-        <translation>Domyślnie uruchamia Flameshot w tle i dodaje ikonę w zasobniku do konfiguracji.</translation>
+        <source>Per default runs Screenshot+ in the background and adds a tray icon for configuration.</source>
+        <translation>Domyślnie uruchamia Screenshot+ w tle i dodaje ikonę w zasobniku do konfiguracji.</translation>
     </message>
     <message>
-        <source>Per default runs Flameshot in the background and   adds a tray icon for configuration.</source>
-        <translation type="vanished">Domyślnie uruchamia Flameshot w tle i dodaje ikonę w zasobniku systemowym do konfiguracji.</translation>
+        <source>Per default runs Screenshot+ in the background and   adds a tray icon for configuration.</source>
+        <translation type="vanished">Domyślnie uruchamia Screenshot+ w tle i dodaje ikonę w zasobniku systemowym do konfiguracji.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/trayicon.cpp" line="83"/>
@@ -2318,11 +2031,6 @@ Może być konieczne opuszczenie znaku &apos;#&apos; jak np.: &apos;\#FFF&apos;<
         <location filename="../../src/config/shortcutswidget.cpp" line="208"/>
         <source>Quit capture</source>
         <translation>Zakończ przechwytywanie</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="224"/>
-        <source>Screenshot history</source>
-        <translation>Historia zrzutów ekranu</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="219"/>
@@ -2573,8 +2281,8 @@ Może być konieczne opuszczenie znaku &apos;#&apos; jak np.: &apos;\#FFF&apos;<
     <message>
         <location filename="../../src/config/setshortcutwidget.cpp" line="50"/>
         <location filename="../../src/config/setshortcutwidget.cpp" line="55"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>Flameshot musi zostać uruchomiony ponownie, by zmiany miały efekt.</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation>Screenshot+ musi zostać uruchomiony ponownie, by zmiany miały efekt.</translation>
     </message>
 </context>
 <context>
@@ -2696,13 +2404,13 @@ Może być konieczne opuszczenie znaku &apos;#&apos; jak np.: &apos;\#FFF&apos;<
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="268"/>
-        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Flameshot can use the &apos;Print Screen&apos; key?</source>
-        <translation>System Windows domyślnie przechwytuje naciśnięcie klawisza &apos;Print Screen&apos; i uruchamia wbudowane narzędzie do zrzutów ekranu. Czy chcesz to wyłączyć, aby Flameshot mógł korzystać z klawisza &apos;Print Screen&apos;?</translation>
+        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Screenshot+ can use the &apos;Print Screen&apos; key?</source>
+        <translation>System Windows domyślnie przechwytuje naciśnięcie klawisza &apos;Print Screen&apos; i uruchamia wbudowane narzędzie do zrzutów ekranu. Czy chcesz to wyłączyć, aby Screenshot+ mógł korzystać z klawisza &apos;Print Screen&apos;?</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="273"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>Flameshot musi zostać uruchomiony ponownie, by zmiany miały efekt.</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation>Screenshot+ musi zostać uruchomiony ponownie, by zmiany miały efekt.</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="278"/>
@@ -2718,19 +2426,19 @@ Może być konieczne opuszczenie znaku &apos;#&apos; jak np.: &apos;\#FFF&apos;<
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="317"/>
-        <source>Register Flameshot as MS-SCREENCLIP application (administrator privileges required)</source>
-        <translation>Zarejestruj Flameshot jako aplikację MS-SCREENCLIP (wymagane uprawnienia administratora)</translation>
+        <source>Register Screenshot+ as MS-SCREENCLIP application (administrator privileges required)</source>
+        <translation>Zarejestruj Screenshot+ jako aplikację MS-SCREENCLIP (wymagane uprawnienia administratora)</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="321"/>
-        <source>After registering, you can select Flameshot as the default screenshot application in Windows Settings.</source>
-        <translation>Po zarejestrowaniu możesz wybrać Flameshot jako domyślną aplikację do zrzutów ekranu w Ustawieniach systemu Windows.</translation>
+        <source>After registering, you can select Screenshot+ as the default screenshot application in Windows Settings.</source>
+        <translation>Po zarejestrowaniu możesz wybrać Screenshot+ jako domyślną aplikację do zrzutów ekranu w Ustawieniach systemu Windows.</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="334"/>
         <location filename="../../src/config/shortcutswidget.cpp" line="344"/>
-        <source>You may start Flameshot as administrator ONCE and try again!</source>
-        <translation>Uruchom Flameshot jednorazowo z uprawnieniami administratora i spróbuj ponownie!</translation>
+        <source>You may start Screenshot+ as administrator ONCE and try again!</source>
+        <translation>Uruchom Screenshot+ jednorazowo z uprawnieniami administratora i spróbuj ponownie!</translation>
     </message>
     <message>
         <source>Delete current tool</source>
@@ -2741,11 +2449,6 @@ Może być konieczne opuszczenie znaku &apos;#&apos; jak np.: &apos;\#FFF&apos;<
         <location filename="../../src/config/shortcutswidget.cpp" line="222"/>
         <source>Capture screen</source>
         <translation>Przechwyć ekran</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="215"/>
-        <source>Screenshot history</source>
-        <translation>Historia zrzutów ekranu</translation>
     </message>
 </context>
 <context>
@@ -2920,8 +2623,8 @@ Może być konieczne opuszczenie znaku &apos;#&apos; jak np.: &apos;\#FFF&apos;<
     </message>
     <message>
         <location filename="../../src/utils/systemnotification.cpp" line="51"/>
-        <source>Flameshot Info</source>
-        <translation>O Flameshot</translation>
+        <source>Screenshot+ Info</source>
+        <translation>O Screenshot+</translation>
     </message>
 </context>
 <context>
@@ -3028,11 +2731,6 @@ Może być konieczne opuszczenie znaku &apos;#&apos; jak np.: &apos;\#FFF&apos;<
         <translation>&amp;Wyjdź</translation>
     </message>
     <message>
-        <location filename="../../src/widgets/trayicon.cpp" line="181"/>
-        <source>&amp;Latest Uploads</source>
-        <translation>&amp;Ostatnio wysłane</translation>
-    </message>
-    <message>
         <location filename="../../src/widgets/trayicon.cpp" line="187"/>
         <source>&amp;Open Save Path</source>
         <translation>&amp;Otwórz ścieżkę zapisu</translation>
@@ -3092,8 +2790,8 @@ Może być konieczne opuszczenie znaku &apos;#&apos; jak np.: &apos;\#FFF&apos;<
     <name>UpdateNotificationWidget</name>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="71"/>
-        <source>New Flameshot version %1 is available</source>
-        <translation>Nowa wersja Flameshot %1 jest dostępna</translation>
+        <source>New Screenshot+ version %1 is available</source>
+        <translation>Nowa wersja Screenshot+ %1 jest dostępna</translation>
     </message>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="129"/>
@@ -3109,52 +2807,6 @@ Może być konieczne opuszczenie znaku &apos;#&apos; jak np.: &apos;\#FFF&apos;<
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="145"/>
         <source>Update</source>
         <translation>Aktualizuj</translation>
-    </message>
-</context>
-<context>
-    <name>UploadHistory</name>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.ui" line="14"/>
-        <source>Upload History</source>
-        <translation>Historia przesyłania</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.cpp" line="60"/>
-        <source>Screenshots history is empty</source>
-        <translation>Historia zrzutów jest pusta</translation>
-    </message>
-</context>
-<context>
-    <name>UploadLineItem</name>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="20"/>
-        <source>Form</source>
-        <translation>Form</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="49"/>
-        <source>TextLabel</source>
-        <translation>Etykieta tekstowa</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="82"/>
-        <source>Copy URL</source>
-        <translation>Kopiuj adres URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="95"/>
-        <source>Open In Browser</source>
-        <translation>Otwórz w przeglądarce</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="50"/>
-        <source>Confirm to delete</source>
-        <translation>Potwierdź usunięcie</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="51"/>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation>Czy na pewno chcesz usunąć zrzut ekranu z ostatnio wysłanych i z serwera?</translation>
     </message>
 </context>
 <context>
@@ -3209,8 +2861,8 @@ Może być konieczne opuszczenie znaku &apos;#&apos; jak np.: &apos;\#FFF&apos;<
     </message>
     <message>
         <location filename="../../src/config/visualseditor.cpp" line="142"/>
-        <source>Flameshot must be restarted to apply these changes!</source>
-        <translation>Należy ponownie uruchomić program Flameshot, aby zastosować te zmiany!</translation>
+        <source>Screenshot+ must be restarted to apply these changes!</source>
+        <translation>Należy ponownie uruchomić program Screenshot+, aby zastosować te zmiany!</translation>
     </message>
 </context>
 <context>

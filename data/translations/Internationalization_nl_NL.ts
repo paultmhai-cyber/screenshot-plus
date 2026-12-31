@@ -270,13 +270,13 @@
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="777"/>
-        <source>Flameshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
-        <translation>Flameshot is de focus kwijt. Toetsenbord sneltoetsen werken niet totdat je ergens klikt.</translation>
+        <source>Screenshot+ has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
+        <translation>Screenshot+ is de focus kwijt. Toetsenbord sneltoetsen werken niet totdat je ergens klikt.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="783"/>
-        <source>Configuration error resolved. Launch `flameshot gui` again to apply it.</source>
-        <translation>Configuratiefout opgelost. Start `flameshot gui` opnieuw om het toe te passen.</translation>
+        <source>Configuration error resolved. Launch `ScreenshotPlus gui` again to apply it.</source>
+        <translation>Configuratiefout opgelost. Start `ScreenshotPlus gui` opnieuw om het toe te passen.</translation>
     </message>
     <message>
         <source>Select an area with the mouse, or press Esc to exit.
@@ -588,10 +588,10 @@ Druk op spatie om het zijpaneel te openen.</translation>
     <message>
         <location filename="../../src/config/configresolver.cpp" line="89"/>
         <source>Some keyboard shortcuts have conflicts.
-This will NOT prevent flameshot from starting.
+This will NOT prevent Screenshot+ from starting.
 Please solve them manually in the configuration file.</source>
         <translation>Sommige sneltoetsen hebben conflicten.
-Dit zal NIET voorkomen dat flameshot start.
+Dit zal NIET voorkomen dat Screenshot+ start.
 Los ze alstublieft handmatig op in het configuratiebestand.</translation>
     </message>
     <message>
@@ -689,10 +689,6 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
     <message>
         <source>Check for updates</source>
         <translation type="vanished">Controleren op updates</translation>
-    </message>
-    <message>
-        <source>&amp;Latest Uploads</source>
-        <translation type="vanished">Recentste up&amp;loads</translation>
     </message>
     <message>
         <source>URL copied to clipboard.</source>
@@ -904,8 +900,8 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
         <translation type="vanished">Automatisch opstarten</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">Flameshot openen</translation>
+        <source>Launch Screenshot+</source>
+        <translation type="vanished">Screenshot+ openen</translation>
     </message>
 </context>
 <context>
@@ -983,11 +979,6 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
         <translation type="vanished">Toont het systeemvakpictogram</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="352"/>
-        <source>Confirmation required to delete screenshot from the latest uploads</source>
-        <translation>Bevestiging vereist bij verwijdering van schermfoto uit recente uploads</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="367"/>
         <source>Configuration File</source>
         <translation>Configuratiebestand</translation>
@@ -1009,12 +1000,12 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="411"/>
-        <source>Allow multiple flameshot GUI instances simultaneously</source>
-        <translation>Meerdere instanties van flameshot GUI toestaan</translation>
+        <source>Allow multiple Screenshot+ GUI instances simultaneously</source>
+        <translation>Meerdere instanties van Screenshot+ GUI toestaan</translation>
     </message>
     <message>
-        <source>This allows you to take screenshots of flameshot itself for example.</source>
-        <translation type="vanished">Hiermee kunt u screenshots maken van bijvoorbeeld Flameshot zelf.</translation>
+        <source>This allows you to take screenshots of Screenshot+ itself for example.</source>
+        <translation type="vanished">Hiermee kunt u screenshots maken van bijvoorbeeld Screenshot+ zelf.</translation>
     </message>
     <message>
         <source>Automatically close daemon when it is not needed</source>
@@ -1025,8 +1016,8 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
         <translation type="vanished">Automatisch opstarten</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">Flameshot openen</translation>
+        <source>Launch Screenshot+</source>
+        <translation type="vanished">Screenshot+ openen</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="448"/>
@@ -1037,15 +1028,6 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
         <location filename="../../src/config/generalconf.cpp" line="476"/>
         <source>Use large predefined color palette</source>
         <translation>Groot voorgedefinieerd kleurenpalet gebruiken</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="500"/>
-        <source>Copy URL after upload</source>
-        <translation>URL kopiëren na uploaden</translation>
-    </message>
-    <message>
-        <source>Copy URL and close window after upload</source>
-        <translation type="vanished">Kopieer de url en sluit het venster na het uploaden</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="512"/>
@@ -1105,23 +1087,18 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
         <translation type="vanished">Grim is een hulpprogramma in Wayland om schermen vast te leggen op basis van het screencopy-protocol. Schakel het in principe alleen in op minimale wayland-vensterbeheerders zoals sway, hyprland, enz.</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="355"/>
-        <source>Ask for confirmation to delete screenshot from the latest uploads</source>
-        <translation>Om bevestiging vragen bij het verwijderen van schermfoto&apos;s van de laatste uploads</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="398"/>
         <source>Check for updates automatically</source>
         <translation>Automatisch controleren op updates</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="412"/>
-        <source>This allows you to take screenshots of Flameshot itself for example</source>
-        <translation>Hiermee kunt u schermfoto&apos;s maken van Flameshot zelf, bijvoorbeeld</translation>
+        <source>This allows you to take screenshots of Screenshot+ itself for example</source>
+        <translation>Hiermee kunt u schermfoto&apos;s maken van Screenshot+ zelf, bijvoorbeeld</translation>
     </message>
     <message>
-        <source>Launch Flameshot daemon when computer is booted</source>
-        <translation type="vanished">Start Flameshot daemon wanneer de computer wordt opgestart</translation>
+        <source>Launch Screenshot+ daemon when computer is booted</source>
+        <translation type="vanished">Start Screenshot+ daemon wanneer de computer wordt opgestart</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="451"/>
@@ -1143,10 +1120,6 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
         <translation type="vanished">Enable Copy on Double Click</translation>
     </message>
     <message>
-        <source>Copy URL and close window after uploading was successful</source>
-        <translation type="vanished">Kopieer URL en sluit venster nadat het uploaden succesvol was</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="424"/>
         <source>Automatically unload from memory when it is not needed</source>
         <translation>Automatisch uit het geheugen verwijderen wanneer het niet meer nodig is</translation>
@@ -1163,8 +1136,8 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="437"/>
-        <source>Launch Flameshot daemon (background process) when computer is booted</source>
-        <translation>Flameshot-daemon (achtergrondproces) starten wanneer de computer wordt opgestart</translation>
+        <source>Launch Screenshot+ daemon (background process) when computer is booted</source>
+        <translation>Screenshot+-daemon (achtergrondproces) starten wanneer de computer wordt opgestart</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="462"/>
@@ -1180,11 +1153,6 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
         <location filename="../../src/config/generalconf.cpp" line="490"/>
         <source>Enable Copy to clipboard on Double Click</source>
         <translation>Kopiëren naar klembord met Dubbelklik inschakelen</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="502"/>
-        <source>Copy URL after uploading was successful</source>
-        <translation>URL kopiëren na uploaden was succesvol</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="514"/>
@@ -1210,16 +1178,6 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
         <location filename="../../src/config/generalconf.cpp" line="557"/>
         <source>Preferred save file extension:</source>
         <translation>Voorkeursbestandsextensie:</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="586"/>
-        <source>Latest Uploads Max Size</source>
-        <translation>Max. grootte van recente uploads</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="608"/>
-        <source>Imgur Application Client ID</source>
-        <translation>Imgur Application-Client-ID</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="639"/>
@@ -1255,12 +1213,6 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
         <location filename="../../src/config/generalconf.cpp" line="716"/>
         <source>After zooming the pinned image, should the image get smoothened or stay pixelated</source>
         <translation>Na het zoomen van de vastgepinde afbeelding, moet de afbeelding gladder worden of pixelig blijven</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="727"/>
-        <location filename="../../src/config/generalconf.cpp" line="729"/>
-        <source>Upload image without confirmation</source>
-        <translation>Afbeelding uploaden zonder bevestiging</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="745"/>
@@ -1394,233 +1346,6 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
     </message>
 </context>
 <context>
-    <name>HistoryWidget</name>
-    <message>
-        <source>Latest Uploads</source>
-        <translation type="vanished">Recentste uploads</translation>
-    </message>
-    <message>
-        <source>Screenshots history is empty</source>
-        <translation type="vanished">Er zijn nog geen schermfoto&apos;s gemaakt</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">URL kopiëren</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">URL gekopieerd naar klembord.</translation>
-    </message>
-    <message>
-        <source>Open in browser</source>
-        <translation type="vanished">Openen in browser</translation>
-    </message>
-    <message>
-        <source>Confirm to delete</source>
-        <translation type="vanished">Verwijderen bevestigen</translation>
-    </message>
-    <message>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation type="vanished">Weet je zeker dat je de schermfoto wilt verwijderen uit de recentste uploads en van de server?</translation>
-    </message>
-</context>
-<context>
-    <name>ImgS3Uploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">Bezig met uploaden van afbeelding...</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">URL gekopieerd naar klembord.</translation>
-    </message>
-    <message>
-        <source>Error</source>
-        <translation type="obsolete">Fout</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploadDialog</name>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="19"/>
-        <source>Upload Confirmation</source>
-        <translation>Upload Bevestigingn</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="23"/>
-        <source>Do you want to upload this capture?</source>
-        <translation>Wil je deze opname uploaden?</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="36"/>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="37"/>
-        <source>Upload without confirmation</source>
-        <translation>Uploaden zonder bevestiging</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">Bezig met uploaden van afbeelding...</translation>
-    </message>
-    <message>
-        <source>Unable to open the URL.</source>
-        <translation type="obsolete">Kan URL niet openen.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">URL gekopieerd naar klembord.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="obsolete">Schermafdruk gekopieerd naar klembord.</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="obsolete">URL kopiëren</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="obsolete">URL openen</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="obsolete">Afbeelding verwijderen</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="obsolete">Afbeelding naar klembord.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderBase</name>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="38"/>
-        <source>Upload image</source>
-        <translation>Upload image</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="50"/>
-        <source>Uploading Image</source>
-        <translation>Afbeelding uploaden</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="129"/>
-        <source>Copy URL</source>
-        <translation>URL kopiëren</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="130"/>
-        <source>Open URL</source>
-        <translation>URL openen</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="131"/>
-        <source>Delete image</source>
-        <translation>Afbeelding verwijderen</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="132"/>
-        <source>Image to Clipboard.</source>
-        <translation>Afbeelding naar klembord.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="133"/>
-        <source>Save image</source>
-        <translation>Beeld bewaren</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="163"/>
-        <source>Unable to open the URL.</source>
-        <translation>Kan URL niet openen.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="170"/>
-        <source>URL copied to clipboard.</source>
-        <translation>URL gekopieerd naar klembord.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="176"/>
-        <source>Screenshot copied to clipboard.</source>
-        <translation>Schermfoto gekopieerd naar klembord.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="190"/>
-        <source>Unable to save the screenshot to disk.</source>
-        <translation>Kan de schermfoto niet op schijf opslaan.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="193"/>
-        <source>Screenshot saved.</source>
-        <translation>Schermfoto opgeslagen.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderTool</name>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="23"/>
-        <source>Image Uploader</source>
-        <translation>Afbeelding uploader</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="33"/>
-        <source>Upload the selection</source>
-        <translation>Uploaden van de selectie</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploader</name>
-    <message>
-        <source>Upload to Imgur</source>
-        <translation type="vanished">Uploaden naar Imgur</translation>
-    </message>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="vanished">Uploaden van afbeelding</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">URL kopiëren</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="vanished">URL openen</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="vanished">Afbeelding verwijderen</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="vanished">Afbeelding naar klembord.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imgur/imguruploader.cpp" line="108"/>
-        <source>Unable to open the URL.</source>
-        <translation>Kan URL niet openen.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">URL gekopieerd naar klembord.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="vanished">De schermfoto is gekopieerd naar het klembord.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploaderTool</name>
-    <message>
-        <source>Image Uploader</source>
-        <translation type="vanished">Afbeelding uploader</translation>
-    </message>
-    <message>
-        <source>Upload the selection to Imgur</source>
-        <translation type="vanished">Upload de selectie naar Imgur</translation>
-    </message>
-</context>
-<context>
     <name>InfoWindow</name>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="14"/>
@@ -1655,8 +1380,8 @@ Los ze alstublieft handmatig op in het configuratiebestand.</translation>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="102"/>
         <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="121"/>
-        <source>Flameshot v</source>
-        <translation>Flameshot versie</translation>
+        <source>Screenshot+ v</source>
+        <translation>Screenshot+ versie</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="115"/>
@@ -2035,10 +1760,6 @@ Click to select</source>
         <translation>Zet de opname vast op het scherm</translation>
     </message>
     <message>
-        <source>Upload screenshot</source>
-        <translation type="vanished">Schermfoto uploaden</translation>
-    </message>
-    <message>
         <location filename="../../src/main.cpp" line="295"/>
         <source>Delay time in milliseconds</source>
         <translation>Wachttijd (in milliseconden)</translation>
@@ -2241,8 +1962,8 @@ Mogelijk moet je het &apos;#&apos;-teken insluiten. Voorbeeld: &apos;\#FFF&apos;
     </message>
     <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="334"/>
-        <source>Per default runs Flameshot in the background and adds a tray icon for configuration.</source>
-        <translation>Standaard wordt Flameshot op de achtergrond uitgevoerd en toont daarbij een systeemvakpictogram.</translation>
+        <source>Per default runs Screenshot+ in the background and adds a tray icon for configuration.</source>
+        <translation>Standaard wordt Screenshot+ op de achtergrond uitgevoerd en toont daarbij een systeemvakpictogram.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/trayicon.cpp" line="83"/>
@@ -2301,11 +2022,6 @@ Mogelijk moet je het &apos;#&apos;-teken insluiten. Voorbeeld: &apos;\#FFF&apos;
         <location filename="../../src/config/shortcutswidget.cpp" line="208"/>
         <source>Quit capture</source>
         <translation>Vastleggen afsluiten</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="224"/>
-        <source>Screenshot history</source>
-        <translation>Laatste schermfoto&apos;s</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="219"/>
@@ -2382,8 +2098,8 @@ Mogelijk moet je het &apos;#&apos;-teken insluiten. Voorbeeld: &apos;\#FFF&apos;
         <translation type="vanished">De universele wayland schermopname-adapter vereist Grim als de schermopname-component van wayland. Als de component voor het vastleggen van het scherm ontbreekt, installeer deze dan!</translation>
     </message>
     <message>
-        <source>If the useGrimAdapter setting is not enabled, the dbus protocol will be used. It should be noted that using the dbus protocol under wayland is not recommended. It is recommended to enable the useGrimAdapter setting in flameshot.ini to activate the grim-based general wayland screenshot adapter</source>
-        <translation type="vanished">Als de instelling useGrimAdapter niet is ingeschakeld, wordt het dbus-protocol gebruikt. Let op dat het gebruik van het dbus-protocol onder wayland wordt aangeraden. Het advies is om in flameshot.ini de instelling useGrimAdapter in te schakelen om de grim-based algemene wayland schermfoto-adapter te activeren</translation>
+        <source>If the useGrimAdapter setting is not enabled, the dbus protocol will be used. It should be noted that using the dbus protocol under wayland is not recommended. It is recommended to enable the useGrimAdapter setting in screenshot-plus.ini to activate the grim-based general wayland screenshot adapter</source>
+        <translation type="vanished">Als de instelling useGrimAdapter niet is ingeschakeld, wordt het dbus-protocol gebruikt. Let op dat het gebruik van het dbus-protocol onder wayland wordt aangeraden. Het advies is om in screenshot-plus.ini de instelling useGrimAdapter in te schakelen om de grim-based algemene wayland schermfoto-adapter te activeren</translation>
     </message>
     <message>
         <source>grim&apos;s screenshot component is implemented based on wlroots, it may not be used in GNOME or similar desktop environments</source>
@@ -2573,8 +2289,8 @@ Mogelijk moet je het &apos;#&apos;-teken insluiten. Voorbeeld: &apos;\#FFF&apos;
     <message>
         <location filename="../../src/config/setshortcutwidget.cpp" line="50"/>
         <location filename="../../src/config/setshortcutwidget.cpp" line="55"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>Flameshot moet opnieuw worden opgestart om de wijzigingen van kracht te laten worden.</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation>Screenshot+ moet opnieuw worden opgestart om de wijzigingen van kracht te laten worden.</translation>
     </message>
 </context>
 <context>
@@ -2696,13 +2412,13 @@ Mogelijk moet je het &apos;#&apos;-teken insluiten. Voorbeeld: &apos;\#FFF&apos;
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="268"/>
-        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Flameshot can use the &apos;Print Screen&apos; key?</source>
+        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Screenshot+ can use the &apos;Print Screen&apos; key?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="273"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation type="unfinished">Flameshot moet opnieuw worden opgestart om de wijzigingen van kracht te laten worden.</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation type="unfinished">Screenshot+ moet opnieuw worden opgestart om de wijzigingen van kracht te laten worden.</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="278"/>
@@ -2718,18 +2434,18 @@ Mogelijk moet je het &apos;#&apos;-teken insluiten. Voorbeeld: &apos;\#FFF&apos;
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="317"/>
-        <source>Register Flameshot as MS-SCREENCLIP application (administrator privileges required)</source>
+        <source>Register Screenshot+ as MS-SCREENCLIP application (administrator privileges required)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="321"/>
-        <source>After registering, you can select Flameshot as the default screenshot application in Windows Settings.</source>
+        <source>After registering, you can select Screenshot+ as the default screenshot application in Windows Settings.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="334"/>
         <location filename="../../src/config/shortcutswidget.cpp" line="344"/>
-        <source>You may start Flameshot as administrator ONCE and try again!</source>
+        <source>You may start Screenshot+ as administrator ONCE and try again!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2741,11 +2457,6 @@ Mogelijk moet je het &apos;#&apos;-teken insluiten. Voorbeeld: &apos;\#FFF&apos;
         <location filename="../../src/config/shortcutswidget.cpp" line="222"/>
         <source>Capture screen</source>
         <translation>Scherm vastleggen</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="215"/>
-        <source>Screenshot history</source>
-        <translation>Laatste schermfoto&apos;s</translation>
     </message>
 </context>
 <context>
@@ -2924,8 +2635,8 @@ Mogelijk moet je het &apos;#&apos;-teken insluiten. Voorbeeld: &apos;\#FFF&apos;
     </message>
     <message>
         <location filename="../../src/utils/systemnotification.cpp" line="51"/>
-        <source>Flameshot Info</source>
-        <translation>Flameshot informatie</translation>
+        <source>Screenshot+ Info</source>
+        <translation>Screenshot+ informatie</translation>
     </message>
 </context>
 <context>
@@ -3032,11 +2743,6 @@ Mogelijk moet je het &apos;#&apos;-teken insluiten. Voorbeeld: &apos;\#FFF&apos;
         <translation>&amp;Afsluiten</translation>
     </message>
     <message>
-        <location filename="../../src/widgets/trayicon.cpp" line="181"/>
-        <source>&amp;Latest Uploads</source>
-        <translation>Recente up&amp;loads</translation>
-    </message>
-    <message>
         <location filename="../../src/widgets/trayicon.cpp" line="187"/>
         <source>&amp;Open Save Path</source>
         <translation>Opslaglocatie &amp;openen</translation>
@@ -3096,7 +2802,7 @@ Mogelijk moet je het &apos;#&apos;-teken insluiten. Voorbeeld: &apos;\#FFF&apos;
     <name>UpdateNotificationWidget</name>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="71"/>
-        <source>New Flameshot version %1 is available</source>
+        <source>New Screenshot+ version %1 is available</source>
         <translation>Er is een nieuwe versie beschikbaar: %1</translation>
     </message>
     <message>
@@ -3113,52 +2819,6 @@ Mogelijk moet je het &apos;#&apos;-teken insluiten. Voorbeeld: &apos;\#FFF&apos;
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="145"/>
         <source>Update</source>
         <translation>Bijwerken</translation>
-    </message>
-</context>
-<context>
-    <name>UploadHistory</name>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.ui" line="14"/>
-        <source>Upload History</source>
-        <translation>Uploaden Geschiedenis</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.cpp" line="60"/>
-        <source>Screenshots history is empty</source>
-        <translation>Geen laatste schermfoto&apos;s</translation>
-    </message>
-</context>
-<context>
-    <name>UploadLineItem</name>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="20"/>
-        <source>Form</source>
-        <translation>Formulier</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="49"/>
-        <source>TextLabel</source>
-        <translation>TekstLabel</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="82"/>
-        <source>Copy URL</source>
-        <translation>Kopieer URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="95"/>
-        <source>Open In Browser</source>
-        <translation>Openen in browser</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="50"/>
-        <source>Confirm to delete</source>
-        <translation>Bevestig om te verwijderen</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="51"/>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation>Weet u zeker dat u een schermfoto van de recente uploads en server wilt verwijderen?</translation>
     </message>
 </context>
 <context>
@@ -3213,7 +2873,7 @@ Mogelijk moet je het &apos;#&apos;-teken insluiten. Voorbeeld: &apos;\#FFF&apos;
     </message>
     <message>
         <location filename="../../src/config/visualseditor.cpp" line="142"/>
-        <source>Flameshot must be restarted to apply these changes!</source>
+        <source>Screenshot+ must be restarted to apply these changes!</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
