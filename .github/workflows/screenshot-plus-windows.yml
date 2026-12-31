@@ -1,0 +1,127 @@
+name: Screenshot+ Windows
+
+# Screenshot+ (fork of Flameshot, GPL-3.0-or-later).
+# Builds unsigned Windows artifacts. Code signing (SignPath Foundation /
+# Certum Open Source) is a later step; nothing here signs binaries.
+#
+# NOTE: the upstream Windows-pack.yml workflow still exists in the fork
+# and builds the old layout. It must be disabled/updated on GitHub
+# (Actions tab) -- pushing workflow files through the Muse GitHub app
+# is blocked (403, no workflows permission), so this file also has to be
+# added/updated on GitHub by hand or via Chrome. Until then, do not
+# treat a green Windows-pack run as a Screenshot+ release build, and do
+# not claim this workflow passes until a real run is green.
+
+on:
+  push:
+    branches:
+      - master
+      - main
+    paths-ignore:
+      - '*.md'
+      - 'LICENSE'
+      - 'docs/**'
+  pull_request:
+    paths-ignore:
+      - '*.md'
+      - 'LICENSE'
+      - 'docs/**'
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: VS 2022 x64-${{ matrix.type }}
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        type: [portable, installer]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.9.3
+          cache: 'true'
+          cache-key-prefix: install-qt-action-6.9.3
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: 'qtimageformats'
+          dir: '${{ github.workspace }}/build/'
+
+      - name: Configure
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DENABLE_IMGUR=OFF `
+            -DDISABLE_UPDATE_CHECKER=ON `
+            -DUSE_PORTABLE_CONFIG=${{ contains(matrix.type, 'portable') }} `
+            -DFLAMESHOT_BUILD_TESTS=ON
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build build --config Release
+
+      - name: Unit tests
+        shell: pwsh
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package portable ZIP
+        if: matrix.type == 'portable'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/Package | Out-Null
+          cpack --config build/CPackConfig.cmake -G ZIP -B build/Package
+
+      - name: Package installer MSI
+        if: matrix.type == 'installer'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/Package | Out-Null
+          cpack --config build/CPackConfig.cmake -G WIX -B build/Package
+
+      - name: Verify portable ZIP contents
+        if: matrix.type == 'portable'
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem build/Package/*.zip | Select-Object -First 1
+          if (-not $zip) { throw "No portable ZIP produced" }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $entries = [IO.Compression.ZipFile]::OpenRead($zip.FullName).Entries.FullName
+          foreach ($required in @('ScreenshotPlus.exe','portable.ini','LICENSE','README.md','platforms/qwindows.dll')) {
+            if ($entries -notcontains $required) {
+              throw "Portable ZIP missing $required at package root. Entries: $($entries -join ', ')"
+            }
+          }
+          if ($entries | Where-Object { $_ -like 'bin/*' }) {
+            throw "Portable ZIP still nests files under bin/"
+          }
+
+      - name: SHA256
+        shell: bash
+        run: |
+          cd build/Package
+          shopt -s nullglob
+          files=(*.zip *.msi)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No package files to hash" >&2; exit 1
+          fi
+          for f in "${files[@]}"; do
+            sha256sum "$f" | tee "$f.sha256sum"
+          done
+
+      - name: Upload artifact (unsigned)
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-plus-windows-x64-${{ matrix.type }}-unsigned
+          path: |
+            build/Package/*.zip
+            build/Package/*.msi
+            build/Package/*.sha256sum
+          if-no-files-found: error
+          overwrite: true
