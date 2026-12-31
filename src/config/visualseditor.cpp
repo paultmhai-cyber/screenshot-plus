@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2017-2019 Alejandro Sirgo Rica & Contributors
 
 #include "visualseditor.h"
-#include "config/buttonlistview.h"
 #include "config/colorpickereditor.h"
 #include "config/extendedslider.h"
 #include "config/uicoloreditor.h"
@@ -24,7 +23,6 @@ VisualsEditor::VisualsEditor(QWidget* parent)
 
 void VisualsEditor::updateComponents()
 {
-    m_buttonList->updateComponents();
     m_colorEditor->updateComponents();
     int opacity = ConfigHandler().contrastOpacity();
     m_opacitySlider->setMapedValue(0, opacity, 255);
@@ -81,19 +79,8 @@ void VisualsEditor::initWidgets()
 
     initOpacitySlider();
 
-    auto* boxButtons = new QGroupBox();
-    boxButtons->setTitle(tr("Button Selection"));
-    auto* listLayout = new QVBoxLayout(boxButtons);
-    m_buttonList = new ButtonListView();
-    m_layout->addWidget(boxButtons);
-    listLayout->addWidget(m_buttonList);
-
-    auto* setAllButtons = new QPushButton(tr("Select All"));
-    connect(setAllButtons,
-            &QPushButton::clicked,
-            m_buttonList,
-            &ButtonListView::selectAll);
-    listLayout->addWidget(setAllButtons);
+    // Screenshot+: the capture bars are fixed (Zalo layout), so there
+    // is no button-selection list to configure.
 }
 
 void VisualsEditor::initTranslations()

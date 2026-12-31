@@ -3,8 +3,6 @@
 
 #include "capturebutton.h"
 
-#include <QGraphicsDropShadowEffect>
-
 CaptureButton::CaptureButton(QWidget* parent)
   : QPushButton(parent)
 {
@@ -29,13 +27,8 @@ void CaptureButton::init()
 {
     setCursor(Qt::ArrowCursor);
     setFocusPolicy(Qt::NoFocus);
-
-    auto* dsEffect = new QGraphicsDropShadowEffect(this);
-    dsEffect->setBlurRadius(8);
-    dsEffect->setOffset(0);
-    dsEffect->setColor(QColor(0, 0, 0, 60));
-
-    setGraphicsEffect(dsEffect);
+    // No per-button shadow: the black bar behind the buttons (see
+    // ButtonHandler) carries the shadow for the whole bar.
 }
 
 QString CaptureButton::globalStyleSheet()
@@ -45,30 +38,27 @@ QString CaptureButton::globalStyleSheet()
 
 QString CaptureButton::styleSheet() const
 {
-    // Screenshot+ Zalo theme: white rounded buttons, dark grey icons,
-    // pale-blue hover, Zalo-blue (#0068FF by default) when selected.
+    // Screenshot+ Zalo layout: buttons sit on a black (#1A1A1A) bar, so
+    // they are transparent with white glyphs, a pale wash on hover and
+    // Zalo blue (#0068FF by default) for the selected tool.
     // m_mainColor is the accent colour, not the button background.
     const QColor accent =
       m_mainColor.isValid() ? m_mainColor : QColor(0, 104, 255);
-    QString sheet =
-      QStringLiteral(
-        "CaptureButton { border: 1px solid #E1E4EA; border-radius: 8px;"
-        " padding: 3px 8px; background-color: #FFFFFF; color: #333333; }"
-        "CaptureToolButton { border-radius: 8px; padding: 0; }"
-        "CaptureButton:hover { background-color: #E5F0FF;"
-        " border-color: #B9D4FF; color: #333333; }"
-        "CaptureButton:pressed { background-color: #CCE0FF;"
-        " border-color: %1; color: #333333; }")
-        .arg(accent.name());
+    QString sheet = QStringLiteral(
+      "CaptureButton { border: none; border-radius: 8px;"
+      " padding: 3px 8px; background-color: transparent; color: #FFFFFF; }"
+      "CaptureToolButton { border-radius: 8px; padding: 0; }"
+      "CaptureButton:hover { background-color: rgba(255, 255, 255, 36);"
+      " color: #FFFFFF; }"
+      "CaptureButton:pressed { background-color: rgba(255, 255, 255, 64);"
+      " color: #FFFFFF; }");
     if (m_active) {
         sheet +=
           QStringLiteral(
-            "CaptureButton { background-color: %1; border-color: %1;"
-            " color: #FFFFFF; }"
-            "CaptureButton:hover { background-color: %2;"
-            " border-color: %2; color: #FFFFFF; }"
+            "CaptureButton { background-color: %1; color: #FFFFFF; }"
+            "CaptureButton:hover { background-color: %2; color: #FFFFFF; }"
             "CaptureButton:pressed { background-color: %2;"
-            " border-color: %2; color: #FFFFFF; }")
+            " color: #FFFFFF; }")
             .arg(accent.name(), accent.darker(115).name());
     }
     return sheet;

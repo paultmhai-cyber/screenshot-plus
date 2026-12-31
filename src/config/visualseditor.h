@@ -9,7 +9,6 @@
 
 class ExtendedSlider;
 class QVBoxLayout;
-class ButtonListView;
 class UIcolorEditor;
 class ColorPickerEditor;
 
@@ -33,7 +32,6 @@ private:
     ColorPickerEditor* m_colorpickerEditor;
     QWidget* m_colorpickerEditorTab;
 
-    ButtonListView* m_buttonList;
     ExtendedSlider* m_opacitySlider;
 
     QComboBox* m_selectTranslation;

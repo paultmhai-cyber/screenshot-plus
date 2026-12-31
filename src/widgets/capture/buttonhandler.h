@@ -5,13 +5,19 @@
 
 #include "capturetoolbutton.h"
 #include <QObject>
-#include <QRegion>
+#include <QRect>
 #include <QVector>
 
+class CaptureButton;
 class CaptureToolButton;
-class QRect;
 class QPoint;
+class QWidget;
 
+// Screenshot+ Zalo layout: the capture buttons live on two black bars --
+// a vertical tool bar hugging the right of the selection (left when the
+// right side has no room) and a horizontal action bar under the
+// selection, right-aligned like Zalo (above when below has no room).
+// ButtonHandler owns the two bar backdrops and positions every button.
 class ButtonHandler : public QObject
 {
     Q_OBJECT
@@ -20,16 +26,23 @@ public:
                   QObject* parent = nullptr);
     explicit ButtonHandler(QObject* parent = nullptr);
 
-    void hideSectionUnderMouse(const QPoint& p);
-
     bool isVisible() const;
     bool buttonsAreInside() const;
     size_t size() const;
 
     void setButtons(const QVector<CaptureToolButton*>&);
+    // The colour-dot button is not a CaptureTool; CaptureWidget owns it
+    // and hands it over so it can sit in the tool bar between Pixelate
+    // and Undo.
+    void setColorButton(CaptureButton* button);
     bool contains(const QPoint& p) const;
     void updateScreenRegions(const QVector<QRect>& rects);
     void updateScreenRegions(const QRect& rect);
+
+    // Current bar geometry, for placing the detail panel beside the
+    // tool bar instead of on top of it. Empty before first placement.
+    QRect toolBarRect() const { return m_toolBarRect; }
+    QRect actionBarRect() const { return m_actionBarRect; }
 
 public slots:
     void updatePosition(const QRect& selection);
@@ -37,43 +50,20 @@ public slots:
     void show();
 
 private:
-    QVector<QPoint> horizontalPoints(const QPoint& center,
-                                     const int elements,
-                                     const bool leftToRight) const;
-    QVector<QPoint> verticalPoints(const QPoint& center,
-                                   const int elements,
-                                   const bool upToDown) const;
-
-    int calculateShift(int elements, bool reverse) const;
-
-    QRect intersectWithAreas(const QRect& rect);
+    QRect screenRectFor(const QRect& selection) const;
+    QWidget* makeBarBackdrop(QWidget* parent);
+    void rebuildBars();
 
     QVector<CaptureToolButton*> m_vectorButtons;
+    CaptureButton* m_colorButton = nullptr;
+    // Ordered widgets of each bar (tool bar includes the colour button).
+    QVector<QWidget*> m_toolItems;
+    QVector<QWidget*> m_actionItems;
+    QWidget* m_toolBar = nullptr;
+    QWidget* m_actionBar = nullptr;
+    QRect m_toolBarRect;
+    QRect m_actionBarRect;
+    bool m_buttonsAreInside = false;
 
     QVector<QRect> m_screenRegions;
-
-    QRect m_selection;
-
-    int m_separator;
-    int m_buttonExtendedSize;
-    int m_buttonBaseSize;
-
-    bool m_buttonsAreInside;
-    bool m_blockedRight;
-    bool m_blockedLeft;
-    bool m_blockedBotton;
-    bool m_blockedTop;
-    bool m_oneHorizontalBlocked;
-    bool m_horizontalyBlocked;
-    bool m_allSidesBlocked;
-
-    // aux methods
-    void init();
-    void resetRegionTrack();
-    void updateBlockedSides();
-    void expandSelection();
-    void positionButtonsInside(int index);
-    void ensureSelectionMinimumSize();
-    void moveButtonsToPoints(const QVector<QPoint>& points, int& index);
-    void adjustHorizontalCenter(QPoint& center);
 };

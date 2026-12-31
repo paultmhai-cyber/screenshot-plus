@@ -59,7 +59,6 @@ GeneralConf::GeneralConf(QWidget* parent)
     initAllowMultipleGuiInstances();
     initSaveLastRegion();
     initShowHelp();
-    initShowSidePanelButton();
     initUseJpgForClipboard();
     initCopyOnDoubleClick();
     initSaveAfterCopy();
@@ -95,7 +94,6 @@ void GeneralConf::_updateComponents(bool allowEmptySavePath)
 {
     ConfigHandler config;
     m_helpMessage->setChecked(config.showHelp());
-    m_sidePanelButton->setChecked(config.showSidePanelButton());
     m_sysNotifications->setChecked(config.showDesktopNotification());
     m_abortNotifications->setChecked(config.showAbortNotification());
     m_autostart->setChecked(config.startupLaunch());
@@ -152,11 +150,6 @@ void GeneralConf::saveLastRegion(bool checked)
 void GeneralConf::showHelpChanged(bool checked)
 {
     ConfigHandler().setShowHelp(checked);
-}
-
-void GeneralConf::showSidePanelButtonChanged(bool checked)
-{
-    ConfigHandler().setShowSidePanelButton(checked);
 }
 
 void GeneralConf::showDesktopNotificationChanged(bool checked)
@@ -295,19 +288,6 @@ void GeneralConf::initSaveLastRegion()
             &QCheckBox::clicked,
             this,
             &GeneralConf::saveLastRegion);
-}
-
-void GeneralConf::initShowSidePanelButton()
-{
-    m_sidePanelButton = new QCheckBox(tr("Show the side panel button"), this);
-    m_sidePanelButton->setToolTip(
-      tr("Show the side panel toggle button in the capture mode"));
-    m_scrollAreaLayout->addWidget(m_sidePanelButton);
-
-    connect(m_sidePanelButton,
-            &QCheckBox::clicked,
-            this,
-            &GeneralConf::showSidePanelButtonChanged);
 }
 
 void GeneralConf::initShowDesktopNotification()

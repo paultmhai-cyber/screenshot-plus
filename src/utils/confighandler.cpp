@@ -176,6 +176,7 @@ static QMap<class QString, QSharedPointer<ValueHandler>>
     OPTION("contrastOpacity"             ,BoundedInt         ( 0, 255, 190   )),
     OPTION("buttons"                     ,ButtonList         ( {}            )),
     OPTION("copySaveButtonMigrated"      ,Bool               ( false         )),
+    OPTION("minimalButtonsMigrated"      ,Bool               ( false         )),
     // Filename Editor tab
     OPTION("filenamePattern"             ,FilenamePattern    ( {}            )),
     // Others
@@ -187,7 +188,7 @@ static QMap<class QString, QSharedPointer<ValueHandler>>
     OPTION("drawPixelateSize"            ,LowerBoundedInt    ( 1, 2          )),
     OPTION("drawRectangleSize"           ,LowerBoundedInt    ( 1, 1          )),
     OPTION("drawMarkerSize"              ,LowerBoundedInt    ( 1, 5          )),
-    OPTION("drawColor"                   ,Color              ( Qt::red       )),
+    OPTION("drawColor"                   ,Color              ( {255, 46, 31} )),
     OPTION("userColors"                  ,UserColors         ( 3, 17         )),
     OPTION("ignoreUpdateToVersion"       ,String             ( ""            )),
     OPTION("keepOpenAppLauncher"         ,Bool               ( false         )),
@@ -484,9 +485,9 @@ void ConfigHandler::setStartupLaunch(const bool start)
 
 void ConfigHandler::setAllTheButtons()
 {
-    QList<CaptureTool::Type> buttonlist =
-      CaptureToolButton::getIterableButtonTypes();
-    setValue(QStringLiteral("buttons"), QVariant::fromValue(buttonlist));
+    // "All" now means the whole Screenshot+ visible set, nothing more.
+    setValue(QStringLiteral("buttons"),
+             QVariant::fromValue(CaptureToolButton::visibleButtonTypes()));
 }
 
 void ConfigHandler::setToolSize(CaptureTool::Type toolType, int size)
@@ -699,6 +700,24 @@ void ConfigHandler::migrateLegacyOptions()
         write(markerKey, true);
     }
 
+    // Screenshot+ minimal Zalo bars: a legacy "buttons" list naming
+    // every Flameshot tool is rewritten once to the visible set
+    // (Chữ/Bút/Khung/Che mờ/Hoàn tác + Hủy/Lưu/Copy+Lưu/tick xanh).
+    // CaptureWidget also forces this set, so the clutter cannot return
+    // even if the file is hand-edited back.
+    const QString minimalMarkerKey =
+      QStringLiteral("minimalButtonsMigrated");
+    if (m_settings.value(minimalMarkerKey).toString() !=
+        QLatin1String("true")) {
+        QList<int> minimal;
+        for (CaptureTool::Type t :
+             CaptureToolButton::visibleButtonTypes()) {
+            minimal.append(static_cast<int>(t));
+        }
+        write(QStringLiteral("buttons"), QVariant::fromValue(minimal));
+        write(minimalMarkerKey, true);
+    }
+
     // Screenshot+ Zalo theme: a config still holding the exact old
     // Flameshot purple defaults moves to Zalo blue. Any other value is
     // a deliberate user colour and is left untouched.
@@ -713,6 +732,21 @@ void ConfigHandler::migrateLegacyOptions()
             write(key, newDefault.name());
         }
     };
+    // Old default draw colour was pure Qt red, which is not one of the
+    // 4 palette colours; move it to the palette red so the colour dot
+    // and the selected swatch agree.
+    migrateColor(QStringLiteral("drawColor"),
+                 QColor(255, 0, 0),
+                 QColor(255, 46, 31));
+    migrateColor(QStringLiteral("drawColor"),
+                 QColor(255, 59, 48),
+                 QColor(255, 46, 31));
+    migrateColor(QStringLiteral("drawColor"),
+                 QColor(0, 104, 255),
+                 QColor(30, 64, 255));
+    migrateColor(QStringLiteral("drawColor"),
+                 QColor(52, 199, 89),
+                 QColor(121, 215, 15));
     migrateColor(QStringLiteral("uiColor"),
                  QColor(116, 0, 150),
                  QColor(0, 104, 255));

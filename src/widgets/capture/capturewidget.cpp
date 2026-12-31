@@ -17,7 +17,6 @@
 #include "tools/copy/copytool.h"
 #include "utils/abstractlogger.h"
 #include "utils/dprscaling.h"
-#include "utils/globalvalues.h"
 #include "utils/screengrabber.h"
 #include "utils/screenshotsaver.h"
 #include "widgets/capture/colorpicker.h"
@@ -25,8 +24,6 @@
 #include "widgets/capture/modificationcommand.h"
 #include "widgets/capture/notifierbox.h"
 #include "widgets/capture/overlaymessage.h"
-#include "widgets/draggablewidgetmaker.h"
-#include "widgets/orientablepushbutton.h"
 #include "widgets/panel/sidepanelwidget.h"
 #include "widgets/panel/utilitypanel.h"
 
@@ -44,6 +41,7 @@
 #include <QPainter>
 #include <QScreen>
 #include <QShortcut>
+#include <QSlider>
 #include <QSignalBlocker>
 #include <QWindow>
 
@@ -453,21 +451,18 @@ void CaptureWidget::enterEvent(QEnterEvent* event)
 void CaptureWidget::initButtons()
 {
     auto allButtonTypes = CaptureToolButton::getIterableButtonTypes();
-    auto visibleButtonTypes = m_config.buttons();
-    if ((m_context.request.tasks() == CaptureRequest::NO_TASK) ||
-        (m_context.request.tasks() == CaptureRequest::PRINT_GEOMETRY)) {
-        // Screenshot+: Enter (TYPE_ACCEPT) copies; its button would duplicate
-        // the Copy button, so hide the button but keep the shortcut alive.
-        visibleButtonTypes.removeOne(CaptureTool::TYPE_ACCEPT);
-    } else {
-        // Remove irrelevant buttons from both lists
-        for (auto* buttonList : { &allButtonTypes, &visibleButtonTypes }) {
-            buttonList->removeOne(CaptureTool::TYPE_SAVE);
-            buttonList->removeOne(CaptureTool::TYPE_COPY);
-            buttonList->removeOne(CaptureTool::TYPE_COPYSAVE);
-            buttonList->removeOne(CaptureTool::TYPE_OPEN_APP);
-            buttonList->removeOne(CaptureTool::TYPE_PIN);
-        }
+    // Screenshot+ Zalo layout: the visible set is fixed -- Chữ, Bút,
+    // Khung, Che mờ, Hoàn tác on the vertical bar and Hủy, Lưu,
+    // Copy+Lưu, tick xanh on the action bar. A legacy "buttons" config
+    // listing every Flameshot tool cannot bring the clutter back; the
+    // hidden tools still exist below so their shortcuts keep working.
+    auto visibleButtonTypes = CaptureToolButton::visibleButtonTypes();
+    if (!((m_context.request.tasks() == CaptureRequest::NO_TASK) ||
+          (m_context.request.tasks() == CaptureRequest::PRINT_GEOMETRY))) {
+        // Preset export task: Save/Copy+Save would fight the preset, the
+        // green tick finishes it. Drop them from the action bar only.
+        visibleButtonTypes.removeOne(CaptureTool::TYPE_SAVE);
+        visibleButtonTypes.removeOne(CaptureTool::TYPE_COPYSAVE);
     }
     QVector<CaptureToolButton*> vectorButtons;
 
@@ -536,6 +531,56 @@ void CaptureWidget::initButtons()
         }
     }
     m_buttonHandler->setButtons(vectorButtons);
+    initColorButton();
+}
+
+void CaptureWidget::initColorButton()
+{
+    // Zalo colour button: a dot of the current draw colour in the
+    // vertical bar, between Che mờ and Hoàn tác. Clicking opens the
+    // detail panel on its colour section (4 colours + size slider).
+    m_colorButton = new CaptureButton(this);
+    m_colorButton->setColor(m_uiColor);
+    m_colorButton->resize(44, 44);
+    m_colorButton->setToolTip(QStringLiteral("Chọn màu"));
+    m_colorButton->setAttribute(Qt::WA_NoMousePropagation);
+    m_colorButton->hide();
+    makeChild(m_colorButton);
+    connect(m_colorButton, &QPushButton::clicked, this, [this]() {
+        m_styleBarForcedColor = !m_styleBarForcedColor;
+        updateColorButton();
+        updateStyleBar();
+    });
+    connect(this, &CaptureWidget::colorChanged, this, [this]() {
+        updateColorButton();
+    });
+    updateColorButton();
+    m_buttonHandler->setColorButton(m_colorButton);
+}
+
+void CaptureWidget::updateColorButton()
+{
+    if (!m_colorButton) {
+        return;
+    }
+    const QColor current =
+      m_context.color.isValid() ? m_context.color : m_config.drawColor();
+    // Zalo colour button: white circle with the current colour as the
+    // dot in the middle.
+    QPixmap dot(64, 64);
+    dot.fill(Qt::transparent);
+    QPainter painter(&dot);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(QPen(QColor(0, 0, 0, 60), 2));
+    painter.setBrush(Qt::white);
+    painter.drawEllipse(QRectF(6, 6, 52, 52));
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(current);
+    painter.drawEllipse(QRectF(22, 22, 20, 20));
+    painter.end();
+    m_colorButton->setIcon(QIcon(dot));
+    m_colorButton->setIconSize(QSize(26, 26));
+    m_colorButton->setActive(m_styleBarForcedColor);
 }
 
 void CaptureWidget::handleButtonRightClick(CaptureToolButton* b)
@@ -601,8 +646,9 @@ void CaptureWidget::initHelpMessage()
     QList<std::pair<QString, QString>> keyMap;
     keyMap << std::pair(tr("Mouse"), tr("Select screenshot area"));
     using CT = CaptureTool;
+    // Minimal help: only the action-bar endings, no duplicate Copy.
     for (auto toolType :
-         { CT::TYPE_ACCEPT, CT::TYPE_COPY, CT::TYPE_SAVE, CT::TYPE_COPYSAVE }) {
+         { CT::TYPE_ACCEPT, CT::TYPE_SAVE, CT::TYPE_COPYSAVE }) {
         if (!m_tools.contains(toolType)) {
             continue;
         }
@@ -614,10 +660,6 @@ void CaptureWidget::initHelpMessage()
             keyMap << std::pair(shortcut, tool->description());
         }
     }
-    keyMap << std::pair(tr("Mouse Wheel"), tr("Change tool size"));
-    keyMap << std::pair(tr("Right Click"), tr("Show color picker"));
-    keyMap << std::pair(ConfigHandler().shortcut("TYPE_TOGGLE_PANEL"),
-                        tr("Open side panel"));
     keyMap << std::pair(tr("Esc"), tr("Exit"));
 
     m_helpMessage = OverlayMessage::compileFromKeyMap(keyMap);
@@ -1423,34 +1465,8 @@ void CaptureWidget::initPanel()
     // coords
     QRect panelRect = rect();
 
-    if (ConfigHandler().showSidePanelButton()) {
-        auto* panelToggleButton =
-          new OrientablePushButton(tr("Tool Settings"), this);
-        makeChild(panelToggleButton);
-        panelToggleButton->setColor(m_uiColor);
-        panelToggleButton->setOrientation(
-          OrientablePushButton::VerticalBottomToTop);
-#if defined(Q_OS_MACOS)
-        panelToggleButton->move(
-          0,
-          static_cast<int>(panelRect.height() / 2) -
-            static_cast<int>(panelToggleButton->width() / 2));
-#else
-        // panelRect is already adjusted for DPR, so centering calculations work
-        // correctly
-        panelToggleButton->move(panelRect.x(),
-                                panelRect.y() + panelRect.height() / 2 -
-                                  panelToggleButton->width() / 2);
-#endif
-        m_panelToggleButton = panelToggleButton;
-        panelToggleButton->setCursor(Qt::ArrowCursor);
-        (new DraggableWidgetMaker(this))->makeDraggable(panelToggleButton);
-        connect(panelToggleButton,
-                &QPushButton::clicked,
-                this,
-                &CaptureWidget::togglePanel);
-    }
-
+    // Screenshot+ minimal layout: no "Tool Settings" edge toggle. The
+    // utility panel is still reachable by right-clicking a tool button.
     m_panel = new UtilityPanel(this);
     m_panel->hide();
     makeChild(m_panel);
@@ -1589,6 +1605,8 @@ void CaptureWidget::initSelection()
             updateStyleBar();
         } else {
             m_buttonHandler->hide();
+            m_styleBarForcedColor = false;
+            updateColorButton();
             if (m_styleBar) {
                 m_styleBar->hide();
             }
@@ -2252,92 +2270,62 @@ QList<QShortcut*> CaptureWidget::newShortcut(const QKeySequence& key,
 
 void CaptureWidget::initStyleBar()
 {
-    // Zalo layout: compact toolbar beside the selection, and this detail
-    // panel on the left or right side of the selection (whichever side
-    // has room, see updateStyleBar) so it never covers the capture area.
-    // Colour/size go through setDrawColor()/onToolSizeChanged(), the same
-    // paths the side panel uses, so both stay in sync and choices persist
-    // (drawColor / per-tool size) for the next capture.
+    // Zalo colour panel: white rounded card beside the tool bar, one
+    // row of 4 colour dots (đỏ, xanh lá, xanh dương, đen) and a size
+    // slider under it whose knob carries the current colour. Colour /
+    // size go through setDrawColor()/toolSizeChanged(), so choices
+    // persist (drawColor / per-tool size) for the next capture.
     m_styleBar = new QWidget(this);
     m_styleBar->setAttribute(Qt::WA_NoMousePropagation);
     m_styleBar->setObjectName(QStringLiteral("styleBar"));
     m_styleBar->setStyleSheet(QStringLiteral(
       "QWidget#styleBar { background-color: #FFFFFF;"
-      " border: 1px solid #E1E4EA; border-radius: 10px; }"
-      "QLabel { color: #444444; background: transparent; }"));
+      " border: 1px solid #E1E4EA; border-radius: 10px; }"));
     auto* layout = new QVBoxLayout(m_styleBar);
-    layout->setContentsMargins(10, 8, 10, 8);
-    layout->setSpacing(6);
-
-    m_styleTitle = new QLabel(m_styleBar);
-    m_styleTitle->setStyleSheet(QStringLiteral(
-      "QLabel { color: #333333; font-weight: bold; }"));
-    layout->addWidget(m_styleTitle);
+    layout->setContentsMargins(14, 12, 14, 12);
+    layout->setSpacing(12);
 
     m_colorSection = new QWidget(m_styleBar);
-    auto* colorLayout = new QVBoxLayout(m_colorSection);
-    colorLayout->setContentsMargins(0, 0, 0, 0);
-    colorLayout->setSpacing(6);
-    colorLayout->addWidget(
-      new QLabel(QStringLiteral("Màu chữ / nét:"), m_colorSection));
-    auto* grid = new QGridLayout();
-    grid->setSpacing(6);
-    const QList<QColor> palette = { QColor(0x00, 0x00, 0x00),
-                                    QColor(0xFF, 0xFF, 0xFF),
-                                    QColor(0xFF, 0x3B, 0x30),
-                                    QColor(0xFF, 0x95, 0x00),
-                                    QColor(0xFF, 0xCC, 0x00),
-                                    QColor(0x34, 0xC7, 0x59),
-                                    QColor(0x00, 0x68, 0xFF),
-                                    QColor(0xAF, 0x52, 0xDE) };
-    int index = 0;
-    for (const QColor& c : palette) {
+    auto* colorRow = new QHBoxLayout(m_colorSection);
+    colorRow->setContentsMargins(0, 0, 0, 0);
+    colorRow->setSpacing(18);
+    const QList<QColor> palette = { QColor(0xFF, 0x2E, 0x1F),
+                                    QColor(0x79, 0xD7, 0x0F),
+                                    QColor(0x1E, 0x40, 0xFF),
+                                    QColor(0x00, 0x00, 0x00) };
+    const QStringList paletteNames = { QStringLiteral("Đỏ"),
+                                       QStringLiteral("Xanh lá"),
+                                       QStringLiteral("Xanh dương"),
+                                       QStringLiteral("Đen") };
+    for (int i = 0; i < palette.size(); ++i) {
+        const QColor c = palette.at(i);
         auto* swatch = new QPushButton(m_colorSection);
-        swatch->setFixedSize(24, 24);
+        swatch->setFixedSize(26, 26);
         swatch->setCursor(Qt::PointingHandCursor);
         swatch->setFocusPolicy(Qt::NoFocus);
-        swatch->setToolTip(c.name());
+        swatch->setToolTip(paletteNames.at(i));
         swatch->setProperty("swatchColor", c.name());
         connect(swatch, &QPushButton::clicked, this, [this, c]() {
             setDrawColor(c);
             updateStyleBar();
         });
         m_colorSwatches.append(swatch);
-        grid->addWidget(swatch, index / 4, index % 4);
-        ++index;
+        colorRow->addWidget(swatch);
     }
-    colorLayout->addLayout(grid);
-    auto* more = new QPushButton(QStringLiteral("Màu khác…"), m_colorSection);
-    more->setCursor(Qt::PointingHandCursor);
-    more->setFocusPolicy(Qt::NoFocus);
-    more->setStyleSheet(QStringLiteral(
-      "QPushButton { background-color: #FFFFFF; color: #0068FF;"
-      " border: 1px solid #B9D4FF; border-radius: 6px; padding: 3px 8px; }"
-      "QPushButton:hover { background-color: #E5F0FF; }"));
-    connect(more, &QPushButton::clicked, this, &CaptureWidget::togglePanel);
-    colorLayout->addWidget(more);
     layout->addWidget(m_colorSection);
 
-    m_sizeLabel = new QLabel(m_styleBar);
-    layout->addWidget(m_sizeLabel);
-    auto* sizeRow = new QHBoxLayout();
-    sizeRow->setSpacing(4);
-    for (int size : { 1, 2, 3, 5, 8 }) {
-        auto* btn = new QPushButton(m_styleBar);
-        btn->setFixedSize(26, 24);
-        btn->setCursor(Qt::PointingHandCursor);
-        btn->setFocusPolicy(Qt::NoFocus);
-        btn->setToolTip(QStringLiteral("Mức %1").arg(size));
-        btn->setProperty("strokeSize", size);
-        btn->setText(QStringLiteral("━"));
-        connect(btn, &QPushButton::clicked, this, [this, size]() {
-            emit toolSizeChanged(size);
-            updateStyleBar();
-        });
-        m_thicknessButtons.append(btn);
-        sizeRow->addWidget(btn);
-    }
-    layout->addLayout(sizeRow);
+    m_sizeSlider = new QSlider(Qt::Horizontal, m_styleBar);
+    m_sizeSlider->setRange(1, 8);
+    m_sizeSlider->setSingleStep(1);
+    m_sizeSlider->setPageStep(1);
+    m_sizeSlider->setFocusPolicy(Qt::NoFocus);
+    m_sizeSlider->setCursor(Qt::PointingHandCursor);
+    m_sizeSlider->setFixedWidth(158);
+    connect(m_sizeSlider, &QSlider::valueChanged, this, [this](int value) {
+        emit toolSizeChanged(value);
+    });
+    layout->addWidget(m_sizeSlider);
+
     m_styleBar->adjustSize();
     m_styleBar->hide();
     makeChild(m_styleBar);
@@ -2355,81 +2343,88 @@ void CaptureWidget::updateStyleBar()
         return;
     }
     const CaptureTool::Type t = activeButtonToolType();
-    const bool drawingTool =
-      t == CaptureTool::TYPE_PENCIL || t == CaptureTool::TYPE_DRAWER ||
-      t == CaptureTool::TYPE_ARROW || t == CaptureTool::TYPE_RECTANGLE ||
-      t == CaptureTool::TYPE_CIRCLE || t == CaptureTool::TYPE_MARKER ||
-      t == CaptureTool::TYPE_TEXT || t == CaptureTool::TYPE_CIRCLECOUNT ||
-      t == CaptureTool::TYPE_PIXELATE;
-    if (!drawingTool || !hasSelection()) {
+    // Only the four visible drawing tools get a detail panel; the
+    // colour button can also force it open on the colour section.
+    const bool drawingTool = t == CaptureTool::TYPE_TEXT ||
+                             t == CaptureTool::TYPE_PENCIL ||
+                             t == CaptureTool::TYPE_RECTANGLE ||
+                             t == CaptureTool::TYPE_PIXELATE;
+    if ((!drawingTool && !m_styleBarForcedColor) || !hasSelection()) {
         m_styleBar->hide();
         return;
     }
-    // Detail panel follows the tool: pixelate has no colour, only blur
-    // level; text uses the size row as font size.
     const bool isPixelate = t == CaptureTool::TYPE_PIXELATE;
-    m_colorSection->setVisible(!isPixelate);
-    m_styleTitle->setText(isPixelate
-                            ? QStringLiteral("Che mờ")
-                            : t == CaptureTool::TYPE_TEXT
-                                ? QStringLiteral("Chữ")
-                                : QStringLiteral("Nét vẽ"));
-    m_sizeLabel->setText(isPixelate ? QStringLiteral("Mức mờ:")
-                                    : t == CaptureTool::TYPE_TEXT
-                                        ? QStringLiteral("Cỡ chữ:")
-                                        : QStringLiteral("Độ dày nét:"));
+    // Colour row: always when forced open from the colour button,
+    // otherwise for every drawing tool except Che mờ (no colour).
+    m_colorSection->setVisible(m_styleBarForcedColor || !isPixelate);
+    m_sizeSlider->setToolTip(isPixelate ? QStringLiteral("Mức mờ")
+                                        : t == CaptureTool::TYPE_TEXT
+                                            ? QStringLiteral("Cỡ chữ")
+                                            : QStringLiteral("Độ dày nét"));
     for (auto* swatch : m_colorSwatches) {
         const QColor c(swatch->property("swatchColor").toString());
         const bool selected = c.rgb() == m_context.color.rgb();
         swatch->setStyleSheet(
           QStringLiteral(
-            "QPushButton { background-color: %1; border-radius: 12px;"
+            "QPushButton { background-color: %1; border-radius: 13px;"
             " border: %2; }"
-            "QPushButton:hover { border: 2px solid #0068FF; }")
+            "QPushButton:hover { border: 2px solid #999999; }")
             .arg(c.name(),
-                 selected ? QStringLiteral("3px solid #0068FF")
-                          : QStringLiteral("1px solid #C9CED6")));
+                 selected ? QStringLiteral("3px solid #333333")
+                          : QStringLiteral("1px solid #E1E4EA")));
     }
-    for (auto* btn : m_thicknessButtons) {
-        const int size = btn->property("strokeSize").toInt();
-        const bool selected = size == m_context.toolSize;
-        btn->setStyleSheet(
-          QStringLiteral(
-            "QPushButton { background-color: %1; border-radius: 6px;"
-            " border: 1px solid %2; font-size: %3px; color: %4; }"
-            "QPushButton:hover { background-color: #E5F0FF; }")
-            .arg(selected ? QStringLiteral("#E5F0FF")
-                          : QStringLiteral("#FFFFFF"),
-                 selected ? QStringLiteral("#0068FF")
-                          : QStringLiteral("#E1E4EA"),
-                 QString::number(6 + size * 2),
-                 selected ? QStringLiteral("#0068FF")
-                          : QStringLiteral("#333333")));
+    {
+        const QSignalBlocker blocker(m_sizeSlider);
+        m_sizeSlider->setValue(qBound(1, m_context.toolSize, 8));
     }
+    // Slider knob in the current colour, like Zalo.
+    const QColor knob = m_context.color.isValid() ? m_context.color
+                                                   : QColor(0xFF, 0x2E, 0x1F);
+    m_sizeSlider->setStyleSheet(
+      QStringLiteral(
+        "QSlider::groove:horizontal { height: 3px; border-radius: 1px;"
+        " background-color: #E5E5E5; }"
+        "QSlider::sub-page:horizontal { background-color: #CCCCCC;"
+        " border-radius: 1px; }"
+        "QSlider::handle:horizontal { width: 14px; height: 14px;"
+        " margin: -6px 0; border-radius: 7px; background-color: %1;"
+        " border: 2px solid #FFFFFF; }")
+        .arg(knob.name()));
     m_styleBar->adjustSize();
-    // Side panel: right of the selection if it fits, else left, else
-    // below/above as a last resort. Never intentionally over the capture.
+    // Detail panel beside the tool bar: selection leaning left -> panel
+    // on the right (outside the vertical bar), leaning right -> panel
+    // on the left; whichever side is preferred must still fit,
+    // otherwise take the other side, then below/above as a last resort.
+    // Never intentionally over the capture area or the bars.
     const QRect sel = m_selection->geometry();
+    const QRect toolBar = m_buttonHandler->toolBarRect();
     const int gap = 10;
     const int w = m_styleBar->width();
     const int h = m_styleBar->height();
+    const int rightEdge =
+      toolBar.isValid() && toolBar.left() >= sel.right()
+        ? toolBar.right() + 1
+        : sel.right() + 1;
+    const int leftEdge =
+      toolBar.isValid() && toolBar.right() < sel.left() ? toolBar.left()
+                                                        : sel.left();
     int x;
     int y = qBound(4, sel.top(), qMax(4, height() - h - 4));
-    // Panel side follows the selection: selection leaning left -> panel
-    // on the right, leaning right -> panel on the left; whichever side
-    // is preferred must still fit, otherwise take the other side.
     const bool preferRight = sel.center().x() <= width() / 2;
-    const bool fitsRight = sel.right() + gap + w <= width() - 4;
-    const bool fitsLeft = sel.left() - gap - w >= 4;
+    const bool fitsRight = rightEdge + gap + w <= width() - 4;
+    const bool fitsLeft = leftEdge - gap - w >= 4;
     if ((preferRight && fitsRight) || (!preferRight && !fitsLeft && fitsRight)) {
-        x = sel.right() + gap;
+        x = rightEdge + gap;
     } else if (fitsLeft) {
-        x = sel.left() - gap - w;
+        x = leftEdge - gap - w;
     } else {
         x = qBound(4, sel.left(), qMax(4, width() - w - 4));
-        y = sel.bottom() + GlobalValues::buttonBaseSize() + gap;
+        const QRect actionBar = m_buttonHandler->actionBarRect();
+        y = (actionBar.isValid() ? actionBar.bottom() + 1
+                                 : sel.bottom() + 1) +
+            gap;
         if (y + h > height() - 4) {
-            y = sel.top() - GlobalValues::buttonBaseSize() - gap - h;
+            y = sel.top() - gap - h;
         }
         y = qBound(4, y, qMax(4, height() - h - 4));
     }

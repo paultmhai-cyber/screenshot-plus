@@ -336,9 +336,8 @@ QVariant ButtonList::process(const QVariant& val)
 
 QVariant ButtonList::fallback()
 {
-    auto buttons = CaptureToolButton::getIterableButtonTypes();
-    buttons.removeOne(CaptureTool::TYPE_SIZEDECREASE);
-    buttons.removeOne(CaptureTool::TYPE_SIZEINCREASE);
+    // Default is the Screenshot+ visible set only.
+    auto buttons = CaptureToolButton::visibleButtonTypes();
     sortButtons(buttons);
     return QVariant::fromValue(buttons);
 }

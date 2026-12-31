@@ -29,6 +29,7 @@
 
 class QLabel;
 class QPushButton;
+class QSlider;
 class QPaintEvent;
 class QResizeEvent;
 class QMouseEvent;
@@ -42,6 +43,7 @@ class HoverEventFilter;
 #if !defined(DISABLE_UPDATE_CHECKER)
 class UpdateNotificationWidget;
 #endif
+class CaptureButton;
 class UtilityPanel;
 class SidePanelWidget;
 class OverlayMessage;
@@ -154,6 +156,8 @@ private:
     void initPanel();
     void initStyleBar();
     void updateStyleBar();
+    void initColorButton();
+    void updateColorButton();
     void initSelection();
     void initShortcuts();
     void initButtons();
@@ -247,11 +251,13 @@ private:
     UtilityPanel* m_panel;
     // Zalo-style floating colour / stroke-size bar near the selection.
     QWidget* m_styleBar = nullptr;
-    QLabel* m_styleTitle = nullptr;
     QWidget* m_colorSection = nullptr;
-    QLabel* m_sizeLabel = nullptr;
     QList<QPushButton*> m_colorSwatches;
-    QList<QPushButton*> m_thicknessButtons;
+    QSlider* m_sizeSlider = nullptr;
+    // Colour-dot button in the vertical tool bar; clicking it forces
+    // the detail panel open on its colour section.
+    CaptureButton* m_colorButton = nullptr;
+    bool m_styleBarForcedColor = false;
     SidePanelWidget* m_sidePanel;
     ColorPicker* m_colorPicker;
     ConfigHandler m_config;

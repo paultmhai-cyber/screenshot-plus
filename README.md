@@ -17,21 +17,29 @@ Flameshot. Mã nguồn mở, không bán, giấy phép **GPL-3.0-or-later** (xem
   cố định.
 - Kéo chuột chọn vùng; kéo các góc/cạnh để tăng/giảm vùng, kéo trong vùng
   để di chuyển.
-- Thanh công cụ cạnh vùng chọn: bút, mũi tên, khoanh, chữ, làm mờ, số
-  thứ tự, hoàn tác… Giao diện sáng kiểu Zalo: nút trắng bo góc, rê chuột
-  xanh nhạt, công cụ đang chọn xanh Zalo.
-- Phần chi tiết chỉnh sửa để ở **panel bên hông vùng chọn** (vùng lệch
-  trái thì panel bên phải, lệch phải thì panel bên trái, luôn ưu tiên phía
-  đủ chỗ và không che vùng chụp): chọn màu chữ/nét, độ dày nét hoặc cỡ
-  chữ theo công cụ đang chọn; màu và độ dày được nhớ cho lần chụp sau.
-  Cần màu khác thì bấm **Màu khác…** để mở bảng màu đầy đủ.
+- Giao diện rút gọn như Zalo, viền vùng chọn nét đứt xanh, tay nắm chấm
+  xanh. **Thanh dọc đen** sát phải vùng chọn (thiếu chỗ thì sang trái)
+  chỉ có 6 nút: **Chữ (T), Bút vẽ, Khung chữ nhật, Che mờ, Chọn màu**
+  (chấm tròn màu hiện tại) và **Hoàn tác**. Không còn pin, mũi tên,
+  tròn, highlight, số thứ tự, redo… trên màn hình chụp.
+- **Thanh hành động đen** dưới vùng chọn, căn phải như Zalo: **X hủy,
+  Lưu PNG, Copy+Lưu, tick xanh lá** (copy/hoàn tất). Không có nút Copy
+  trùng riêng.
+- Bấm nút **Chọn màu** (vòng tròn trắng, chấm màu hiện tại ở giữa) mở
+  **panel trắng bo góc** cạnh thanh dọc như Zalo: hàng trên đúng
+  **4 màu** (đỏ, xanh lá, xanh dương, đen) cho chữ/bút/khung, hàng
+  dưới là **thanh trượt** độ dày nét với núm màu hiện tại. Panel để ở
+  hông vùng chọn (vùng lệch trái thì panel bên phải, lệch phải thì
+  panel bên trái, luôn ưu tiên phía đủ chỗ và không che vùng chụp);
+  với Chữ thanh trượt là cỡ chữ, với Che mờ là mức mờ. Màu và độ dày
+  được nhớ cho lần chụp sau.
 - **Che mờ như Zalo:** chọn công cụ che mờ, kéo tạo khung mờ; khung còn
   chọn được, kéo trong khung để di chuyển, kéo tay nắm cạnh/góc để giãn
   4 chiều, phần trong khung luôn mờ theo khung mới. Tạo được nhiều khung;
   bấm ngoài khung để tạo khung mới, Delete xóa khung đang chọn,
   Ctrl+Z hoàn tác.
 - Kết thúc chụp:
-  - **Enter** hoặc nút Copy: copy hình vào bộ nhớ tạm, dán vào Zalo/chat
+  - **Enter** hoặc tick xanh lá: copy hình vào bộ nhớ tạm, dán vào Zalo/chat
     sẽ hiện dạng hình.
   - **Ctrl+S** hoặc nút Lưu: lưu file **PNG** (chỉ PNG, không JPEG).
   - **Ctrl+Shift+S** hoặc nút Copy+Lưu: copy hình và lưu PNG cùng lúc.

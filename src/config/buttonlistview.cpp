@@ -22,7 +22,7 @@ ButtonListView::ButtonListView(QWidget* parent)
 void ButtonListView::initButtonList()
 {
     ToolFactory factory;
-    auto listTypes = CaptureToolButton::getIterableButtonTypes();
+    auto listTypes = CaptureToolButton::visibleButtonTypes();
 
     for (const CaptureTool::Type t : listTypes) {
         CaptureTool* tool = factory.CreateTool(t);
@@ -88,7 +88,7 @@ void ButtonListView::selectAll()
 void ButtonListView::updateComponents()
 {
     m_listButtons = ConfigHandler().buttons();
-    auto listTypes = CaptureToolButton::getIterableButtonTypes();
+    auto listTypes = CaptureToolButton::visibleButtonTypes();
     for (int i = 0; i < this->count(); ++i) {
         QListWidgetItem* item = this->item(i);
         auto elem = static_cast<CaptureTool::Type>(listTypes.at(i));

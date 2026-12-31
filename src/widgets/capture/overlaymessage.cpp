@@ -20,9 +20,9 @@ OverlayMessage::OverlayMessage(QWidget* parent, const QRect& targetArea)
     setAlignment(Qt::AlignCenter);
     setTextFormat(Qt::RichText);
 
-    // Zalo theme: white card, dark text, accent border (paintEvent).
-    m_fillColor = QColor(255, 255, 255, 242);
-    m_textColor = QColor(0x33, 0x33, 0x33);
+    // Zalo layout: black card like the tool bars, white text.
+    m_fillColor = QColor(0x1A, 0x1A, 0x1A, 242);
+    m_textColor = QColor(0xFF, 0xFF, 0xFF);
     setStyleSheet(
       QStringLiteral("QLabel { color: %1; }").arg(m_textColor.name()));
 
@@ -126,7 +126,7 @@ void OverlayMessage::paintEvent(QPaintEvent* e)
     painter.setRenderHint(QPainter::Antialiasing);
 
     painter.setBrush(QBrush(m_fillColor, Qt::SolidPattern));
-    painter.setPen(QPen(ConfigHandler().uiColor(), 1.5));
+    painter.setPen(QPen(QColor(255, 255, 255, 40), 1));
     float margin = painter.pen().widthF();
     painter.drawRoundedRect(
       rect() - QMarginsF(margin, margin, margin, margin), 8, 8);

@@ -388,12 +388,14 @@ void SelectionWidget::paintEvent(QPaintEvent*)
         return;
     }
     p.setRenderHint(QPainter::Antialiasing);
-    p.setPen(QPen(m_color, 2));
+    // Zalo selection: dashed blue border, solid blue dot handles.
+    QPen border(m_color, 2, Qt::DashLine);
+    border.setDashPattern({ 5, 4 });
+    p.setPen(border);
     p.setBrush(Qt::NoBrush);
     p.drawRect(rect() + QMargins(0, 0, -1, -1));
-    // Zalo-style handles: white dots with a blue ring.
-    p.setPen(QPen(m_color, 2));
-    p.setBrush(Qt::white);
+    p.setPen(QPen(Qt::white, 1.5));
+    p.setBrush(m_color);
     for (auto rectangle : handlerAreas()) {
         p.drawEllipse(rectangle);
     }
