@@ -52,7 +52,7 @@ public:
         TYPE_CANCEL = 24,
         // Screenshot+: Copy image to clipboard AND save PNG in one action.
         TYPE_COPYSAVE = 25,
-        // Screenshot+: OCR the selection (Windows.Media.Ocr), Zalo-style.
+        // Screenshot+: OCR the selection (Windows.Media.Ocr), compact.
         TYPE_OCR = 26,
     };
     Q_ENUM(Type);

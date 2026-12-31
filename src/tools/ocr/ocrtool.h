@@ -5,7 +5,7 @@
 
 #include "tools/abstractactiontool.h"
 
-// Screenshot+ OCR button: top of the Zalo vertical bar, like Zalo's
+// Screenshot+ OCR button: top of the vertical bar, like the
 // "recognise text in the capture" button. The tool itself only asks
 // the capture widget to run OCR on the current selection; the engine
 // lives in utils/ocrrecognizer.

@@ -179,7 +179,7 @@ endif()
 
 # CPack
 set(CPACK_PACKAGE_VENDOR "Screenshot+")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Screenshot+ - chup man hinh kieu Zalo, dua tren Flameshot (GPL-3.0-or-later).")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Screenshot+ - tool chup man hinh Windows, dua tren Flameshot (GPL-3.0-or-later).")
 set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
 set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/paultmhai-cyber/screenshot-plus")
 set(CPACK_PACKAGE_CONTACT "Screenshot+ <https://github.com/paultmhai-cyber/screenshot-plus>")

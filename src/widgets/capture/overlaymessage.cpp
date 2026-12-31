@@ -20,7 +20,7 @@ OverlayMessage::OverlayMessage(QWidget* parent, const QRect& targetArea)
     setAlignment(Qt::AlignCenter);
     setTextFormat(Qt::RichText);
 
-    // Zalo layout: black card like the tool bars, white text.
+    // compact black-bar layout: black card like the tool bars, white text.
     m_fillColor = QColor(0x1A, 0x1A, 0x1A, 242);
     m_textColor = QColor(0xFF, 0xFF, 0xFF);
     setStyleSheet(

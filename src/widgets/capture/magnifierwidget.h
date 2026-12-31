@@ -8,7 +8,7 @@
 #include <QRect>
 #include <QWidget>
 
-// Screenshot+ Zalo-style magnifier: a small card beside the cursor
+// Screenshot+ compact magnifier: a small card beside the cursor
 // while dragging the selection -- black header with "(x,y)", the
 // frozen screen around the cursor magnified ~7x, blue crosshair
 // through the centre. Only this small widget repaints, so dragging

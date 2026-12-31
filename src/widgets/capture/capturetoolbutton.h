@@ -22,7 +22,7 @@ public:
     ~CaptureToolButton();
 
     static const QList<CaptureTool::Type>& getIterableButtonTypes();
-    // Screenshot+ Zalo layout: the only buttons shown on the capture
+    // Screenshot+ compact black-bar layout: the only buttons shown on the capture
     // screen, in display order (vertical tool bar, then action bar).
     // Every other Flameshot tool stays in code (and keeps its shortcut)
     // but is never shown; a legacy "buttons" config cannot resurrect it.

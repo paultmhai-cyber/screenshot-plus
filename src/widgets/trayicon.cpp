@@ -91,7 +91,7 @@ TrayIcon::TrayIcon(QObject* parent)
             &ConfigHandler::fileChanged,
             this,
             [this]() { updateCaptureActionShortcut(); });
-    // Screenshot+: tray icon/tooltip show when the hotkey is yielded to Zalo.
+    // Screenshot+: tray icon/tooltip show when the hotkey is yielded to the other app.
     connect(Flameshot::instance(),
             &Flameshot::hotkeyYieldedChanged,
             this,
@@ -103,7 +103,7 @@ void TrayIcon::setHotkeyYielded(bool yielded)
 {
     if (yielded) {
         setIcon(QIcon(QStringLiteral(":img/app/screenshot-plus-yield.svg")));
-        setToolTip(tr("Screenshot+ — đang nhường phím cho Zalo, "
+        setToolTip(tr("Screenshot+ — đang nhường phím tắt cho phần mềm khác, "
                       "bấm để chụp"));
     } else {
         setIcon(QIcon(GlobalValues::trayIconPath()));

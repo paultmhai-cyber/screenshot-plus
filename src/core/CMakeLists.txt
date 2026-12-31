@@ -1,13 +1,13 @@
 target_sources(flameshot PRIVATE
     flameshot.h
-    zalohotkeyguard.h
+    hotkeyconflictguard.h
     flameshotdaemon.h
     qguiappcurrentscreen.h
 )
 
 target_sources(flameshot PRIVATE
     capturerequest.cpp
-    zalohotkeyguard.cpp
+    hotkeyconflictguard.cpp
     flameshot.cpp
     flameshotdaemon.cpp
     qguiappcurrentscreen.cpp

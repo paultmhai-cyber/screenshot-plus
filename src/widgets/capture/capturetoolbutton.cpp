@@ -41,7 +41,7 @@ void CaptureToolButton::initButton()
     }
     m_tool = ToolFactory().CreateTool(m_buttonType, this);
 
-    // Zalo-size touch target on the black bars: big 56px buttons so
+    // big touch target on the black bars: big 56px buttons so
     // the icons read clearly, not tiny like the first builds.
     resize(56, 56);
     setMask(QRegion(QRect(0, 0, 56, 56)));
@@ -128,12 +128,12 @@ QIcon CaptureToolButton::icon() const
     if (!m_iconOverride.isNull()) {
         return m_iconOverride;
     }
-    // Buttons sit on the black Zalo bars: pass a dark background so the
+    // Buttons sit on the black black bars: pass a dark background so the
     // tool returns its white glyph set (data/img/material/white). The
     // selected tool keeps a white glyph on the accent background.
     QIcon icon = m_tool->icon(QColor(0x1A, 0x1A, 0x1A), true);
     if (m_buttonType == CaptureTool::TYPE_ACCEPT) {
-        // Zalo's green tick: recolour the white glyph, keep its alpha.
+        // the green tick: recolour the white glyph, keep its alpha.
         QPixmap glyph = icon.pixmap(64, 64);
         QPixmap green(glyph.size());
         green.fill(Qt::transparent);
@@ -209,7 +209,7 @@ void CaptureToolButton::setActive(bool active)
 }
 
 static std::map<CaptureTool::Type, int> buttonTypeOrder{
-    // Screenshot+ visible buttons first, in Zalo bar order.
+    // Screenshot+ visible buttons first, in black bar order.
     { CaptureTool::TYPE_OCR, 0 },
     { CaptureTool::TYPE_TEXT, 1 },
     { CaptureTool::TYPE_PENCIL, 2 },

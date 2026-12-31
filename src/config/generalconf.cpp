@@ -81,7 +81,7 @@ GeneralConf::GeneralConf(QWidget* parent)
     m_layout->addStretch();
 
     initShowMagnifier();
-    // Square/circle magnifier choice is gone: the Zalo magnifier is
+    // Square/circle magnifier choice is gone: the compact magnifier is
     // always the square card with coordinates.
     initJpegQuality();
     initReverseArrow();

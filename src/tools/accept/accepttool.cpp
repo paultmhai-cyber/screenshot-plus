@@ -54,7 +54,7 @@ void AcceptTool::pressed(CaptureContext& context)
         return;
     }
     // Screenshot+: Enter = Copy image to clipboard when the capture was
-    // started without a preset export task (normal Zalo-like flow).
+    // started without a preset export task (normal capture flow).
     if (context.request.tasks() == CaptureRequest::NO_TASK ||
         context.request.tasks() == CaptureRequest::PRINT_GEOMETRY) {
         emit requestAction(REQ_CLEAR_SELECTION);

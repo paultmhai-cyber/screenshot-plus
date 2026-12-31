@@ -342,7 +342,7 @@ void saveToClipboard(const QPixmap& capture, bool allowAutoSave)
         QApplication::clipboard()->setPixmap(capture);
     }
 #else
-    // Windows: publish PNG bytes plus the bitmap so apps like Zalo paste
+    // Windows: publish PNG bytes plus the bitmap so chat apps paste
     // the capture as an inline image, not as a file.
     saveToClipboardMime(capture, "png");
 #endif

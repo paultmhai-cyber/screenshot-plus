@@ -7,7 +7,7 @@
 #include "core/flameshot.h"
 #endif
 #include "core/qguiappcurrentscreen.h"
-#include "core/zalohotkeyguard.h"
+#include "core/hotkeyconflictguard.h"
 #include "tools/capturetool.h"
 #include "tools/toolfactory.h"
 #include "utils/globalvalues.h"
@@ -274,7 +274,7 @@ void ShortcutsWidget::onShortcutCellClicked(int row, int col)
 #if defined(Q_OS_WIN)
     if (isGlobalShortcutAction(shortcutName)) {
         // Apply immediately (unregister old -> set -> register per the
-        // Zalo guard) instead of waiting for the config file watcher;
+        // hotkey conflict guard) instead of waiting for the config file watcher;
         // failures are reported by Flameshot itself.
         Flameshot::instance()->evaluateGlobalHotkey();
     }

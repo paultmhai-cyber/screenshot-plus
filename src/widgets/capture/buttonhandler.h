@@ -13,10 +13,10 @@ class CaptureToolButton;
 class QPoint;
 class QWidget;
 
-// Screenshot+ Zalo layout: the capture buttons live on two black bars --
+// Screenshot+ compact black-bar layout: the capture buttons live on two black bars --
 // a vertical tool bar hugging the right of the selection (left when the
 // right side has no room) and a horizontal action bar under the
-// selection, right-aligned like Zalo (above when below has no room).
+// selection, right-aligned in the same compact style (above when below has no room).
 // ButtonHandler owns the two bar backdrops and positions every button.
 class ButtonHandler : public QObject
 {

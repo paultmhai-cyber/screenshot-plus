@@ -13,7 +13,7 @@
 #include <QWidget>
 
 namespace {
-// Zalo bar metrics: big 56px buttons with ~32px icons, tight padding
+// black bar metrics: big 56px buttons with ~32px icons, tight padding
 // and a small gap so the bar reads as one piece. On a short screen
 // the vertical bar shrinks its buttons (down to 36px) instead of
 // overflowing; the default stays big.
@@ -239,9 +239,9 @@ void ButtonHandler::updatePosition(const QRect& selection)
 QWidget* ButtonHandler::makeBarBackdrop(QWidget* parent)
 {
     auto* bar = new QWidget(parent);
-    bar->setObjectName(QStringLiteral("zaloBar"));
+    bar->setObjectName(QStringLiteral("captureBar"));
     bar->setStyleSheet(QStringLiteral(
-      "QWidget#zaloBar { background-color: #1A1A1A;"
+      "QWidget#captureBar { background-color: #1A1A1A;"
       " border: 1px solid rgba(255, 255, 255, 26); border-radius: 8px; }"));
     // Clicks pass through to the capture area; the buttons above the
     // backdrop take their own clicks.
@@ -269,7 +269,7 @@ void ButtonHandler::rebuildBars()
 }
 
 // setButtons redefines the buttons of the button handler. Only the
-// Screenshot+ visible set is laid out, in Zalo bar order, whatever the
+// Screenshot+ visible set is laid out, in black bar order, whatever the
 // caller passes in.
 void ButtonHandler::setButtons(const QVector<CaptureToolButton*>& v)
 {

@@ -159,10 +159,10 @@ private:
     void updateStyleBar();
     void initColorButton();
     void updateColorButton();
-    // Screenshot+ OCR (Zalo top button): white result panel beside
+    // Screenshot+ OCR (top button): white result panel beside
     // the tool bar, Copy chữ / Đóng, busy state on the OCR button.
     void initOcrPanel();
-    // Screenshot+ shape panel (Zalo): white row of rectangle / arrow
+    // Screenshot+ shape panel: white row of rectangle / arrow
     // / circle / line beside the bar; the bar button shows the
     // chosen shape. Those tools live only in this panel.
     void initShapePanel();
@@ -273,7 +273,7 @@ private:
 
     ButtonHandler* m_buttonHandler;
     UtilityPanel* m_panel;
-    // Zalo-style floating colour / stroke-size bar near the selection.
+    // compact floating colour / stroke-size bar near the selection.
     QWidget* m_styleBar = nullptr;
     QWidget* m_colorSection = nullptr;
     QList<QPushButton*> m_colorSwatches;

@@ -388,7 +388,7 @@ void SelectionWidget::paintEvent(QPaintEvent*)
         return;
     }
     p.setRenderHint(QPainter::Antialiasing);
-    // Zalo selection: dashed blue border, solid blue dot handles.
+    // selection: dashed blue border, solid blue dot handles.
     QPen border(m_color, 2, Qt::DashLine);
     border.setDashPattern({ 5, 4 });
     p.setPen(border);

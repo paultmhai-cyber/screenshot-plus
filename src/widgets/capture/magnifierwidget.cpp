@@ -9,7 +9,7 @@
 
 namespace {
 // Card metrics: 168px square view at 7x over a 24px logical patch,
-// 32px black coordinate header on top, like Zalo.
+// 32px black coordinate header on top, in the same compact style.
 constexpr int kViewSize = 168;
 constexpr int kHeaderHeight = 32;
 constexpr int kSourceLogical = 24; // 168 / 24 = 7x

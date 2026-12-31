@@ -79,7 +79,7 @@ void VisualsEditor::initWidgets()
 
     initOpacitySlider();
 
-    // Screenshot+: the capture bars are fixed (Zalo layout), so there
+    // Screenshot+: the capture bars are fixed (compact black-bar layout), so there
     // is no button-selection list to configure.
 }
 

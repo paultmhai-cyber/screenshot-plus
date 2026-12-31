@@ -3,7 +3,7 @@
 
 #include "flameshot.h"
 #include "core/flameshotdaemon.h"
-#include "core/zalohotkeyguard.h"
+#include "core/hotkeyconflictguard.h"
 #if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
 #include "qhotkey.h"
 #endif
@@ -108,16 +108,16 @@ Flameshot::Flameshot()
 #endif
 #if defined(Q_OS_WIN)
     // Screenshot+: configurable global hotkey (default Ctrl+Alt+S), with
-    // Zalo coexistence handled by evaluateGlobalHotkey(). No Print Screen.
+    // hotkey coexistence with other capture apps handled by evaluateGlobalHotkey(). No Print Screen.
     m_HotkeyScreenshotCapture = new QHotkey(
       QKeySequence(ConfigHandler().shortcut("TAKE_SCREENSHOT")), false, this);
     QObject::connect(m_HotkeyScreenshotCapture,
                      &QHotkey::activated,
                      qApp,
                      [this]() { gui(); });
-    m_zaloPollTimer = new QTimer(this);
-    m_zaloPollTimer->setInterval(2000);
-    QObject::connect(m_zaloPollTimer,
+    m_hotkeyPollTimer = new QTimer(this);
+    m_hotkeyPollTimer->setInterval(2000);
+    QObject::connect(m_hotkeyPollTimer,
                      &QTimer::timeout,
                      this,
                      &Flameshot::evaluateGlobalHotkey);
@@ -126,7 +126,7 @@ Flameshot::Flameshot()
                      this,
                      &Flameshot::evaluateGlobalHotkey);
     // The poll timer is started/stopped by evaluateGlobalHotkey() itself:
-    // it only runs while the hotkey conflicts with Zalo (process scan
+    // it only runs while the hotkey conflicts with the other app (process scan
     // needed) or while registration is failing and worth retrying.
     QTimer::singleShot(0, this, &Flameshot::evaluateGlobalHotkey);
 #elif defined(Q_OS_MACOS)
@@ -156,16 +156,17 @@ void Flameshot::evaluateGlobalHotkey()
     }
     const QString shortcut = ConfigHandler().shortcut("TAKE_SCREENSHOT");
     const QKeySequence sequence(shortcut);
-    const bool conflictsWithZalo = shortcutConflictsWithZalo(shortcut);
-    if (!conflictsWithZalo) {
-        // A later change back to a Zalo key must warn again.
-        m_warnedForThisZaloRun = false;
+    const bool conflictsWithOtherApp =
+      shortcutConflictsWithOtherCaptureApp(shortcut);
+    if (!conflictsWithOtherApp) {
+        // A later change back to a conflicting key must warn again.
+        m_warnedForThisOtherAppRun = false;
     }
     const auto setPolling = [this](bool needed) {
-        if (needed && !m_zaloPollTimer->isActive()) {
-            m_zaloPollTimer->start();
-        } else if (!needed && m_zaloPollTimer->isActive()) {
-            m_zaloPollTimer->stop();
+        if (needed && !m_hotkeyPollTimer->isActive()) {
+            m_hotkeyPollTimer->start();
+        } else if (!needed && m_hotkeyPollTimer->isActive()) {
+            m_hotkeyPollTimer->stop();
         }
     };
     // Unregister, checking the real result. QHotkey::setRegistered(false)
@@ -224,7 +225,7 @@ void Flameshot::evaluateGlobalHotkey()
         const QString previous =
           m_HotkeyScreenshotCapture->shortcut().toString();
         if (!unregisterHotkey()) {
-            setPolling(conflictsWithZalo);
+            setPolling(conflictsWithOtherApp);
             if (m_warnedApplyFailureShortcut != shortcut &&
                 !m_hotkeyDialogOpen) {
                 m_warnedApplyFailureShortcut = shortcut;
@@ -264,18 +265,18 @@ void Flameshot::evaluateGlobalHotkey()
         m_warnedApplyFailureShortcut.clear();
     }
 
-    // Zalo guard: scan processes ONLY when the hotkey duplicates Zalo's.
+    // hotkey conflict guard: scan processes ONLY when the hotkey duplicates the other app's.
     bool mustYield = false;
-    if (conflictsWithZalo) {
-        const ZaloState zalo = detectZaloState();
-        if (zalo == ZaloState::NotRunning) {
-            m_warnedForThisZaloRun = false;
+    if (conflictsWithOtherApp) {
+        const OtherCaptureAppState otherApp = detectOtherCaptureAppState();
+        if (otherApp == OtherCaptureAppState::NotRunning) {
+            m_warnedForThisOtherAppRun = false;
         }
-        mustYield = zalo == ZaloState::RunningLikelyLoggedIn ||
-                    zalo == ZaloState::RunningUnknown;
+        mustYield = otherApp == OtherCaptureAppState::RunningLikelyLoggedIn ||
+                    otherApp == OtherCaptureAppState::RunningUnknown;
     }
     if (mustYield) {
-        // Yield to Zalo; never hook or block its hotkey.
+        // Yield to the other app; never hook or block its hotkey.
         const bool yielded = unregisterHotkey();
         setHotkeyYielded(yielded);
         setPolling(true);
@@ -285,19 +286,20 @@ void Flameshot::evaluateGlobalHotkey()
                 m_warnedApplyFailureShortcut = shortcut;
                 QTimer::singleShot(0, this, [this, shortcut]() {
                     warnHotkeyFailure(
-                      tr("Screenshot+ — không nhường được phím cho Zalo"),
-                      tr("Zalo đang chạy nhưng Screenshot+ không gỡ đăng "
+                      tr("Screenshot+ — không nhường được phím tắt"),
+                      tr("Phần mềm khác đang dùng phím tắt này nhưng Screenshot+ "
+                         "không gỡ đăng "
                          "ký được phím %1, nên phím này có thể vẫn mở "
-                         "Screenshot+ thay vì Zalo. Hãy đổi phím trong Cài "
+                         "Screenshot+ thay vì phần mềm kia. Hãy đổi phím trong Cài "
                          "đặt → Phím tắt (ví dụ Ctrl+Alt+X).")
                         .arg(shortcut));
                 });
             }
         } else {
             m_warnedApplyFailureShortcut.clear();
-            if (!m_warnedForThisZaloRun && !m_hotkeyDialogOpen) {
-                m_warnedForThisZaloRun = true;
-                QTimer::singleShot(0, this, &Flameshot::warnZaloConflict);
+            if (!m_warnedForThisOtherAppRun && !m_hotkeyDialogOpen) {
+                m_warnedForThisOtherAppRun = true;
+                QTimer::singleShot(0, this, &Flameshot::warnHotkeyConflict);
             }
         }
         return;
@@ -320,21 +322,21 @@ void Flameshot::evaluateGlobalHotkey()
         m_warnedTakenShortcut.clear();
         m_warnedApplyFailureShortcut.clear();
     }
-    // Poll only while relevant: watching for Zalo starting/stopping when
+    // Poll only while relevant: watching for the other app starting/stopping when
     // the key conflicts, or retrying a failed registration. A registered
     // non-conflicting hotkey needs no polling and no process scan.
-    setPolling(conflictsWithZalo || !registered);
+    setPolling(conflictsWithOtherApp || !registered);
 }
 
-void Flameshot::warnZaloConflict()
+void Flameshot::warnHotkeyConflict()
 {
     m_hotkeyDialogOpen = true;
     QMessageBox box;
-    box.setWindowTitle(tr("Screenshot+ — trùng phím với Zalo"));
+    box.setWindowTitle(tr("Screenshot+ — trùng phím tắt"));
     box.setIcon(QMessageBox::Warning);
     box.setText(
-      tr("Zalo đang chạy và có vẻ đã đăng nhập. Phím chụp của Screenshot+ "
-         "trùng phím của Zalo nên Screenshot+ đã nhường phím cho Zalo; "
+      tr("Phần mềm khác đang dùng phím tắt này. Phím chụp của Screenshot+ "
+         "trùng với phần mềm kia nên Screenshot+ đã nhường phím; "
          "bạn vẫn chụp được bằng biểu tượng ở khay hệ thống.\n\n"
          "Đổi phím Screenshot+ sang Ctrl+Alt+X để dùng song song?"));
     auto* changeButton =
@@ -352,7 +354,7 @@ void Flameshot::warnZaloConflict()
           tr("Screenshot+ — không đổi được phím tắt"),
           tr("Không lưu được phím Ctrl+Alt+X (có thể phím này đang trùng "
              "một phím tắt khác đã lưu, hoặc file cấu hình đang lỗi) nên "
-             "phím chụp vẫn giữ nguyên và vẫn nhường cho Zalo. Hãy kiểm "
+             "phím chụp vẫn giữ nguyên và vẫn nhường phím. Hãy kiểm "
              "tra Cài đặt → Phím tắt."));
         return;
     }

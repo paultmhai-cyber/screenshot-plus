@@ -171,8 +171,8 @@ static QMap<class QString, QSharedPointer<ValueHandler>>
     OPTION("undoLimit"                   ,BoundedInt         ( 0, 999, 100   )),
     // Interface tab
     OPTION("uiLanguage"                  ,String             ( "vi"          )),
-    OPTION("uiColor"                     ,Color              ( {0, 104, 255} )), // Zalo blue #0068FF
-    OPTION("contrastUiColor"             ,Color              ( {0, 82, 204}  )), // darker Zalo blue
+    OPTION("uiColor"                     ,Color              ( {0, 104, 255} )), // accent blue #0068FF
+    OPTION("contrastUiColor"             ,Color              ( {0, 82, 204}  )), // darker accent blue
     OPTION("contrastOpacity"             ,BoundedInt         ( 0, 255, 80    )),
     OPTION("buttons"                     ,ButtonList         ( {}            )),
     OPTION("copySaveButtonMigrated"      ,Bool               ( false         )),
@@ -700,7 +700,7 @@ void ConfigHandler::migrateLegacyOptions()
         write(markerKey, true);
     }
 
-    // Screenshot+ minimal Zalo bars: a legacy "buttons" list naming
+    // Screenshot+ minimal black bars: a legacy "buttons" list naming
     // every Flameshot tool is rewritten once to the visible set
     // (Chữ/Bút/Khung/Che mờ/Hoàn tác + Hủy/Lưu/Copy+Lưu/tick xanh).
     // CaptureWidget also forces this set, so the clutter cannot return
@@ -718,8 +718,8 @@ void ConfigHandler::migrateLegacyOptions()
         write(minimalMarkerKey, true);
     }
 
-    // Screenshot+ Zalo theme: a config still holding the exact old
-    // Flameshot purple defaults moves to Zalo blue. Any other value is
+    // Screenshot+ black-bar theme: a config still holding the exact old
+    // Flameshot purple defaults moves to accent blue. Any other value is
     // a deliberate user colour and is left untouched.
     const auto migrateColor = [this, &write](const QString& key,
                                               const QColor& oldDefault,

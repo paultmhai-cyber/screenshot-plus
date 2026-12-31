@@ -38,9 +38,9 @@ QString CaptureButton::globalStyleSheet()
 
 QString CaptureButton::styleSheet() const
 {
-    // Screenshot+ Zalo layout: buttons sit on a black (#1A1A1A) bar, so
+    // Screenshot+ compact black-bar layout: buttons sit on a black (#1A1A1A) bar, so
     // they are transparent with white glyphs, a pale wash on hover and
-    // Zalo blue (#0068FF by default) for the selected tool.
+    // accent blue (#0068FF by default) for the selected tool.
     // m_mainColor is the accent colour, not the button background.
     const QColor accent =
       m_mainColor.isValid() ? m_mainColor : QColor(0, 104, 255);

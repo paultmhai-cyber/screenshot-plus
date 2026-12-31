@@ -59,7 +59,7 @@ auto const MOUSE_WHEEL_TRESHOLD = 60;
 namespace {
 // Blur frames and number bubbles stay editable (select, move, drag
 // handles, colour/size panel) while their own tool is still active,
-// like Zalo; pressing elsewhere places the next one.
+// in the same compact style; pressing elsewhere places the next one.
 bool editableWithActiveTool(CaptureTool::Type activeType,
                             CaptureTool::Type objectType)
 {
@@ -251,7 +251,7 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     initButtons();
     initSelection(); // button handler must be initialized before
     initShortcuts(); // must be called after initSelection
-    // Zalo magnifier while dragging the selection; hidden until then.
+    // compact magnifier while dragging the selection; hidden until then.
     m_magnifier = new MagnifierWidget(
       m_context.origScreenshot, m_uiColor, true, this);
 
@@ -469,7 +469,7 @@ void CaptureWidget::enterEvent(QEnterEvent* event)
 void CaptureWidget::initButtons()
 {
     auto allButtonTypes = CaptureToolButton::getIterableButtonTypes();
-    // Screenshot+ Zalo layout: the visible set is fixed -- Chữ, Bút,
+    // Screenshot+ compact black-bar layout: the visible set is fixed -- Chữ, Bút,
     // Khung, Che mờ, Hoàn tác on the vertical bar and Hủy, Lưu,
     // Copy+Lưu, tick xanh on the action bar. A legacy "buttons" config
     // listing every Flameshot tool cannot bring the clutter back; the
@@ -573,7 +573,7 @@ void CaptureWidget::initButtons()
 
 void CaptureWidget::initColorButton()
 {
-    // Zalo colour button: a dot of the current draw colour in the
+    // colour button: a dot of the current draw colour in the
     // vertical bar, between Che mờ and Hoàn tác. Clicking opens the
     // detail panel on its colour section (4 colours + size slider).
     m_colorButton = new CaptureButton(this);
@@ -602,7 +602,7 @@ void CaptureWidget::updateColorButton()
     }
     const QColor current =
       m_context.color.isValid() ? m_context.color : m_config.drawColor();
-    // Zalo colour button: white circle with the current colour as the
+    // colour button: white circle with the current colour as the
     // dot in the middle.
     QPixmap dot(64, 64);
     dot.fill(Qt::transparent);
@@ -645,7 +645,7 @@ void CaptureWidget::handleButtonLeftClick(CaptureToolButton* b)
         return;
     }
     if (b == m_shapeBarButton) {
-        // Zalo: the Hình button activates the current shape and opens
+        // The Hình button activates the current shape and opens
         // the white shape panel; clicking again just toggles it.
         const bool shapeActive =
           activeButtonToolType() == m_currentShape;
@@ -1177,7 +1177,7 @@ void CaptureWidget::mousePressEvent(QMouseEvent* e)
     } else if (e->button() == Qt::LeftButton) {
         m_mouseIsClicked = true;
 
-        // Zalo-style blur frames and number bubbles: pressing on an
+        // compact blur frames and number bubbles: pressing on an
         // existing one selects it and drags it (handles resize it /
         // swing the number's pointer); pressing elsewhere starts a
         // new one. Multiple are allowed.
@@ -2273,7 +2273,7 @@ void CaptureWidget::pushToolToStack()
         updateLayersPanel();
         if (selectNew) {
             // Show the new blur frame / number bubble selected with
-            // its handles, ready to move/stretch like Zalo; the
+            // its handles, ready to move/stretch in the same compact style; the
             // colour and size panel then edits this object.
             m_panel->setActiveLayer(m_captureToolObjects.size() - 1);
             drawToolsData();
@@ -2311,7 +2311,7 @@ void CaptureWidget::drawObjectSelection()
             m_context.toolSize = toolItem->size();
         }
         // A selected blur frame / number bubble stays editable while
-        // its own tool is active (Zalo-style); other tools keep the
+        // its own tool is active (compact); other tools keep the
         // old behaviour.
         if (activeToolObject() && m_activeButton &&
             !editableWithActiveTool(activeButtonToolType(),
@@ -2406,7 +2406,7 @@ QList<QShortcut*> CaptureWidget::newShortcut(const QKeySequence& key,
 
 void CaptureWidget::initStyleBar()
 {
-    // Zalo colour panel: white rounded card beside the tool bar, one
+    // colour panel: white rounded card beside the tool bar, one
     // row of 4 colour dots (đỏ, xanh lá, xanh dương, đen) and a size
     // slider under it whose knob carries the current colour. Colour /
     // size go through setDrawColor()/toolSizeChanged(), so choices
@@ -2521,7 +2521,7 @@ void CaptureWidget::updateStyleBar()
         m_sizeSlider->setRange(1, maxSize);
         m_sizeSlider->setValue(qBound(1, m_context.toolSize, maxSize));
     }
-    // Slider knob in the current colour, like Zalo.
+    // Slider knob in the current colour, in the same compact style.
     const QColor knob = m_context.color.isValid() ? m_context.color
                                                    : QColor(0xFF, 0x2E, 0x1F);
     m_sizeSlider->setStyleSheet(
@@ -2762,7 +2762,7 @@ void CaptureWidget::startOcr()
 
 void CaptureWidget::initShapePanel()
 {
-    // Zalo shape panel: one white row -- rectangle, arrow, circle,
+    // shape panel: one white row -- rectangle, arrow, circle,
     // line -- beside the vertical bar. These four tools live only
     // here; the bar keeps a single Hình button.
     m_shapePanel = new QWidget(this);

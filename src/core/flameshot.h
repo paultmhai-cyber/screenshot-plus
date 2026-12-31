@@ -69,7 +69,7 @@ public:
 signals:
     void captureTaken(QPixmap p);
     void captureFailed();
-    // Screenshot+: true while the global hotkey is yielded to Zalo.
+    // Screenshot+: true while the global hotkey is yielded to the other app.
     void hotkeyYieldedChanged(bool yielded);
 
 public slots:
@@ -112,18 +112,18 @@ public:
     // Settings shortcuts page / the Ctrl+Alt+X suggestion button so a
     // change takes effect without waiting for the file watcher. Safe to
     // call repeatedly: an unchanged, registered, non-conflicting hotkey
-    // is left untouched and triggers no Zalo process scan.
+    // is left untouched and triggers no other-app process scan.
     void evaluateGlobalHotkey();
 
 private:
     void setHotkeyYielded(bool yielded);
-    void warnZaloConflict();
+    void warnHotkeyConflict();
     void warnHotkeyTaken(const QString& shortcut);
     void warnHotkeyFailure(const QString& title, const QString& text);
 
-    QTimer* m_zaloPollTimer = nullptr;
+    QTimer* m_hotkeyPollTimer = nullptr;
     bool m_hotkeyYielded = false;
-    bool m_warnedForThisZaloRun = false;
+    bool m_warnedForThisOtherAppRun = false;
     bool m_hotkeyDialogOpen = false;
     QString m_warnedTakenShortcut;
     QString m_warnedInvalidShortcut;

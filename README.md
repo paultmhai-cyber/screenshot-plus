@@ -1,6 +1,6 @@
 # Screenshot+
 
-Tool chụp màn hình Windows kiểu Zalo: kéo chọn vùng, tăng/giảm/di chuyển
+Tool chụp màn hình Windows: kéo chọn vùng, tăng/giảm/di chuyển
 vùng, đánh dấu/ghi chú ngay cạnh vùng chọn, rồi chọn **Copy** (dán dạng
 hình), **Lưu PNG** hoặc **Copy+Lưu**. Logo: **Sr.s+** — trong ô chụp xanh
 dương sáng, xung quanh xám mờ, dấu + cam, vòng khoanh đỏ.
@@ -17,16 +17,16 @@ Flameshot. Mã nguồn mở, không bán, giấy phép **GPL-3.0-or-later** (xem
   cố định.
 - Kéo chuột chọn vùng; kéo các góc/cạnh để tăng/giảm vùng, kéo trong vùng
   để di chuyển.
-- Giao diện rút gọn như Zalo, viền vùng chọn nét đứt xanh, tay nắm chấm
+- Giao diện thanh đen gọn, viền vùng chọn nét đứt xanh, tay nắm chấm
   xanh. **Thanh dọc đen** sát phải vùng chọn (thiếu chỗ thì sang trái)
   chỉ có 7 nút lớn: **Nhận diện chữ, Chữ (T), Bút vẽ, Hình, Che mờ,
   Chọn màu** (chấm tròn màu hiện tại) và **Hoàn tác**. Không còn pin,
   redo… phô riêng trên màn hình chụp.
-- **Thanh hành động đen** dưới vùng chọn, căn phải như Zalo: **X hủy,
+- **Thanh hành động đen** dưới vùng chọn, căn phải: **X hủy,
   Lưu PNG, Copy+Lưu, tick xanh lá** (copy/hoàn tất). Không có nút Copy
   trùng riêng.
 - Bấm nút **Chọn màu** (vòng tròn trắng, chấm màu hiện tại ở giữa) mở
-  **panel trắng bo góc** cạnh thanh dọc như Zalo: hàng trên đúng
+  **panel trắng bo góc** cạnh thanh dọc: hàng trên đúng
   **4 màu** (đỏ, xanh lá, xanh dương, đen) cho chữ/bút/khung, hàng
   dưới là **thanh trượt** độ dày nét với núm màu hiện tại. Panel để ở
   hông vùng chọn (vùng lệch trái thì panel bên phải, lệch phải thì
@@ -39,7 +39,7 @@ Flameshot. Mã nguồn mở, không bán, giấy phép **GPL-3.0-or-later** (xem
   màu 4 màu + thanh trượt độ dày 1–30 áp cho cả hai, mỗi loại nhớ độ
   dày riêng (highlight mặc định dày hơn). Highlight chỉ nằm trong
   panel này, không thêm nút riêng trên thanh dọc.
-- **Hình như Zalo:** bấm nút **Hình** mở panel trắng cạnh thanh gồm
+- **Hình:** bấm nút **Hình** mở panel trắng cạnh thanh gồm
   **chữ nhật, mũi tên, tròn, đường thẳng, đánh số 1-2-3-4…**; chọn
   hình nào vẽ hình đó, đánh số thì bấm vào ảnh đặt số tăng dần, vòng
   số to/nhỏ theo thanh trượt độ dày hoặc kéo mép vòng số, hoàn tác
@@ -47,23 +47,23 @@ Flameshot. Mã nguồn mở, không bán, giấy phép **GPL-3.0-or-later** (xem
   nút Hình trên thanh đổi icon theo hình đang chọn, màu + độ dày nét
   (1–30) áp chung. Mũi tên/tròn/đường thẳng chỉ nằm trong panel này,
   không phô riêng trên thanh dọc.
-- **Kính lúp như Zalo:** khi kéo tạo vùng chọn hoặc kéo tay nắm
+- **Kính lúp:** khi kéo tạo vùng chọn hoặc kéo tay nắm
   giãn/di chuyển vùng, kính lúp hiện cạnh con trỏ (tự lật phía khi
   sát mép), phóng to khoảng 7 lần điểm ảnh tại con trỏ, chữ thập
   xanh qua tâm, thanh đen trên ghi tọa độ **(x,y)**; thả chuột thì
   ẩn, đang vẽ ghi chú thì không hiện.
-- **Che mờ như Zalo:** chọn công cụ che mờ, kéo tạo khung mờ; khung còn
+- **Che mờ:** chọn công cụ che mờ, kéo tạo khung mờ; khung còn
   chọn được, kéo trong khung để di chuyển, kéo tay nắm cạnh/góc để giãn
   4 chiều, phần trong khung luôn mờ theo khung mới. Tạo được nhiều khung;
   bấm ngoài khung để tạo khung mới, Delete xóa khung đang chọn,
   Ctrl+Z hoàn tác.
 - Kết thúc chụp:
-  - **Enter** hoặc tick xanh lá: copy hình vào bộ nhớ tạm, dán vào Zalo/chat
+  - **Enter** hoặc tick xanh lá: copy hình vào bộ nhớ tạm, dán vào ứng dụng chat
     sẽ hiện dạng hình.
   - **Ctrl+S** hoặc nút Lưu: lưu file **PNG** (chỉ PNG, không JPEG).
   - **Ctrl+Shift+S** hoặc nút Copy+Lưu: copy hình và lưu PNG cùng lúc.
   - **Esc**: hủy, không lưu gì.
-- **Nhận diện chữ (OCR)** như nút trên cùng của Zalo: chọn vùng có chữ
+- **Nhận diện chữ (OCR):** chọn vùng có chữ
   rồi bấm nút **Nhận diện chữ** ở đầu thanh dọc đen. Chữ nhận diện hiện
   trong panel trắng cạnh thanh, bấm **Copy chữ** để copy. OCR chạy
   **offline ngay trên máy** bằng engine sẵn có của Windows 10/11
@@ -112,24 +112,25 @@ cạnh exe chỉ được chuyển sang `screenshot-plus.ini` một lần rồi 
 thành `flameshot.ini.migrated`, xóa cấu hình mới không làm cấu hình cũ
 sống lại.
 
-## Sống chung với Zalo
+## Trùng phím tắt với phần mềm khác
 
-Screenshot+ **không chặn/hook phím của Zalo**.
+Screenshot+ **không chặn/hook phím của phần mềm khác**.
 
-- Zalo không chạy, hoặc đang ở màn hình đăng nhập: Screenshot+ dùng phím
-  bình thường.
-- Zalo đang chạy và có vẻ đã đăng nhập, mà phím Screenshot+ trùng
-  **Ctrl+Alt+S** hoặc **Ctrl+Alt+A** của Zalo: Screenshot+ cảnh báo, gợi ý
-  đổi sang **Ctrl+Alt+X**, và nhường phím cho Zalo. Trong lúc nhường,
-  biểu tượng khay hệ thống đổi màu xám và bấm vào vẫn chụp được.
-- Zalo thoát/đăng xuất: Screenshot+ tự lấy lại phím.
+- Phần mềm chụp màn hình khác không chạy, hoặc đang ở màn hình đăng
+  nhập: Screenshot+ dùng phím bình thường.
+- Phần mềm kia đang chạy và có vẻ đã đăng nhập, mà phím Screenshot+
+  trùng **Ctrl+Alt+S** hoặc **Ctrl+Alt+A** của phần mềm kia:
+  Screenshot+ cảnh báo trùng phím tắt, gợi ý đổi sang **Ctrl+Alt+X**,
+  và nhường phím. Trong lúc nhường, biểu tượng khay hệ thống đổi màu
+  xám và bấm vào vẫn chụp được.
+- Phần mềm kia thoát/đăng xuất: Screenshot+ tự lấy lại phím.
 - Nếu phím bị ứng dụng khác giữ, Screenshot+ báo rõ thay vì im lặng.
 
-Giới hạn đã biết: trạng thái đăng nhập của Zalo chỉ suy từ tiến trình và
-cửa sổ chính (không đọc nội dung chat/tài khoản), nên khi không chắc,
-Screenshot+ chọn nhường phím cho Zalo. Cần kiểm chứng trên máy Windows
-thật với Zalo thật ở 3 trạng thái: không chạy / chưa đăng nhập / đã đăng
-nhập.
+Giới hạn đã biết: trạng thái đăng nhập của phần mềm kia chỉ suy từ
+tiến trình và cửa sổ chính (không đọc nội dung chat/tài khoản), nên
+khi không chắc, Screenshot+ chọn nhường phím. Cần kiểm chứng trên
+máy Windows thật ở 3 trạng thái: không chạy / chưa đăng nhập / đã
+đăng nhập.
 
 ## Ký số
 
@@ -165,4 +166,5 @@ File chạy: `ScreenshotPlus.exe`.
 - Lõi: Flameshot của flameshot-org và các cộng tác viên, GPL-3.0-or-later.
 - Phần riêng Screenshot+: tên/logo Sr.s+, Copy+Lưu, Enter=Copy, khóa PNG,
   phím mặc định Ctrl+Alt+S, bỏ Print Screen cố định, logic nhường phím
-  cho Zalo (`src/core/zalohotkeyguard.*`), giao diện tiếng Việt mặc định.
+  khi trùng phím tắt (`src/core/hotkeyconflictguard.*`), giao diện
+  tiếng Việt mặc định.
