@@ -24,6 +24,7 @@ private:
     void updateCheckUpdatesMenuVisibility();
 #endif
 
+    void setHotkeyYielded(bool yielded);
     void startGuiCapture();
     void startGuiCaptureOnScreen(int screenIndex);
 

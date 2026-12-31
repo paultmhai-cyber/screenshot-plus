@@ -442,13 +442,15 @@ void CaptureWidget::initButtons()
     auto visibleButtonTypes = m_config.buttons();
     if ((m_context.request.tasks() == CaptureRequest::NO_TASK) ||
         (m_context.request.tasks() == CaptureRequest::PRINT_GEOMETRY)) {
-        allButtonTypes.removeOne(CaptureTool::TYPE_ACCEPT);
+        // Screenshot+: Enter (TYPE_ACCEPT) copies; its button would duplicate
+        // the Copy button, so hide the button but keep the shortcut alive.
         visibleButtonTypes.removeOne(CaptureTool::TYPE_ACCEPT);
     } else {
         // Remove irrelevant buttons from both lists
         for (auto* buttonList : { &allButtonTypes, &visibleButtonTypes }) {
             buttonList->removeOne(CaptureTool::TYPE_SAVE);
             buttonList->removeOne(CaptureTool::TYPE_COPY);
+            buttonList->removeOne(CaptureTool::TYPE_COPYSAVE);
 #ifdef ENABLE_IMGUR
             buttonList->removeOne(CaptureTool::TYPE_IMAGEUPLOADER);
 #endif
@@ -578,7 +580,8 @@ void CaptureWidget::initHelpMessage()
     QList<std::pair<QString, QString>> keyMap;
     keyMap << std::pair(tr("Mouse"), tr("Select screenshot area"));
     using CT = CaptureTool;
-    for (auto toolType : { CT::TYPE_ACCEPT, CT::TYPE_SAVE, CT::TYPE_COPY }) {
+    for (auto toolType :
+         { CT::TYPE_ACCEPT, CT::TYPE_COPY, CT::TYPE_SAVE, CT::TYPE_COPYSAVE }) {
         if (!m_tools.contains(toolType)) {
             continue;
         }

@@ -223,8 +223,9 @@ int main(int argc, char* argv[])
     qRegisterMetaType<QList<int>>();
 
     QCoreApplication::setApplicationVersion(APP_VERSION);
-    QCoreApplication::setApplicationName(QStringLiteral("flameshot"));
-    QCoreApplication::setOrganizationName(QStringLiteral("flameshot"));
+    QCoreApplication::setApplicationName(QStringLiteral("ScreenshotPlus"));
+    QCoreApplication::setApplicationDisplayName(QStringLiteral("Screenshot+"));
+    QCoreApplication::setOrganizationName(QStringLiteral("ScreenshotPlus"));
     QNetworkProxyFactory::setUseSystemConfiguration(true);
 
     // no arguments, just launch Flameshot

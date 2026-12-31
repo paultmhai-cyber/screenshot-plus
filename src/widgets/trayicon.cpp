@@ -25,7 +25,7 @@ TrayIcon::TrayIcon(QObject* parent)
     initMenu();
     initScreenMenu();
 
-    setToolTip(QStringLiteral("Flameshot"));
+    setToolTip(QStringLiteral("Screenshot+"));
 #if defined(Q_OS_MACOS)
     // Because of the following issues on MacOS "Catalina":
     // https://bugreports.qt.io/browse/QTBUG-86393
@@ -79,7 +79,7 @@ TrayIcon::TrayIcon(QObject* parent)
 
     if (ConfigHandler().showStartupLaunchMessage()) {
         showMessage(
-          "Flameshot",
+          "Screenshot+",
           QObject::tr(
             "Hello, I'm here! Click icon in the tray to take a screenshot or "
             "click with a right button to see more options."),
@@ -91,6 +91,24 @@ TrayIcon::TrayIcon(QObject* parent)
             &ConfigHandler::fileChanged,
             this,
             [this]() { updateCaptureActionShortcut(); });
+    // Screenshot+: tray icon/tooltip show when the hotkey is yielded to Zalo.
+    connect(Flameshot::instance(),
+            &Flameshot::hotkeyYieldedChanged,
+            this,
+            &TrayIcon::setHotkeyYielded);
+    setHotkeyYielded(Flameshot::instance()->hotkeyYielded());
+}
+
+void TrayIcon::setHotkeyYielded(bool yielded)
+{
+    if (yielded) {
+        setIcon(QIcon(QStringLiteral(":img/app/screenshot-plus-yield.svg")));
+        setToolTip(tr("Screenshot+ — đang nhường phím cho Zalo, "
+                      "bấm để chụp"));
+    } else {
+        setIcon(QIcon(GlobalValues::trayIconPath()));
+        setToolTip(QStringLiteral("Screenshot+"));
+    }
 }
 
 TrayIcon::~TrayIcon()
