@@ -28,6 +28,9 @@ on:
       - 'docs/**'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     name: VS 2022 x64-${{ matrix.type }}
@@ -125,3 +128,22 @@ jobs:
             build/Package/*.sha256sum
           if-no-files-found: error
           overwrite: true
+
+      # Public download for testers/users: no GitHub login needed,
+      # unlike Actions artifacts. Only the portable job publishes.
+      - name: Publish portable ZIP to GitHub Release v1.0.0
+        if: matrix.type == 'portable' && github.ref == 'refs/heads/master'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-ChildItem build/Package/*.zip | Select-Object -First 1
+          $sha = Get-ChildItem build/Package/*.sha256sum | Select-Object -First 1
+          $notes = "Screenshot+ 1.0.0 portable cho Windows (chua ky so). Tai ZIP, giai nen, chay ScreenshotPlus.exe. Lan dau SmartScreen: More info -> Run anyway. Dua tren Flameshot, GPL-3.0-or-later."
+          gh release view v1.0.0 --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create v1.0.0 $zip.FullName $sha.FullName --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Screenshot+ 1.0.0" --notes $notes
+          } else {
+            gh release upload v1.0.0 $zip.FullName $sha.FullName --repo $env:GITHUB_REPOSITORY --clobber
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Publish GitHub Release failed" }
