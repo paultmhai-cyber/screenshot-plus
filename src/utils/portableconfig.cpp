@@ -40,7 +40,7 @@ bool directoryIsWritable(const QString& directoryPath)
     QTemporaryFile probe(
       dir + QStringLiteral("/.screenshot-plus-write-test-XXXXXX"));
     probe.setAutoRemove(true);
-    return probe.open(QIODevice::WriteOnly);
+    return probe.open();
 }
 
 bool isPortableDirectory(const QString& directoryPath, bool compiledPortable)

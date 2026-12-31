@@ -75,7 +75,9 @@ const ResolvedConfig& resolvedConfig()
 
 QString defaultSavePath()
 {
-    return ExistingDir().fallback().toString();
+    ExistingDir handler;
+    ValueHandler* base = &handler;
+    return base->fallback().toString();
 }
 
 } // namespace
