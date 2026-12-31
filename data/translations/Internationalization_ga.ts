@@ -271,13 +271,13 @@
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="777"/>
-        <source>Flameshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
-        <translation>Tá fócas caillte ag Flameshot. Ní oibreoidh aicearraí méarchláir go dtí go gcliceálann tú áit éigin.</translation>
+        <source>Screenshot+ has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
+        <translation>Tá fócas caillte ag Screenshot+. Ní oibreoidh aicearraí méarchláir go dtí go gcliceálann tú áit éigin.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="783"/>
-        <source>Configuration error resolved. Launch `flameshot gui` again to apply it.</source>
-        <translation>Réitíodh earráid chumraíochta. Seoladh &apos;flameshot gui&apos; arís chun é a chur i bhfeidhm.</translation>
+        <source>Configuration error resolved. Launch `ScreenshotPlus gui` again to apply it.</source>
+        <translation>Réitíodh earráid chumraíochta. Seoladh &apos;Screenshot+ gui&apos; arís chun é a chur i bhfeidhm.</translation>
     </message>
     <message>
         <source>Select an area with the mouse, or press Esc to exit.
@@ -581,10 +581,10 @@ Premeu Espai per obrir el calaix lateral.</translation>
     <message>
         <location filename="../../src/config/configresolver.cpp" line="89"/>
         <source>Some keyboard shortcuts have conflicts.
-This will NOT prevent flameshot from starting.
+This will NOT prevent Screenshot+ from starting.
 Please solve them manually in the configuration file.</source>
         <translation>Tá coimhlintí ag roinnt aicearraí méarchláir.
-NÍ chuirfidh sé seo cosc ar flameshot ó thosú.
+NÍ chuirfidh sé seo cosc ar Screenshot+ ó thosú.
 Réitigh iad de láimh sa chomhad cumraíochta.</translation>
     </message>
     <message>
@@ -678,10 +678,6 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
     <message>
         <source>Check for updates</source>
         <translation type="vanished">Comprova si hi ha actualitzacions disponibles</translation>
-    </message>
-    <message>
-        <source>&amp;Latest Uploads</source>
-        <translation type="vanished">&amp;Últimes càrregues</translation>
     </message>
     <message>
         <source>URL copied to clipboard.</source>
@@ -972,11 +968,6 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
         <translation type="vanished">Mostra la icona a la barra de tasques del sistema</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="352"/>
-        <source>Confirmation required to delete screenshot from the latest uploads</source>
-        <translation>Deimhniú ag teastáil chun an pictiúr a scriosadh ó na huaslódálacha is déanaí</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="367"/>
         <source>Configuration File</source>
         <translation>Comhad Cumraíochta</translation>
@@ -998,12 +989,12 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="411"/>
-        <source>Allow multiple flameshot GUI instances simultaneously</source>
-        <translation>Ceadaigh iliomad cásanna GUI flameshot ag an am céanna</translation>
+        <source>Allow multiple Screenshot+ GUI instances simultaneously</source>
+        <translation>Ceadaigh iliomad cásanna GUI Screenshot+ ag an am céanna</translation>
     </message>
     <message>
-        <source>This allows you to take screenshots of flameshot itself for example.</source>
-        <translation type="vanished">This allows you to take screenshots of flameshot itself for example.</translation>
+        <source>This allows you to take screenshots of Screenshot+ itself for example.</source>
+        <translation type="vanished">This allows you to take screenshots of Screenshot+ itself for example.</translation>
     </message>
     <message>
         <source>Automatically close daemon when it is not needed</source>
@@ -1014,8 +1005,8 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
         <translation type="vanished">Seoladh ag tosú</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">Inicia el Flameshot</translation>
+        <source>Launch Screenshot+</source>
+        <translation type="vanished">Inicia el Screenshot+</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="448"/>
@@ -1026,15 +1017,6 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
         <location filename="../../src/config/generalconf.cpp" line="476"/>
         <source>Use large predefined color palette</source>
         <translation>Úsáid pailéad mór dathanna réamhshainithe</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="500"/>
-        <source>Copy URL after upload</source>
-        <translation>Cóipeáil URL tar éis uaslódáil</translation>
-    </message>
-    <message>
-        <source>Copy URL and close window after upload</source>
-        <translation type="vanished">Copia la URL i tanca la finestra després de la càrrega</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="512"/>
@@ -1094,23 +1076,18 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
         <translation type="vanished">Is fóntais de chuid Wayland amháin é Grim chun scáileáin a ghabháil bunaithe ar an bprótacal cóipeála scáileáin. Go ginearálta, ní féidir é a chumasú ach ar bhainisteoirí fuinneoige íosta Wayland ar nós Sway, Hyprland, srl.</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="355"/>
-        <source>Ask for confirmation to delete screenshot from the latest uploads</source>
-        <translation>Iarr dearbhú chun an pictiúr a scriosadh ó na huaslódáil is déanaí</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="398"/>
         <source>Check for updates automatically</source>
         <translation>Seiceáil le haghaidh nuashonruithe go huathoibríoch</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="412"/>
-        <source>This allows you to take screenshots of Flameshot itself for example</source>
-        <translation>Ligeann sé seo duit screenshots de Flameshot féin a thógáil, mar shampla</translation>
+        <source>This allows you to take screenshots of Screenshot+ itself for example</source>
+        <translation>Ligeann sé seo duit screenshots de Screenshot+ féin a thógáil, mar shampla</translation>
     </message>
     <message>
-        <source>Launch Flameshot daemon when computer is booted</source>
-        <translation type="vanished">Seoladh deamhan Flameshot nuair a bhíonn an ríomhaire tosaithe</translation>
+        <source>Launch Screenshot+ daemon when computer is booted</source>
+        <translation type="vanished">Seoladh deamhan Screenshot+ nuair a bhíonn an ríomhaire tosaithe</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="451"/>
@@ -1132,10 +1109,6 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
         <translation type="vanished">Cumasaigh Cóip ar Chliceáil Dhúbailte</translation>
     </message>
     <message>
-        <source>Copy URL and close window after uploading was successful</source>
-        <translation type="vanished">Cóipeáil URL agus dún an fhuinneog tar éis gur éirigh leis an uaslódáil</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="424"/>
         <source>Automatically unload from memory when it is not needed</source>
         <translation>Díluchtú go huathoibríoch ón gcuimhne nuair nach bhfuil gá leis</translation>
@@ -1152,8 +1125,8 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="437"/>
-        <source>Launch Flameshot daemon (background process) when computer is booted</source>
-        <translation>Seoladh daemon Flameshot (próiseas cúlra) nuair a thosaítear an ríomhaire</translation>
+        <source>Launch Screenshot+ daemon (background process) when computer is booted</source>
+        <translation>Seoladh daemon Screenshot+ (próiseas cúlra) nuair a thosaítear an ríomhaire</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="462"/>
@@ -1169,11 +1142,6 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
         <location filename="../../src/config/generalconf.cpp" line="490"/>
         <source>Enable Copy to clipboard on Double Click</source>
         <translation>Cumasaigh Cóipeáil chuig an ngearrthaisce ar Chliceáil Dhúbailte</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="502"/>
-        <source>Copy URL after uploading was successful</source>
-        <translation>Cóipeáil URL tar éis an uaslódála a bheith rathúil</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="514"/>
@@ -1199,16 +1167,6 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
         <location filename="../../src/config/generalconf.cpp" line="557"/>
         <source>Preferred save file extension:</source>
         <translation>An síneadh comhaid sábhála is fearr leat:</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="586"/>
-        <source>Latest Uploads Max Size</source>
-        <translation>Uaslódáil is déanaí Uasmhéid</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="608"/>
-        <source>Imgur Application Client ID</source>
-        <translation>Aitheantas Cliant Feidhmchláir Imgur</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="639"/>
@@ -1244,12 +1202,6 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
         <location filename="../../src/config/generalconf.cpp" line="716"/>
         <source>After zooming the pinned image, should the image get smoothened or stay pixelated</source>
         <translation>Tar éis an íomhá phionnaithe a súmáil, ba chóir go bhfaigheadh an íomhá smúdáil nó go bhfanfadh sé picteilíneach</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="727"/>
-        <location filename="../../src/config/generalconf.cpp" line="729"/>
-        <source>Upload image without confirmation</source>
-        <translation>Uaslódáil íomhá gan deimhniú</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="745"/>
@@ -1383,233 +1335,6 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
     </message>
 </context>
 <context>
-    <name>HistoryWidget</name>
-    <message>
-        <source>Latest Uploads</source>
-        <translation type="vanished">Últimes càrregues</translation>
-    </message>
-    <message>
-        <source>Screenshots history is empty</source>
-        <translation type="vanished">L&apos;historial de captures de pantalla és buit</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="obsolete">Copia l&apos;URL</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">L&apos;URL s&apos;ha copiat al porta-retalls.</translation>
-    </message>
-    <message>
-        <source>Open in browser</source>
-        <translation type="vanished">Obre al navegador</translation>
-    </message>
-    <message>
-        <source>Confirm to delete</source>
-        <translation type="vanished">Confirmeu per esborrar</translation>
-    </message>
-    <message>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation type="vanished">Esteu segur de voler esborrar la captura de les últimes càrregues i del servidor?</translation>
-    </message>
-</context>
-<context>
-    <name>ImgS3Uploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">S&apos;està pujant la imatge</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">L&apos;URL s&apos;ha copiat al porta-retalls.</translation>
-    </message>
-    <message>
-        <source>Error</source>
-        <translation type="obsolete">Error</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploadDialog</name>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="19"/>
-        <source>Upload Confirmation</source>
-        <translation>Dearbhú Uaslódáil</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="23"/>
-        <source>Do you want to upload this capture?</source>
-        <translation>An bhfuil fonn ort an ghabháil seo a uaslódáil?</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="36"/>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="37"/>
-        <source>Upload without confirmation</source>
-        <translation>Uaslódáil gan deimhniú</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">S&apos;està pujant la imatge</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="obsolete">Esborra la imatge</translation>
-    </message>
-    <message>
-        <source>Unable to open the URL.</source>
-        <translation type="obsolete">No es pot obrir l&apos;URL.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">L&apos;URL s&apos;ha copiat al porta-retalls.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="obsolete">La captura s&apos;ha copiat al porta-retalls.</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="obsolete">Copia l&apos;URL</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="obsolete">Obri l&apos;URL</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="obsolete">Imatge al porta-retalls.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderBase</name>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="38"/>
-        <source>Upload image</source>
-        <translation>Uaslódáil íomhá</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="50"/>
-        <source>Uploading Image</source>
-        <translation>Íomhá á Uaslódáil</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="129"/>
-        <source>Copy URL</source>
-        <translation>Cóipeáil URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="130"/>
-        <source>Open URL</source>
-        <translation>Oscail URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="131"/>
-        <source>Delete image</source>
-        <translation>Scrios íomhá</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="132"/>
-        <source>Image to Clipboard.</source>
-        <translation>Íomhá go Gearrthaisce .</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="133"/>
-        <source>Save image</source>
-        <translation>Sábháil íomhá</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="163"/>
-        <source>Unable to open the URL.</source>
-        <translation>Ní féidir an URL a oscailt.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="170"/>
-        <source>URL copied to clipboard.</source>
-        <translation>URL cóipeáilte go gearrthaisce.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="176"/>
-        <source>Screenshot copied to clipboard.</source>
-        <translation>Scáileán cóipeáilte chuig an ghearrthaisce.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="190"/>
-        <source>Unable to save the screenshot to disk.</source>
-        <translation>Ní féidir an scáileán a shábháil ar dhiosca.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="193"/>
-        <source>Screenshot saved.</source>
-        <translation>Scáileán sábhálta.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderTool</name>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="23"/>
-        <source>Image Uploader</source>
-        <translation>Uaslódálaí Íomhá</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="33"/>
-        <source>Upload the selection</source>
-        <translation>Uaslódáil an roghnúchán</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploader</name>
-    <message>
-        <source>Upload to Imgur</source>
-        <translation type="vanished">Puja a Imgur</translation>
-    </message>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="vanished">S&apos;està pujant la imatge</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">Copia l&apos;URL</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="vanished">Obre l&apos;URL</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="vanished">Esborra la imatge</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="vanished">Imatge al porta-retalls.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imgur/imguruploader.cpp" line="108"/>
-        <source>Unable to open the URL.</source>
-        <translation>Ní féidir an URL a oscailt.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">L&apos;URL s&apos;ha copiat al porta-retalls.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="vanished">La captura s&apos;ha copiat al porta-retalls.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploaderTool</name>
-    <message>
-        <source>Image Uploader</source>
-        <translation type="vanished">Puja la imatge</translation>
-    </message>
-    <message>
-        <source>Upload the selection to Imgur</source>
-        <translation type="vanished">Puja la selecció a Imgur</translation>
-    </message>
-</context>
-<context>
     <name>InfoWindow</name>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="14"/>
@@ -1644,8 +1369,8 @@ Réitigh iad de láimh sa chomhad cumraíochta.</translation>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="102"/>
         <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="121"/>
-        <source>Flameshot v</source>
-        <translation>Flameshot v</translation>
+        <source>Screenshot+ v</source>
+        <translation>Screenshot+ v</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="115"/>
@@ -2017,10 +1742,6 @@ Cliceáil chun a roghnú</translation>
         <translation>Bioráin an ghabháil ar an scáileán</translation>
     </message>
     <message>
-        <source>Upload screenshot</source>
-        <translation type="vanished">Uaslódáil an pictiúr</translation>
-    </message>
-    <message>
         <location filename="../../src/main.cpp" line="295"/>
         <source>Delay time in milliseconds</source>
         <translation>Am moille i milleasoicind</translation>
@@ -2223,8 +1944,8 @@ B&apos;fhéidir go mbeidh ort éalú ón gcomhartha &apos;#&apos; mar atá i &ap
     </message>
     <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="334"/>
-        <source>Per default runs Flameshot in the background and adds a tray icon for configuration.</source>
-        <translation>Ritheann Flameshot sa chúlra agus cuireann sé deilbhín tráidire le haghaidh cumraíochta.</translation>
+        <source>Per default runs Screenshot+ in the background and adds a tray icon for configuration.</source>
+        <translation>Ritheann Screenshot+ sa chúlra agus cuireann sé deilbhín tráidire le haghaidh cumraíochta.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/trayicon.cpp" line="83"/>
@@ -2283,11 +2004,6 @@ B&apos;fhéidir go mbeidh ort éalú ón gcomhartha &apos;#&apos; mar atá i &ap
         <location filename="../../src/config/shortcutswidget.cpp" line="208"/>
         <source>Quit capture</source>
         <translation>Scoir de ghabháil</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="224"/>
-        <source>Screenshot history</source>
-        <translation>Stair an scáileáin</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="219"/>
@@ -2363,8 +2079,8 @@ B&apos;fhéidir go mbeidh ort éalú ón gcomhartha &apos;#&apos; mar atá i &ap
         <translation type="vanished">Éilíonn an t-oiriúntóir gabhála scáileáin uilíoch Wayland Grim mar chomhpháirt gabhála scáileáin de Wayland. Mura bhfuil an chomhpháirt gabhála scáileáin ann, suiteáil é le do thoil!</translation>
     </message>
     <message>
-        <source>If the useGrimAdapter setting is not enabled, the dbus protocol will be used. It should be noted that using the dbus protocol under wayland is not recommended. It is recommended to enable the useGrimAdapter setting in flameshot.ini to activate the grim-based general wayland screenshot adapter</source>
-        <translation type="vanished">Mura bhfuil an socrú useGrimAdapter cumasaithe, úsáidfear an prótacal dbus. Ba chóir a thabhairt faoi deara nach moltar an prótacal dbus a úsáid faoi wayland. Moltar an socrú useGrimAdapter a chumasú i flameshot.ini chun an t-oiriúntóir scáileáin wayland ginearálta bunaithe ar grim a ghníomhachtú</translation>
+        <source>If the useGrimAdapter setting is not enabled, the dbus protocol will be used. It should be noted that using the dbus protocol under wayland is not recommended. It is recommended to enable the useGrimAdapter setting in screenshot-plus.ini to activate the grim-based general wayland screenshot adapter</source>
+        <translation type="vanished">Mura bhfuil an socrú useGrimAdapter cumasaithe, úsáidfear an prótacal dbus. Ba chóir a thabhairt faoi deara nach moltar an prótacal dbus a úsáid faoi wayland. Moltar an socrú useGrimAdapter a chumasú i screenshot-plus.ini chun an t-oiriúntóir scáileáin wayland ginearálta bunaithe ar grim a ghníomhachtú</translation>
     </message>
     <message>
         <source>grim&apos;s screenshot component is implemented based on wlroots, it may not be used in GNOME or similar desktop environments</source>
@@ -2554,8 +2270,8 @@ B&apos;fhéidir go mbeidh ort éalú ón gcomhartha &apos;#&apos; mar atá i &ap
     <message>
         <location filename="../../src/config/setshortcutwidget.cpp" line="50"/>
         <location filename="../../src/config/setshortcutwidget.cpp" line="55"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>Caithfear Flameshot a atosú chun go dtiocfaidh athruithe.</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation>Caithfear Screenshot+ a atosú chun go dtiocfaidh athruithe.</translation>
     </message>
 </context>
 <context>
@@ -2677,13 +2393,13 @@ B&apos;fhéidir go mbeidh ort éalú ón gcomhartha &apos;#&apos; mar atá i &ap
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="268"/>
-        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Flameshot can use the &apos;Print Screen&apos; key?</source>
-        <translation>Is cosúil go gcuireann Windows iallach air a uirlis seat scáileáin a oscailt nuair a bhrúitear an eochair &apos;Print Screen&apos;. Ar mhaith leat é seo a dhíchumasú ionas gur féidir le Flameshot an eochair &apos;Print Screen&apos; a úsáid?</translation>
+        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Screenshot+ can use the &apos;Print Screen&apos; key?</source>
+        <translation>Is cosúil go gcuireann Windows iallach air a uirlis seat scáileáin a oscailt nuair a bhrúitear an eochair &apos;Print Screen&apos;. Ar mhaith leat é seo a dhíchumasú ionas gur féidir le Screenshot+ an eochair &apos;Print Screen&apos; a úsáid?</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="273"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>Ní mór Flameshot a atosú le go dtiocfaidh athruithe i bhfeidhm.</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation>Ní mór Screenshot+ a atosú le go dtiocfaidh athruithe i bhfeidhm.</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="278"/>
@@ -2699,19 +2415,19 @@ B&apos;fhéidir go mbeidh ort éalú ón gcomhartha &apos;#&apos; mar atá i &ap
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="317"/>
-        <source>Register Flameshot as MS-SCREENCLIP application (administrator privileges required)</source>
-        <translation>Cláraigh Flameshot mar fheidhmchlár MS-SCREENCLIP (tá ceadanna riarthóra ag teastáil)</translation>
+        <source>Register Screenshot+ as MS-SCREENCLIP application (administrator privileges required)</source>
+        <translation>Cláraigh Screenshot+ mar fheidhmchlár MS-SCREENCLIP (tá ceadanna riarthóra ag teastáil)</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="321"/>
-        <source>After registering, you can select Flameshot as the default screenshot application in Windows Settings.</source>
-        <translation>Tar éis clárú, is féidir leat Flameshot a roghnú mar an feidhmchlár réamhshocraithe seat scáileáin i Socruithe Windows.</translation>
+        <source>After registering, you can select Screenshot+ as the default screenshot application in Windows Settings.</source>
+        <translation>Tar éis clárú, is féidir leat Screenshot+ a roghnú mar an feidhmchlár réamhshocraithe seat scáileáin i Socruithe Windows.</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="334"/>
         <location filename="../../src/config/shortcutswidget.cpp" line="344"/>
-        <source>You may start Flameshot as administrator ONCE and try again!</source>
-        <translation>Féadfaidh tú Flameshot a thosú mar riarthóir UAIR AMHÁIN agus iarracht eile a dhéanamh!</translation>
+        <source>You may start Screenshot+ as administrator ONCE and try again!</source>
+        <translation>Féadfaidh tú Screenshot+ a thosú mar riarthóir UAIR AMHÁIN agus iarracht eile a dhéanamh!</translation>
     </message>
     <message>
         <source>Delete current tool</source>
@@ -2722,11 +2438,6 @@ B&apos;fhéidir go mbeidh ort éalú ón gcomhartha &apos;#&apos; mar atá i &ap
         <location filename="../../src/config/shortcutswidget.cpp" line="222"/>
         <source>Capture screen</source>
         <translation>Gabháil an scáileán</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="215"/>
-        <source>Screenshot history</source>
-        <translation>Stair an scáileáin</translation>
     </message>
 </context>
 <context>
@@ -2905,8 +2616,8 @@ B&apos;fhéidir go mbeidh ort éalú ón gcomhartha &apos;#&apos; mar atá i &ap
     </message>
     <message>
         <location filename="../../src/utils/systemnotification.cpp" line="51"/>
-        <source>Flameshot Info</source>
-        <translation>Eolas Flameshot</translation>
+        <source>Screenshot+ Info</source>
+        <translation>Eolas Screenshot+</translation>
     </message>
 </context>
 <context>
@@ -3013,11 +2724,6 @@ B&apos;fhéidir go mbeidh ort éalú ón gcomhartha &apos;#&apos; mar atá i &ap
         <translation>&amp;Scoir</translation>
     </message>
     <message>
-        <location filename="../../src/widgets/trayicon.cpp" line="181"/>
-        <source>&amp;Latest Uploads</source>
-        <translation>&amp;Uaslódálacha is Déanaí</translation>
-    </message>
-    <message>
         <location filename="../../src/widgets/trayicon.cpp" line="187"/>
         <source>&amp;Open Save Path</source>
         <translation>&amp;Oscail an Chonair Shábháilte</translation>
@@ -3077,8 +2783,8 @@ B&apos;fhéidir go mbeidh ort éalú ón gcomhartha &apos;#&apos; mar atá i &ap
     <name>UpdateNotificationWidget</name>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="71"/>
-        <source>New Flameshot version %1 is available</source>
-        <translation>Tá leagan nua Flameshot %1 ar fáil</translation>
+        <source>New Screenshot+ version %1 is available</source>
+        <translation>Tá leagan nua Screenshot+ %1 ar fáil</translation>
     </message>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="129"/>
@@ -3094,52 +2800,6 @@ B&apos;fhéidir go mbeidh ort éalú ón gcomhartha &apos;#&apos; mar atá i &ap
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="145"/>
         <source>Update</source>
         <translation>Nuashonraigh</translation>
-    </message>
-</context>
-<context>
-    <name>UploadHistory</name>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.ui" line="14"/>
-        <source>Upload History</source>
-        <translation>Stair Uaslódáil</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.cpp" line="60"/>
-        <source>Screenshots history is empty</source>
-        <translation>Tá stair na screenshots folamh</translation>
-    </message>
-</context>
-<context>
-    <name>UploadLineItem</name>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="20"/>
-        <source>Form</source>
-        <translation>Foirm</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="49"/>
-        <source>TextLabel</source>
-        <translation>Lipéad Téacs</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="82"/>
-        <source>Copy URL</source>
-        <translation>Cóipeáil URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="95"/>
-        <source>Open In Browser</source>
-        <translation>Oscail sa bhrabhsálaí</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="50"/>
-        <source>Confirm to delete</source>
-        <translation>Deimhnigh é a scriosadh</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="51"/>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation>An bhfuil tú cinnte gur mhaith leat scáileán a scriosadh ón uaslódáil agus ón bhfreastalaí is déanaí?</translation>
     </message>
 </context>
 <context>
@@ -3194,8 +2854,8 @@ B&apos;fhéidir go mbeidh ort éalú ón gcomhartha &apos;#&apos; mar atá i &ap
     </message>
     <message>
         <location filename="../../src/config/visualseditor.cpp" line="142"/>
-        <source>Flameshot must be restarted to apply these changes!</source>
-        <translation>Ní mór Flameshot a atosú chun na hathruithe seo a chur i bhfeidhm!</translation>
+        <source>Screenshot+ must be restarted to apply these changes!</source>
+        <translation>Ní mór Screenshot+ a atosú chun na hathruithe seo a chur i bhfeidhm!</translation>
     </message>
 </context>
 <context>

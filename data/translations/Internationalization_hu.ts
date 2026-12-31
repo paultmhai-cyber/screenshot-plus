@@ -282,13 +282,13 @@ Nyomd meg a Space billentyűt, hogy megnyisd az oldalsó panelt.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="777"/>
-        <source>Flameshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
-        <translation>Flameshot elvesztette a fókuszt. A billentyűparancsok nem működnek, amíg nem kattintasz valahol.</translation>
+        <source>Screenshot+ has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
+        <translation>Screenshot+ elvesztette a fókuszt. A billentyűparancsok nem működnek, amíg nem kattintasz valahol.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="783"/>
-        <source>Configuration error resolved. Launch `flameshot gui` again to apply it.</source>
-        <translation>Konfigurációs hiba megoldva. Indítsa el újra a `flameshot gui-t` az alkalmazáshoz.</translation>
+        <source>Configuration error resolved. Launch `ScreenshotPlus gui` again to apply it.</source>
+        <translation>Konfigurációs hiba megoldva. Indítsa el újra a `Screenshot+ gui-t` az alkalmazáshoz.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="527"/>
@@ -590,10 +590,10 @@ Nyomd meg a Space billentyűt, hogy megnyisd az oldalsó panelt.</translation>
     <message>
         <location filename="../../src/config/configresolver.cpp" line="89"/>
         <source>Some keyboard shortcuts have conflicts.
-This will NOT prevent flameshot from starting.
+This will NOT prevent Screenshot+ from starting.
 Please solve them manually in the configuration file.</source>
         <translation>Some keyboard shortcuts have conflicts.
-This will NOT prevent flameshot from starting.
+This will NOT prevent Screenshot+ from starting.
 Please solve them manually in the configuration file.</translation>
     </message>
     <message>
@@ -675,10 +675,6 @@ Please solve them manually in the configuration file.</translation>
     <message>
         <source>&amp;About</source>
         <translation type="vanished">&amp;Rólunk</translation>
-    </message>
-    <message>
-        <source>&amp;Latest Uploads</source>
-        <translation type="vanished">&amp;Eddigi Feltöltések</translation>
     </message>
     <message>
         <source>New version %1 is available</source>
@@ -924,8 +920,8 @@ Please solve them manually in the configuration file.</translation>
         <translation type="vanished">Indítás rendszerinduláskor</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">Flameshot indítása</translation>
+        <source>Launch Screenshot+</source>
+        <translation type="vanished">Screenshot+ indítása</translation>
     </message>
 </context>
 <context>
@@ -1003,11 +999,6 @@ Please solve them manually in the configuration file.</translation>
         <translation type="vanished">Ikon megjelenítése a tálcán</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="352"/>
-        <source>Confirmation required to delete screenshot from the latest uploads</source>
-        <translation>Legutóbb feltöltött képek közül törléskor kérjen megerősítést</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="367"/>
         <source>Configuration File</source>
         <translation>Konfigurációs fájl</translation>
@@ -1032,22 +1023,13 @@ Please solve them manually in the configuration file.</translation>
         <translation type="vanished">Indítás rendszerinduláskor</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">Flameshot indítása</translation>
+        <source>Launch Screenshot+</source>
+        <translation type="vanished">Screenshot+ indítása</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="448"/>
         <source>Show welcome message on launch</source>
         <translation>Üdvözlő üzenet mutatása indításkor</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="500"/>
-        <source>Copy URL after upload</source>
-        <translation>URL vágolapra másolása feltöltés után</translation>
-    </message>
-    <message>
-        <source>Copy URL and close window after upload</source>
-        <translation type="vanished">URL vágolapra másolása és ablak bezárása feltöltés után</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="512"/>
@@ -1094,19 +1076,14 @@ Please solve them manually in the configuration file.</translation>
         <translation>JPG formátum használata vágolapra másoláskor (PNG az alapértelmezett)</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="586"/>
-        <source>Latest Uploads Max Size</source>
-        <translation>Latest Uploads Max Size</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="639"/>
         <source>Undo limit</source>
         <translation>Undo limit</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="411"/>
-        <source>Allow multiple flameshot GUI instances simultaneously</source>
-        <translation>Allow multiple flameshot GUI instances simultaneously</translation>
+        <source>Allow multiple Screenshot+ GUI instances simultaneously</source>
+        <translation>Allow multiple Screenshot+ GUI instances simultaneously</translation>
     </message>
     <message>
         <source>Automatically close daemon when it is not needed</source>
@@ -1133,12 +1110,6 @@ Please solve them manually in the configuration file.</translation>
         <translation>After zooming the pinned image, should the image get smoothened or stay pixelated</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="727"/>
-        <location filename="../../src/config/generalconf.cpp" line="729"/>
-        <source>Upload image without confirmation</source>
-        <translation>Upload image without confirmation</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="277"/>
         <source>Show the help message at the beginning in the capture mode</source>
         <translation>Show the help message at the beginning in the capture mode</translation>
@@ -1159,23 +1130,18 @@ Please solve them manually in the configuration file.</translation>
         <translation>Show icon in the system tray</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="355"/>
-        <source>Ask for confirmation to delete screenshot from the latest uploads</source>
-        <translation>Ask for confirmation to delete screenshot from the latest uploads</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="398"/>
         <source>Check for updates automatically</source>
         <translation>Check for updates automatically</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="412"/>
-        <source>This allows you to take screenshots of Flameshot itself for example</source>
-        <translation>This allows you to take screenshots of Flameshot itself for example</translation>
+        <source>This allows you to take screenshots of Screenshot+ itself for example</source>
+        <translation>This allows you to take screenshots of Screenshot+ itself for example</translation>
     </message>
     <message>
-        <source>Launch Flameshot daemon when computer is booted</source>
-        <translation type="vanished">Launch Flameshot daemon when computer is booted</translation>
+        <source>Launch Screenshot+ daemon when computer is booted</source>
+        <translation type="vanished">Launch Screenshot+ daemon when computer is booted</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="451"/>
@@ -1186,10 +1152,6 @@ Please solve them manually in the configuration file.</translation>
         <location filename="../../src/config/generalconf.cpp" line="478"/>
         <source>Use a large predefined color palette</source>
         <translation>Use a large predefined color palette</translation>
-    </message>
-    <message>
-        <source>Copy URL and close window after uploading was successful</source>
-        <translation type="vanished">Copy URL and close window after uploading was successful</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="514"/>
@@ -1241,11 +1203,6 @@ Please solve them manually in the configuration file.</translation>
         <translation type="vanished">Enable Copy on Double Click</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="608"/>
-        <source>Imgur Application Client ID</source>
-        <translation>Imgur Application Client ID</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="326"/>
         <source>Show abort notifications</source>
         <translation>Megszakítási értesítések megjelenítése</translation>
@@ -1280,8 +1237,8 @@ Please solve them manually in the configuration file.</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="437"/>
-        <source>Launch Flameshot daemon (background process) when computer is booted</source>
-        <translation>A Flameshot daemon (háttérfolyamat) elindítása a számítógép indításakor</translation>
+        <source>Launch Screenshot+ daemon (background process) when computer is booted</source>
+        <translation>A Screenshot+ daemon (háttérfolyamat) elindítása a számítógép indításakor</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="462"/>
@@ -1297,11 +1254,6 @@ Please solve them manually in the configuration file.</translation>
         <location filename="../../src/config/generalconf.cpp" line="490"/>
         <source>Enable Copy to clipboard on Double Click</source>
         <translation>Kattintson duplán a Másolás a vágólapra opcióra</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="502"/>
-        <source>Copy URL after uploading was successful</source>
-        <translation>A feltöltés sikeres befejezése után másolja az URL-t</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="675"/>
@@ -1410,233 +1362,6 @@ Please solve them manually in the configuration file.</translation>
     </message>
 </context>
 <context>
-    <name>HistoryWidget</name>
-    <message>
-        <source>Latest Uploads</source>
-        <translation type="vanished">Korábbi Feltöltések</translation>
-    </message>
-    <message>
-        <source>Screenshots history is empty</source>
-        <translation type="vanished">Nincs korábbi képernyőmentésed</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">URL másolása</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">URL másolva a vágólapra.</translation>
-    </message>
-    <message>
-        <source>Open in browser</source>
-        <translation type="vanished">Megnyitás böngészőben</translation>
-    </message>
-    <message>
-        <source>Confirm to delete</source>
-        <translation type="vanished">Törlés megerősítése</translation>
-    </message>
-    <message>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation type="vanished">Biztosan törölni szeretnéd a képernyőmentést a korábbi feltöltések közül és a szerverről is?</translation>
-    </message>
-</context>
-<context>
-    <name>ImgS3Uploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">Kép feltöltése</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">URL másolva a vágólapra.</translation>
-    </message>
-    <message>
-        <source>Error</source>
-        <translation type="obsolete">Hiba</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploadDialog</name>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="19"/>
-        <source>Upload Confirmation</source>
-        <translation>Upload Confirmation</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="23"/>
-        <source>Do you want to upload this capture?</source>
-        <translation>Do you want to upload this capture?</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="36"/>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="37"/>
-        <source>Upload without confirmation</source>
-        <translation>Upload without confirmation</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">Kép feltöltése</translation>
-    </message>
-    <message>
-        <source>Unable to open the URL.</source>
-        <translation type="obsolete">Nem lehet az URL-t megnyitni.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">URL másolva a vágólapra.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="obsolete">Képernyőmentés másolva a vágólapra.</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="obsolete">URL másolása</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="obsolete">URL megnyitása</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="obsolete">Kép a vágolapra.</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="obsolete">Kép törlése</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderBase</name>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="38"/>
-        <source>Upload image</source>
-        <translation>Upload image</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="50"/>
-        <source>Uploading Image</source>
-        <translation type="unfinished">Kép feltöltése</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="129"/>
-        <source>Copy URL</source>
-        <translation type="unfinished">URL másolása</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="130"/>
-        <source>Open URL</source>
-        <translation type="unfinished">URL megnyitása</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="131"/>
-        <source>Delete image</source>
-        <translation type="unfinished">Kép törlése</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="132"/>
-        <source>Image to Clipboard.</source>
-        <translation>Image to Clipboard.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="163"/>
-        <source>Unable to open the URL.</source>
-        <translation>Unable to open the URL.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="170"/>
-        <source>URL copied to clipboard.</source>
-        <translation type="unfinished">URL másolva a vágólapra.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="176"/>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="unfinished">Képernyőmentés másolva a vágólapra.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="133"/>
-        <source>Save image</source>
-        <translation>Save image</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="190"/>
-        <source>Unable to save the screenshot to disk.</source>
-        <translation>Unable to save the screenshot to disk.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="193"/>
-        <source>Screenshot saved.</source>
-        <translation>Screenshot saved.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderTool</name>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="23"/>
-        <source>Image Uploader</source>
-        <translation type="unfinished">Kép Feltöltő</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="33"/>
-        <source>Upload the selection</source>
-        <translation>Upload the selection</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploader</name>
-    <message>
-        <source>Upload to Imgur</source>
-        <translation type="vanished">Feltöltés Imgur -ra</translation>
-    </message>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="vanished">Kép feltöltése</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">URL másolása</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="vanished">URL megnyitása</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="vanished">Kép másolása a Vágolapra.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imgur/imguruploader.cpp" line="108"/>
-        <source>Unable to open the URL.</source>
-        <translation>Nem lehet megnyitni az URL-t.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">URL másolva a vágólapra.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="vanished">Képernyőmentés másolva a vágólapra.</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="vanished">Kép törlése</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploaderTool</name>
-    <message>
-        <source>Image Uploader</source>
-        <translation type="vanished">Kép Feltöltő</translation>
-    </message>
-    <message>
-        <source>Upload the selection to Imgur</source>
-        <translation type="vanished">Feltölti a kiválasztott képet az Imgur -ra</translation>
-    </message>
-</context>
-<context>
     <name>InfoWindow</name>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="14"/>
@@ -1735,8 +1460,8 @@ Please solve them manually in the configuration file.</translation>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="102"/>
         <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="121"/>
-        <source>Flameshot v</source>
-        <translation>Flameshot v</translation>
+        <source>Screenshot+ v</source>
+        <translation>Screenshot+ v</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="115"/>
@@ -2173,11 +1898,6 @@ Lehet, hogy meg kepp adnod egy &apos;\&apos; karaktert a &apos;#&apos; karakter 
         <translation>Felvétel bezárása</translation>
     </message>
     <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="224"/>
-        <source>Screenshot history</source>
-        <translation>Képernyőmentési előzmények</translation>
-    </message>
-    <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="219"/>
         <source>Capture screen</source>
         <translation>Képernyő rögzítése</translation>
@@ -2202,8 +1922,8 @@ Lehet, hogy meg kepp adnod egy &apos;\&apos; karaktert a &apos;#&apos; karakter 
     </message>
     <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="334"/>
-        <source>Per default runs Flameshot in the background and adds a tray icon for configuration.</source>
-        <translation>A Flameshot alapértelmezés szerint fut a háttérben és ikont helyez el a tálcán a beállítások elérése érdekében.</translation>
+        <source>Per default runs Screenshot+ in the background and adds a tray icon for configuration.</source>
+        <translation>A Screenshot+ alapértelmezés szerint fut a háttérben és ikont helyez el a tálcán a beállítások elérése érdekében.</translation>
     </message>
     <message>
         <location filename="../../src/main.cpp" line="339"/>
@@ -2254,10 +1974,6 @@ Lehet, hogy meg kepp adnod egy &apos;\&apos; karaktert a &apos;#&apos; karakter 
         <location filename="../../src/main.cpp" line="293"/>
         <source>Pin the capture to the screen</source>
         <translation>Pin the capture to the screen</translation>
-    </message>
-    <message>
-        <source>Upload screenshot</source>
-        <translation type="vanished">Upload screenshot</translation>
     </message>
     <message>
         <location filename="../../src/main.cpp" line="303"/>
@@ -2581,8 +2297,8 @@ Lehet, hogy meg kepp adnod egy &apos;\&apos; karaktert a &apos;#&apos; karakter 
     <message>
         <location filename="../../src/config/setshortcutwidget.cpp" line="50"/>
         <location filename="../../src/config/setshortcutwidget.cpp" line="55"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>Flameshot must be restarted for changes to take effect.</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation>Screenshot+ must be restarted for changes to take effect.</translation>
     </message>
 </context>
 <context>
@@ -2674,13 +2390,13 @@ Lehet, hogy meg kepp adnod egy &apos;\&apos; karaktert a &apos;#&apos; karakter 
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="268"/>
-        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Flameshot can use the &apos;Print Screen&apos; key?</source>
+        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Screenshot+ can use the &apos;Print Screen&apos; key?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="273"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation type="unfinished">Flameshot must be restarted for changes to take effect.</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation type="unfinished">Screenshot+ must be restarted for changes to take effect.</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="278"/>
@@ -2696,18 +2412,18 @@ Lehet, hogy meg kepp adnod egy &apos;\&apos; karaktert a &apos;#&apos; karakter 
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="317"/>
-        <source>Register Flameshot as MS-SCREENCLIP application (administrator privileges required)</source>
+        <source>Register Screenshot+ as MS-SCREENCLIP application (administrator privileges required)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="321"/>
-        <source>After registering, you can select Flameshot as the default screenshot application in Windows Settings.</source>
+        <source>After registering, you can select Screenshot+ as the default screenshot application in Windows Settings.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="334"/>
         <location filename="../../src/config/shortcutswidget.cpp" line="344"/>
-        <source>You may start Flameshot as administrator ONCE and try again!</source>
+        <source>You may start Screenshot+ as administrator ONCE and try again!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2719,11 +2435,6 @@ Lehet, hogy meg kepp adnod egy &apos;\&apos; karaktert a &apos;#&apos; karakter 
         <location filename="../../src/config/shortcutswidget.cpp" line="222"/>
         <source>Capture screen</source>
         <translation type="unfinished">Képernyő rögzítése</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="215"/>
-        <source>Screenshot history</source>
-        <translation type="unfinished">Képernyőmentési előzmények</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="189"/>
@@ -2940,8 +2651,8 @@ Lehet, hogy meg kepp adnod egy &apos;\&apos; karaktert a &apos;#&apos; karakter 
     </message>
     <message>
         <location filename="../../src/utils/systemnotification.cpp" line="51"/>
-        <source>Flameshot Info</source>
-        <translation>A Flameshot-ról</translation>
+        <source>Screenshot+ Info</source>
+        <translation>A Screenshot+-ról</translation>
     </message>
 </context>
 <context>
@@ -3048,11 +2759,6 @@ Lehet, hogy meg kepp adnod egy &apos;\&apos; karaktert a &apos;#&apos; karakter 
         <translation type="unfinished">&amp;Bezárás</translation>
     </message>
     <message>
-        <location filename="../../src/widgets/trayicon.cpp" line="181"/>
-        <source>&amp;Latest Uploads</source>
-        <translation type="unfinished">&amp;Eddigi Feltöltések</translation>
-    </message>
-    <message>
         <location filename="../../src/widgets/trayicon.cpp" line="187"/>
         <source>&amp;Open Save Path</source>
         <translation>&amp;Nyitás Mentési útvonal</translation>
@@ -3112,8 +2818,8 @@ Lehet, hogy meg kepp adnod egy &apos;\&apos; karaktert a &apos;#&apos; karakter 
     <name>UpdateNotificationWidget</name>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="71"/>
-        <source>New Flameshot version %1 is available</source>
-        <translation>Elérhető az új %1 Flameshot verzió</translation>
+        <source>New Screenshot+ version %1 is available</source>
+        <translation>Elérhető az új %1 Screenshot+ verzió</translation>
     </message>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="129"/>
@@ -3129,52 +2835,6 @@ Lehet, hogy meg kepp adnod egy &apos;\&apos; karaktert a &apos;#&apos; karakter 
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="145"/>
         <source>Update</source>
         <translation>Frissítés</translation>
-    </message>
-</context>
-<context>
-    <name>UploadHistory</name>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.ui" line="14"/>
-        <source>Upload History</source>
-        <translation>Upload History</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.cpp" line="60"/>
-        <source>Screenshots history is empty</source>
-        <translation type="unfinished">Nincs korábbi képernyőmentésed</translation>
-    </message>
-</context>
-<context>
-    <name>UploadLineItem</name>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="20"/>
-        <source>Form</source>
-        <translation>Form</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="49"/>
-        <source>TextLabel</source>
-        <translation>TextLabel</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="82"/>
-        <source>Copy URL</source>
-        <translation type="unfinished">URL másolása</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="95"/>
-        <source>Open In Browser</source>
-        <translation>Open In Browser</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="50"/>
-        <source>Confirm to delete</source>
-        <translation type="unfinished">Törlés megerősítése</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="51"/>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation type="unfinished">Biztosan törölni szeretnéd a képernyőmentést a korábbi feltöltések közül és a szerverről is?</translation>
     </message>
 </context>
 <context>
@@ -3219,7 +2879,7 @@ Lehet, hogy meg kepp adnod egy &apos;\&apos; karaktert a &apos;#&apos; karakter 
     </message>
     <message>
         <location filename="../../src/config/visualseditor.cpp" line="142"/>
-        <source>Flameshot must be restarted to apply these changes!</source>
+        <source>Screenshot+ must be restarted to apply these changes!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

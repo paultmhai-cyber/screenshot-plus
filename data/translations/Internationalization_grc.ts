@@ -254,11 +254,6 @@ Press Space to open the side panel.</translation>
         <translation>Check for updates</translation>
     </message>
     <message>
-        <location filename="../../src/core/controller.cpp" line="435"/>
-        <source>&amp;Latest Uploads</source>
-        <translation>&amp;Latest Uploads</translation>
-    </message>
-    <message>
         <source>&amp;Information</source>
         <translation type="vanished">&amp;Informació</translation>
     </message>
@@ -505,12 +500,6 @@ Press Space to open the side panel.</translation>
         <translation>Show the systemtray icon</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="255"/>
-        <location filename="../../src/config/generalconf.cpp" line="260"/>
-        <source>Confirmation required to delete screenshot from the latest uploads</source>
-        <translation>Confirmation required to delete screenshot from the latest uploads</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="272"/>
         <source>Configuration File</source>
         <translation>Configuration File</translation>
@@ -539,23 +528,13 @@ Press Space to open the side panel.</translation>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="317"/>
         <location filename="../../src/config/generalconf.cpp" line="331"/>
-        <source>Launch Flameshot</source>
-        <translation>Launch Flameshot</translation>
+        <source>Launch Screenshot+</source>
+        <translation>Launch Screenshot+</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="327"/>
         <source>Show welcome message on launch</source>
         <translation>Show welcome message on launch</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="342"/>
-        <source>Copy URL after upload</source>
-        <translation>Copy URL after upload</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="347"/>
-        <source>Copy URL and close window after upload</source>
-        <translation>Copy URL and close window after upload</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="357"/>
@@ -583,11 +562,6 @@ Press Space to open the side panel.</translation>
         <translation>Use fixed path for screenshots to save</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="411"/>
-        <source>Latest Uploads Max Size</source>
-        <translation>Latest Uploads Max Size</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="441"/>
         <source>Undo limit</source>
         <translation>Undo limit</translation>
@@ -613,156 +587,6 @@ Press Space to open the side panel.</translation>
         <location filename="../../src/config/generalconf.cpp" line="537"/>
         <source>Unable to write to directory.</source>
         <translation>Unable to write to directory.</translation>
-    </message>
-</context>
-<context>
-    <name>HistoryWidget</name>
-    <message>
-        <location filename="../../src/widgets/historywidget.cpp" line="26"/>
-        <source>Latest Uploads</source>
-        <translation>Latest Uploads</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/historywidget.cpp" line="90"/>
-        <source>Screenshots history is empty</source>
-        <translation>Screenshots history is empty</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/historywidget.cpp" line="141"/>
-        <source>Copy URL</source>
-        <translation>Copy URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/historywidget.cpp" line="145"/>
-        <source>URL copied to clipboard.</source>
-        <translation>URL copied to clipboard.</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/historywidget.cpp" line="151"/>
-        <source>Open in browser</source>
-        <translation>Open in browser</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/historywidget.cpp" line="167"/>
-        <source>Confirm to delete</source>
-        <translation>Confirm to delete</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/historywidget.cpp" line="168"/>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation>Are you sure you want to delete a screenshot from the latest uploads and server?</translation>
-    </message>
-</context>
-<context>
-    <name>ImgS3Uploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">S&apos;està pujant la imatge</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">L&apos;URL s&apos;ha copiat al porta-retalls.</translation>
-    </message>
-    <message>
-        <source>Error</source>
-        <translation type="obsolete">Error</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">S&apos;està pujant la imatge</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="obsolete">Esborra la imatge</translation>
-    </message>
-    <message>
-        <source>Unable to open the URL.</source>
-        <translation type="obsolete">No es pot obrir l&apos;URL.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">L&apos;URL s&apos;ha copiat al porta-retalls.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="obsolete">La captura s&apos;ha copiat al porta-retalls.</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="obsolete">Copia l&apos;URL</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="obsolete">Obri l&apos;URL</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="obsolete">Imatge al porta-retalls.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploader</name>
-    <message>
-        <location filename="../../src/tools/imgur/imguruploader.cpp" line="39"/>
-        <source>Upload to Imgur</source>
-        <translation>Upload to Imgur</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgur/imguruploader.cpp" line="53"/>
-        <source>Uploading Image</source>
-        <translation>Uploading Image</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgur/imguruploader.cpp" line="165"/>
-        <source>Copy URL</source>
-        <translation>Copy URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgur/imguruploader.cpp" line="166"/>
-        <source>Open URL</source>
-        <translation>Open URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgur/imguruploader.cpp" line="167"/>
-        <source>Delete image</source>
-        <translation>Delete image</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgur/imguruploader.cpp" line="168"/>
-        <source>Image to Clipboard.</source>
-        <translation>Image to Clipboard.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgur/imguruploader.cpp" line="192"/>
-        <location filename="../../src/tools/imgur/imguruploader.cpp" line="206"/>
-        <source>Unable to open the URL.</source>
-        <translation>Unable to open the URL.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgur/imguruploader.cpp" line="199"/>
-        <source>URL copied to clipboard.</source>
-        <translation>URL copied to clipboard.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgur/imguruploader.cpp" line="213"/>
-        <source>Screenshot copied to clipboard.</source>
-        <translation>Screenshot copied to clipboard.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploaderTool</name>
-    <message>
-        <location filename="../../src/tools/imgur/imguruploadertool.cpp" line="24"/>
-        <source>Image Uploader</source>
-        <translation>Image Uploader</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgur/imguruploadertool.cpp" line="34"/>
-        <source>Upload the selection to Imgur</source>
-        <translation>Upload the selection to Imgur</translation>
     </message>
 </context>
 <context>
@@ -1142,11 +966,6 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</translati
         <translation>Unable to write in</translation>
     </message>
     <message>
-        <location filename="../../src/tools/imgur/imguruploader.cpp" line="99"/>
-        <source>URL copied to clipboard.</source>
-        <translation>URL copied to clipboard.</translation>
-    </message>
-    <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="50"/>
         <source>Options</source>
         <translation>Options</translation>
@@ -1173,8 +992,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</translati
     </message>
     <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="331"/>
-        <source>Per default runs Flameshot in the background and adds a tray icon for configuration.</source>
-        <translation>Per default runs Flameshot in the background and adds a tray icon for configuration.</translation>
+        <source>Per default runs Screenshot+ in the background and adds a tray icon for configuration.</source>
+        <translation>Per default runs Screenshot+ in the background and adds a tray icon for configuration.</translation>
     </message>
     <message>
         <location filename="../../src/core/controller.cpp" line="508"/>
@@ -1246,12 +1065,6 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</translati
         <location filename="../../src/utils/configshortcuts.cpp" line="76"/>
         <source>Quit capture</source>
         <translation>Quit capture</translation>
-    </message>
-    <message>
-        <location filename="../../src/utils/configshortcuts.cpp" line="82"/>
-        <location filename="../../src/utils/configshortcuts.cpp" line="86"/>
-        <source>Screenshot history</source>
-        <translation>Screenshot history</translation>
     </message>
     <message>
         <location filename="../../src/utils/configshortcuts.cpp" line="84"/>
@@ -1550,8 +1363,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</translati
     <name>SystemNotification</name>
     <message>
         <location filename="../../src/utils/systemnotification.cpp" line="30"/>
-        <source>Flameshot Info</source>
-        <translation>Flameshot Info</translation>
+        <source>Screenshot+ Info</source>
+        <translation>Screenshot+ Info</translation>
     </message>
 </context>
 <context>
@@ -1645,8 +1458,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</translati
     <name>UpdateNotificationWidget</name>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="69"/>
-        <source>New Flameshot version %1 is available</source>
-        <translation>New Flameshot version %1 is available</translation>
+        <source>New Screenshot+ version %1 is available</source>
+        <translation>New Screenshot+ version %1 is available</translation>
     </message>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="122"/>
