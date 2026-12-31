@@ -1,11 +1,13 @@
 target_sources(flameshot PRIVATE
     flameshot.h
+    zalohotkeyguard.h
     flameshotdaemon.h
     qguiappcurrentscreen.h
 )
 
 target_sources(flameshot PRIVATE
     capturerequest.cpp
+    zalohotkeyguard.cpp
     flameshot.cpp
     flameshotdaemon.cpp
     qguiappcurrentscreen.cpp
@@ -25,8 +27,4 @@ target_sources(flameshot PRIVATE
     signaldaemon.cpp
 )
 endif ()
-endif ()
-
-if (WIN32)
-    target_sources(flameshot PRIVATE globalshortcutfilter.h globalshortcutfilter.cpp)
 endif ()

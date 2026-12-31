@@ -33,3 +33,13 @@ target_include_directories(tst_resizehandles PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(tst_resizehandles PRIVATE Qt6::Core Qt6::Test)
 
 add_test(NAME resizehandles COMMAND tst_resizehandles)
+
+# Screenshot+: Zalo hotkey conflict logic (pure shortcut comparison).
+find_package(Qt6 REQUIRED COMPONENTS Gui)
+add_executable(tst_zalohotkeyguard
+  tst_zalohotkeyguard.cpp
+  ${CMAKE_SOURCE_DIR}/src/core/zalohotkeyguard.cpp
+)
+target_include_directories(tst_zalohotkeyguard PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_zalohotkeyguard PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+add_test(NAME zalohotkeyguard COMMAND tst_zalohotkeyguard)

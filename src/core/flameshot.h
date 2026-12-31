@@ -21,6 +21,7 @@ class UploadHistory;
 #endif
 #if (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
 class QHotkey;
+class QTimer;
 #endif
 
 enum ErrCode : uint8_t
@@ -74,6 +75,8 @@ public:
 signals:
     void captureTaken(QPixmap p);
     void captureFailed();
+    // Screenshot+: true while the global hotkey is yielded to Zalo.
+    void hotkeyYieldedChanged(bool yielded);
 
 public slots:
     void requestCapture(const CaptureRequest& request);
@@ -106,6 +109,27 @@ private:
 
 #if (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
     QHotkey* m_HotkeyScreenshotCapture;
+#endif
+#if defined(Q_OS_WIN)
+public:
+    bool hotkeyYielded() const { return m_hotkeyYielded; }
+
+private:
+    void evaluateGlobalHotkey();
+    void setHotkeyYielded(bool yielded);
+    void warnZaloConflict();
+    void warnHotkeyTaken(const QString& shortcut);
+
+    QTimer* m_zaloPollTimer = nullptr;
+    bool m_hotkeyYielded = false;
+    bool m_warnedForThisZaloRun = false;
+    bool m_hotkeyDialogOpen = false;
+    QString m_warnedTakenShortcut;
+#else
+public:
+    bool hotkeyYielded() const { return false; }
+
+private:
 #endif
 #if (defined(Q_OS_MACOS) && ENABLE_IMGUR)
     QHotkey* m_HotkeyScreenshotHistory;

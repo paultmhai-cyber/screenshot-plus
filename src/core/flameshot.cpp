@@ -3,6 +3,7 @@
 
 #include "flameshot.h"
 #include "core/flameshotdaemon.h"
+#include "core/zalohotkeyguard.h"
 #if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
 #include "qhotkey.h"
 #endif
@@ -114,8 +115,28 @@ Flameshot::Flameshot()
         CGRequestScreenCaptureAccess();
     }
 #endif
-#if (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-    // Set global shortcuts for MacOS or Windows
+#if defined(Q_OS_WIN)
+    // Screenshot+: configurable global hotkey (default Ctrl+Alt+S), with
+    // Zalo coexistence handled by evaluateGlobalHotkey(). No Print Screen.
+    m_HotkeyScreenshotCapture = new QHotkey(
+      QKeySequence(ConfigHandler().shortcut("TAKE_SCREENSHOT")), false, this);
+    QObject::connect(m_HotkeyScreenshotCapture,
+                     &QHotkey::activated,
+                     qApp,
+                     [this]() { gui(); });
+    m_zaloPollTimer = new QTimer(this);
+    m_zaloPollTimer->setInterval(2000);
+    QObject::connect(m_zaloPollTimer,
+                     &QTimer::timeout,
+                     this,
+                     &Flameshot::evaluateGlobalHotkey);
+    QObject::connect(ConfigHandler::getInstance(),
+                     &ConfigHandler::fileChanged,
+                     this,
+                     &Flameshot::evaluateGlobalHotkey);
+    m_zaloPollTimer->start();
+    QTimer::singleShot(0, this, &Flameshot::evaluateGlobalHotkey);
+#elif defined(Q_OS_MACOS)
     m_HotkeyScreenshotCapture = new QHotkey(
       QKeySequence(ConfigHandler().shortcut("TAKE_SCREENSHOT")), true, this);
     QObject::connect(m_HotkeyScreenshotCapture,
@@ -132,6 +153,100 @@ Flameshot::Flameshot()
                      [this]() { history(); });
 #endif
 }
+
+
+#if defined(Q_OS_WIN)
+void Flameshot::setHotkeyYielded(bool yielded)
+{
+    if (m_hotkeyYielded != yielded) {
+        m_hotkeyYielded = yielded;
+        emit hotkeyYieldedChanged(yielded);
+    }
+}
+
+void Flameshot::evaluateGlobalHotkey()
+{
+    if (!m_HotkeyScreenshotCapture) {
+        return;
+    }
+    const QString shortcut = ConfigHandler().shortcut("TAKE_SCREENSHOT");
+    if (m_HotkeyScreenshotCapture->shortcut() != QKeySequence(shortcut)) {
+        m_HotkeyScreenshotCapture->setShortcut(QKeySequence(shortcut), false);
+        m_warnedTakenShortcut.clear();
+    }
+    if (shortcut.isEmpty()) {
+        m_HotkeyScreenshotCapture->setRegistered(false);
+        setHotkeyYielded(false);
+        return;
+    }
+
+    const ZaloState zalo = detectZaloState();
+    if (zalo == ZaloState::NotRunning) {
+        m_warnedForThisZaloRun = false;
+    }
+    const bool mustYield =
+      shortcutConflictsWithZalo(shortcut) &&
+      (zalo == ZaloState::RunningLikelyLoggedIn ||
+       zalo == ZaloState::RunningUnknown);
+    if (mustYield) {
+        // Yield to Zalo; never hook or block its hotkey.
+        m_HotkeyScreenshotCapture->setRegistered(false);
+        setHotkeyYielded(true);
+        if (!m_warnedForThisZaloRun && !m_hotkeyDialogOpen) {
+            m_warnedForThisZaloRun = true;
+            QTimer::singleShot(0, this, &Flameshot::warnZaloConflict);
+        }
+        return;
+    }
+
+    setHotkeyYielded(false);
+    if (!m_HotkeyScreenshotCapture->isRegistered()) {
+        m_HotkeyScreenshotCapture->setRegistered(true);
+    }
+    if (!m_HotkeyScreenshotCapture->isRegistered() &&
+        m_warnedTakenShortcut != shortcut && !m_hotkeyDialogOpen) {
+        m_warnedTakenShortcut = shortcut;
+        QTimer::singleShot(
+          0, this, [this, shortcut]() { warnHotkeyTaken(shortcut); });
+    }
+}
+
+void Flameshot::warnZaloConflict()
+{
+    m_hotkeyDialogOpen = true;
+    QMessageBox box;
+    box.setWindowTitle(tr("Screenshot+ — trùng phím với Zalo"));
+    box.setIcon(QMessageBox::Warning);
+    box.setText(
+      tr("Zalo đang chạy và có vẻ đã đăng nhập. Phím chụp của Screenshot+ "
+         "trùng phím của Zalo nên Screenshot+ đã nhường phím cho Zalo; "
+         "bạn vẫn chụp được bằng biểu tượng ở khay hệ thống.\n\n"
+         "Đổi phím Screenshot+ sang Ctrl+Alt+X để dùng song song?"));
+    auto* changeButton =
+      box.addButton(tr("Đổi sang Ctrl+Alt+X"), QMessageBox::AcceptRole);
+    box.addButton(tr("Để sau"), QMessageBox::RejectRole);
+    box.exec();
+    m_hotkeyDialogOpen = false;
+    if (box.clickedButton() == changeButton) {
+        ConfigHandler().setShortcut("TAKE_SCREENSHOT",
+                                    QStringLiteral("Ctrl+Alt+X"));
+        evaluateGlobalHotkey();
+    }
+}
+
+void Flameshot::warnHotkeyTaken(const QString& shortcut)
+{
+    m_hotkeyDialogOpen = true;
+    QMessageBox::warning(
+      nullptr,
+      tr("Screenshot+ — phím tắt đang bị giữ"),
+      tr("Không đăng ký được phím tắt %1 vì ứng dụng khác đang giữ phím "
+         "này. Hãy đổi phím trong Cài đặt → Phím tắt, hoặc chụp bằng biểu "
+         "tượng Screenshot+ ở khay hệ thống.")
+        .arg(shortcut));
+    m_hotkeyDialogOpen = false;
+}
+#endif
 
 Flameshot* Flameshot::instance()
 {

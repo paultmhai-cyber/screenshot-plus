@@ -28,7 +28,7 @@ QIcon AcceptTool::icon(const QColor& background, bool inEditor) const
 
 QString AcceptTool::name() const
 {
-    return tr("Accept");
+    return tr("Copy");
 }
 
 CaptureTool::Type AcceptTool::type() const
@@ -38,7 +38,7 @@ CaptureTool::Type AcceptTool::type() const
 
 QString AcceptTool::description() const
 {
-    return tr("Accept the capture");
+    return tr("Copy image to clipboard (Enter)");
 }
 
 CaptureTool* AcceptTool::copy(QObject* parent)
@@ -48,6 +48,13 @@ CaptureTool* AcceptTool::copy(QObject* parent)
 
 void AcceptTool::pressed(CaptureContext& context)
 {
+    // Screenshot+: Enter = Copy image to clipboard when the capture was
+    // started without a preset export task (normal Zalo-like flow).
+    if (context.request.tasks() == CaptureRequest::NO_TASK ||
+        context.request.tasks() == CaptureRequest::PRINT_GEOMETRY) {
+        emit requestAction(REQ_CLEAR_SELECTION);
+        context.request.addTask(CaptureRequest::COPY);
+    }
     emit requestAction(REQ_CAPTURE_DONE_OK);
     if (context.request.tasks() & CaptureRequest::PIN) {
         QRect geometry = context.selection;

@@ -36,7 +36,6 @@
 #endif
 
 #ifdef Q_OS_WIN
-#include "core/globalshortcutfilter.h"
 #endif
 
 namespace {
@@ -390,10 +389,7 @@ void FlameshotDaemon::initTrayIcon()
     if (!ConfigHandler().disabledTrayIcon()) {
         enableTrayIcon(true);
     }
-#if defined(Q_OS_WIN)
-    GlobalShortcutFilter* nativeFilter = new GlobalShortcutFilter(this);
-    qApp->installNativeEventFilter(nativeFilter);
-#endif
+    // Screenshot+: no fixed Print Screen hotkey on Windows.
 }
 
 void FlameshotDaemon::enableTrayIcon(bool enable)

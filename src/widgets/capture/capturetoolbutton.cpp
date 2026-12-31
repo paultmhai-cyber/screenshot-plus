@@ -147,6 +147,7 @@ static std::map<CaptureTool::Type, int> buttonTypeOrder{
     { CaptureTool::TYPE_REDO, 14 },
     { CaptureTool::TYPE_COPY, 15 },
     { CaptureTool::TYPE_SAVE, 16 },
+    { CaptureTool::TYPE_COPYSAVE, 17 },
 #ifdef ENABLE_IMGUR
     { CaptureTool::TYPE_IMAGEUPLOADER, 17 },
 #endif
@@ -180,6 +181,7 @@ QList<CaptureTool::Type> CaptureToolButton::iterableButtonTypes = {
     CaptureTool::TYPE_INVERT,        CaptureTool::TYPE_MOVESELECTION,
     CaptureTool::TYPE_UNDO,          CaptureTool::TYPE_REDO,
     CaptureTool::TYPE_COPY,          CaptureTool::TYPE_SAVE,
+    CaptureTool::TYPE_COPYSAVE,
     CaptureTool::TYPE_EXIT,
 #ifdef ENABLE_IMGUR
     CaptureTool::TYPE_IMAGEUPLOADER,

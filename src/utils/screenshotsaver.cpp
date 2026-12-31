@@ -99,19 +99,20 @@ bool saveToFilesystem(const QPixmap& capture,
                       const QString& path,
                       const QString& messagePrefix)
 {
-    QString completePath = FileNameHandler().properScreenshotPath(
-      path, ConfigHandler().saveAsFileExtension());
+    // Screenshot+: PNG only, never JPEG/other formats.
+    QString completePath =
+      FileNameHandler().properScreenshotPath(path, QStringLiteral("png"));
+    if (!completePath.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)) {
+        completePath =
+          QFileInfo(completePath).dir().filePath(
+            QFileInfo(completePath).completeBaseName() +
+            QStringLiteral(".png"));
+    }
     QFile file{ completePath };
     bool okay = false;
 
     if (file.open(QIODevice::WriteOnly)) {
-        QString saveExtension;
-        saveExtension = QFileInfo(completePath).suffix().toLower();
-        if (saveExtension == "jpg" || saveExtension == "jpeg") {
-            okay = capture.save(&file, nullptr, ConfigHandler().jpegQuality());
-        } else {
-            okay = capture.save(&file);
-        }
+        okay = capture.save(&file, "PNG");
 
         QString saveMessage = messagePrefix;
         QString notificationPath = completePath;
@@ -142,55 +143,10 @@ QString ShowSaveFileDialog(const QString& title, const QString& directory)
     QFileDialog dialog(nullptr, title, directory);
     dialog.setAcceptMode(QFileDialog::AcceptSave);
 
-    // Build string list of supported image formats
-    QStringList mimeTypeList;
-    for (const auto& mimeType : QImageWriter::supportedMimeTypes()) {
-        // image/heif has several aliases and they cause glitch in save dialog
-        // It is necessary to keep the image/heif (otherwise HEIF plug-in from
-        // kimageformats will not work) but the aliases could be filtered out.
-        if (mimeType != "image/heic" && mimeType != "image/heic-sequence" &&
-            mimeType != "image/heif-sequence") {
-            mimeTypeList.append(mimeType);
-        }
-    }
-    dialog.setMimeTypeFilters(mimeTypeList);
-
-    QString suffix = ConfigHandler().saveAsFileExtension();
-    if (suffix.isEmpty()) {
-        suffix = "png";
-    }
-    QString defaultMimeType =
-      QMimeDatabase().mimeTypeForFile("image." + suffix).name();
-    dialog.selectMimeTypeFilter(defaultMimeType);
-    dialog.setDefaultSuffix(suffix);
-    // Follow the format picked in the file type dropdown: use its suffix
-    // when the typed name has none, and swap the extension of a name that
-    // already has one (the Qt dialog does this itself, GTK's does not).
-    QObject::connect(&dialog,
-                     &QFileDialog::filterSelected,
-                     &dialog,
-                     [&dialog](const QString&) {
-                         QString newSuffix =
-                           QMimeDatabase()
-                             .mimeTypeForName(dialog.selectedMimeTypeFilter())
-                             .preferredSuffix();
-                         if (newSuffix.isEmpty()) {
-                             return;
-                         }
-                         dialog.setDefaultSuffix(newSuffix);
-                         QStringList files = dialog.selectedFiles();
-                         if (files.isEmpty()) {
-                             return;
-                         }
-                         QFileInfo info(files.constFirst());
-                         QString oldSuffix = info.suffix().toLower();
-                         if (oldSuffix != newSuffix &&
-                             QImageWriter::supportedImageFormats().contains(
-                               oldSuffix.toLatin1())) {
-                             dialog.selectFile(info.dir().filePath(
-                               info.completeBaseName() + "." + newSuffix));
-                         }
-                     });
+    // Screenshot+: PNG only.
+    dialog.setMimeTypeFilters({ QStringLiteral("image/png") });
+    dialog.selectMimeTypeFilter(QStringLiteral("image/png"));
+    dialog.setDefaultSuffix(QStringLiteral("png"));
     if (dialog.exec() == QDialog::Accepted) {
         return dialog.selectedFiles().constFirst();
     } else {
@@ -238,6 +194,7 @@ void saveToClipboardMime(const QPixmap& capture, const QString& imageType)
         }
 #else
         mimeData->setData("image/" + imageType, array);
+        mimeData->setImageData(formattedPixmap.toImage());
         QApplication::clipboard()->setMimeData(mimeData);
 #endif
 
@@ -261,25 +218,21 @@ void saveToClipboard(const QPixmap& capture)
     } else {
         AbstractLogger() << QObject::tr("Capture saved to clipboard.");
     }
+    // Screenshot+: clipboard image is always PNG (paste as picture).
 #if defined(Q_OS_MACOS)
-    // On macOS, setPixmap uses lazy clipboard which fails when the
-    // process exits ("Cannot keep promise"). Always use serialized bytes.
-    saveToClipboardMime(capture,
-                        ConfigHandler().useJpgForClipboard() ? "jpeg" : "png");
+    saveToClipboardMime(capture, "png");
 #else
-    if (ConfigHandler().useJpgForClipboard()) {
-        saveToClipboardMime(capture, "jpeg");
-    } else {
 #if defined(Q_OS_UNIX)
-        if (DesktopInfo().waylandDetected()) {
-            saveToClipboardMime(capture, "png");
-        } else {
-            QApplication::clipboard()->setPixmap(capture);
-        }
-#else
+    if (DesktopInfo().waylandDetected()) {
+        saveToClipboardMime(capture, "png");
+    } else {
         QApplication::clipboard()->setPixmap(capture);
-#endif
     }
+#else
+    // Windows: publish PNG bytes plus the bitmap so apps like Zalo paste
+    // the capture as an inline image, not as a file.
+    saveToClipboardMime(capture, "png");
+#endif
 #endif
 }
 
