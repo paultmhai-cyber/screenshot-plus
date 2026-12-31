@@ -155,10 +155,11 @@ void FlameshotDaemon::createPin(const QPixmap& capture, QRect geometry)
 #endif
 }
 
-void FlameshotDaemon::copyToClipboard(const QPixmap& capture)
+void FlameshotDaemon::copyToClipboard(const QPixmap& capture,
+                                      bool allowAutoSave)
 {
     if (instance()) {
-        instance()->attachScreenshotToClipboard(capture);
+        instance()->attachScreenshotToClipboard(capture, allowAutoSave);
         return;
     }
 
@@ -168,10 +169,11 @@ void FlameshotDaemon::copyToClipboard(const QPixmap& capture)
 #if defined(USE_KDSINGLEAPPLICATION) &&                                        \
   (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
     auto kdsa = KDSingleApplication(QStringLiteral("org.screenshotplus.ScreenshotPlus"));
-    stream << QStringLiteral("attachScreenshotToClipboard") << capture;
+    stream << QStringLiteral("attachScreenshotToClipboard") << capture
+           << allowAutoSave;
     kdsa.sendMessage(data);
 #else
-    stream << capture;
+    stream << capture << allowAutoSave;
     QDBusMessage m =
       createMethodCall(QStringLiteral("attachScreenshotToClipboard"));
 
@@ -331,7 +333,8 @@ void FlameshotDaemon::attachPin(const QPixmap& pixmap, QRect geometry)
     pinWidget->activateWindow();
 }
 
-void FlameshotDaemon::attachScreenshotToClipboard(const QPixmap& pixmap)
+void FlameshotDaemon::attachScreenshotToClipboard(const QPixmap& pixmap,
+                                                  bool allowAutoSave)
 {
     m_hostingClipboard = true;
     QClipboard* clipboard = QApplication::clipboard();
@@ -339,7 +342,7 @@ void FlameshotDaemon::attachScreenshotToClipboard(const QPixmap& pixmap)
     // This variable is necessary because the signal doesn't get blocked on
     // windows for some reason
     m_clipboardSignalBlocked = true;
-    saveToClipboard(pixmap);
+    saveToClipboard(pixmap, allowAutoSave);
     clipboard->blockSignals(false);
 }
 
@@ -360,9 +363,13 @@ void FlameshotDaemon::attachScreenshotToClipboard(const QByteArray& screenshot)
 {
     QDataStream stream(screenshot);
     QPixmap p;
+    bool allowAutoSave = true;
     stream >> p;
+    if (!stream.atEnd()) {
+        stream >> allowAutoSave;
+    }
 
-    attachScreenshotToClipboard(p);
+    attachScreenshotToClipboard(p, allowAutoSave);
 }
 
 void FlameshotDaemon::attachTextToClipboard(const QString& text,
@@ -502,10 +509,14 @@ void FlameshotDaemon::messageReceivedFromSecondaryInstance(
         }
     } else if (methodCall == QStringLiteral("attachScreenshotToClipboard")) {
         QPixmap capture;
+        bool allowAutoSave = true;
         stream >> capture;
-        // qDebug() << "Pixmap:" << capture;
+        if (!stream.atEnd()) {
+            stream >> allowAutoSave;
+        }
         if (!capture.isNull()) {
-            FlameshotDaemon::instance()->attachScreenshotToClipboard(capture);
+            FlameshotDaemon::instance()->attachScreenshotToClipboard(
+              capture, allowAutoSave);
         } else {
             qWarning() << "Received \"attachScreenshotToClipboard\" from "
                           "second instance, but pixmap is empty!";

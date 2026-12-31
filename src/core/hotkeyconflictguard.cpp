@@ -85,6 +85,19 @@ OtherAppWindowKind classifyOtherAppWindow(const QString& title,
     return OtherAppWindowKind::Other;
 }
 
+OtherCaptureAppState otherCaptureAppStateForSnapshot(
+  std::optional<int> matchingProcessCount)
+{
+    if (!matchingProcessCount.has_value()) {
+        return OtherCaptureAppState::RunningUnknown;
+    }
+    if (matchingProcessCount.value() <= 0) {
+        return OtherCaptureAppState::NotRunning;
+    }
+    // Running: window classification refines this further.
+    return OtherCaptureAppState::RunningUnknown;
+}
+
 bool shortcutConflictsWithOtherCaptureApp(const QString& shortcut)
 {
     const QKeySequence seq(shortcut);
@@ -141,6 +154,8 @@ GlobalShortcutError validateGlobalShortcut(const QString& shortcut)
 #include <tlhelp32.h>
 
 #include <QSet>
+#include <optional>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -202,18 +217,23 @@ bool otherAppProcessCreationTime(DWORD pid,
     return ok;
 }
 
-QSet<DWORD> refreshOtherAppPids()
+std::optional<QSet<DWORD>> refreshOtherAppPids()
 {
-    g_cachedOtherAppProcesses.clear();
-    g_pollsSinceCacheRefresh = 0;
     QSet<DWORD> pids;
+    std::vector<CachedOtherAppProcess> newCache;
     HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (snapshot == INVALID_HANDLE_VALUE) {
-        return pids;
+        // Snapshot failed: unknown, not "not running". Keep the
+        // old cache; the caller yields the hotkey this poll.
+        return std::nullopt;
     }
     PROCESSENTRY32W entry{};
     entry.dwSize = sizeof(entry);
-    if (Process32FirstW(snapshot, &entry)) {
+    if (!Process32FirstW(snapshot, &entry)) {
+        CloseHandle(snapshot);
+        return std::nullopt;
+    }
+    {
         do {
             const QString base = QString::fromWCharArray(entry.szExeFile);
             if (base.compare(otherCaptureAppImageName(),
@@ -229,25 +249,37 @@ QSet<DWORD> refreshOtherAppPids()
             // PID + creation time (guards against PID reuse).
             if (otherAppProcessCreationTime(
                   entry.th32ProcessID, creationTime, true)) {
-                g_cachedOtherAppProcesses.push_back(
+                newCache.push_back(
                   { entry.th32ProcessID, creationTime });
             }
         } while (Process32NextW(snapshot, &entry));
     }
+    const DWORD iterError = GetLastError();
     CloseHandle(snapshot);
+    if (iterError != ERROR_NO_MORE_FILES) {
+        // Truncated snapshot: unknown, never "not running".
+        return std::nullopt;
+    }
+    // Only a successful snapshot replaces the cache.
+    g_cachedOtherAppProcesses = std::move(newCache);
+    g_pollsSinceCacheRefresh = 0;
     return pids;
 }
 
-QSet<DWORD> snapshotOtherAppPids()
+std::optional<QSet<DWORD>> snapshotOtherAppPids()
 {
     QSet<DWORD> pids;
     HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (snapshot == INVALID_HANDLE_VALUE) {
-        return pids;
+        return std::nullopt;
     }
     PROCESSENTRY32W entry{};
     entry.dwSize = sizeof(entry);
-    if (Process32FirstW(snapshot, &entry)) {
+    if (!Process32FirstW(snapshot, &entry)) {
+        CloseHandle(snapshot);
+        return std::nullopt;
+    }
+    {
         do {
             const QString base = QString::fromWCharArray(entry.szExeFile);
             if (base.compare(otherCaptureAppImageName(),
@@ -256,11 +288,15 @@ QSet<DWORD> snapshotOtherAppPids()
             }
         } while (Process32NextW(snapshot, &entry));
     }
+    const DWORD iterError = GetLastError();
     CloseHandle(snapshot);
+    if (iterError != ERROR_NO_MORE_FILES) {
+        return std::nullopt;
+    }
     return pids;
 }
 
-QSet<DWORD> otherAppPids()
+std::optional<QSet<DWORD>> otherAppPids()
 {
     if (!g_cachedOtherAppProcesses.empty() &&
         ++g_pollsSinceCacheRefresh < kCacheRefreshPolls) {
@@ -268,13 +304,16 @@ QSet<DWORD> otherAppPids()
         // restart) must be picked up now, not at the periodic
         // refresh: its windows would otherwise be ignored and the
         // state misread for up to ~30s.
-        const QSet<DWORD> current = snapshotOtherAppPids();
+        const auto current = snapshotOtherAppPids();
+        if (!current.has_value()) {
+            return std::nullopt;
+        }
         QSet<DWORD> cached;
         for (const CachedOtherAppProcess& process :
              g_cachedOtherAppProcesses) {
             cached.insert(process.pid);
         }
-        if (current != cached) {
+        if (current.value() != cached) {
             return refreshOtherAppPids();
         }
         QSet<DWORD> alive;
@@ -288,8 +327,15 @@ QSet<DWORD> otherAppPids()
                 alive.insert(cached.pid);
             }
         }
-        if (!alive.isEmpty()) {
+        if (alive.size() ==
+            static_cast<int>(g_cachedOtherAppProcesses.size())) {
             return alive;
+        }
+        if (!alive.isEmpty()) {
+            // A cached PID died or was reused while others live:
+            // the surviving subset could miss the main window and
+            // misread the state as logged out. Refresh fully.
+            return refreshOtherAppPids();
         }
         // Every cached process exited: the other app may have restarted under new
         // PIDs, so fall through to a full refresh right away.
@@ -314,10 +360,20 @@ BOOL CALLBACK enumOtherAppWindows(HWND hwnd, LPARAM lParam)
         !IsWindowVisible(hwnd)) {
         return TRUE;
     }
+    if (IsIconic(hwnd)) {
+        // Minimized: logged-in main window in the taskbar, whatever
+        // its chat title says (even an empty/unreadable one).
+        // Unknown -> yield, never Login.
+        info->hasOtherVisibleWindow = true;
+        return TRUE;
+    }
     wchar_t titleBuffer[512];
     const int titleLength = GetWindowTextW(hwnd, titleBuffer, 512);
     const QString title = QString::fromWCharArray(titleBuffer, titleLength);
     if (title.isEmpty()) {
+        // Visible window we cannot identify: unknown -> yield,
+        // never proof of logged out.
+        info->hasOtherVisibleWindow = true;
         return TRUE;
     }
 
@@ -325,12 +381,6 @@ BOOL CALLBACK enumOtherAppWindows(HWND hwnd, LPARAM lParam)
     // large main window mentioning login in its title stays Main, and a
     // window whose rect cannot be read is Other (unknown -> yield),
     // never Login.
-    if (IsIconic(hwnd)) {
-        // Minimized: logged-in main window in the taskbar, whatever
-        // its chat title says. Unknown -> yield, never Login.
-        info->hasOtherVisibleWindow = true;
-        return TRUE;
-    }
     RECT rect{};
     const bool haveRect = GetWindowRect(hwnd, &rect) != FALSE;
     const int width = haveRect ? static_cast<int>(rect.right - rect.left) : 0;
@@ -353,10 +403,16 @@ BOOL CALLBACK enumOtherAppWindows(HWND hwnd, LPARAM lParam)
 
 OtherCaptureAppState detectOtherCaptureAppState()
 {
-    const QSet<DWORD> pids = otherAppPids();
-    if (pids.isEmpty()) {
-        return OtherCaptureAppState::NotRunning;
+    const auto pidsOpt = otherAppPids();
+    if (!pidsOpt.has_value() || pidsOpt->isEmpty()) {
+        // Failed snapshot -> RunningUnknown (yield); successful
+        // empty snapshot -> NotRunning (take the hotkey back).
+        return otherCaptureAppStateForSnapshot(
+          pidsOpt.has_value()
+            ? std::optional<int>(static_cast<int>(pidsOpt->size()))
+            : std::nullopt);
     }
+    const QSet<DWORD> pids = pidsOpt.value();
     OtherAppWindowInfo info;
     info.otherAppPids = &pids;
     EnumWindows(enumOtherAppWindows, reinterpret_cast<LPARAM>(&info));

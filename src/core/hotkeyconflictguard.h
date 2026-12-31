@@ -21,6 +21,8 @@
 
 #include <QString>
 
+#include <optional>
+
 enum class OtherCaptureAppState
 {
     NotRunning,
@@ -32,6 +34,13 @@ enum class OtherCaptureAppState
 // Callers must only call this when shortcutConflictsWithOtherCaptureApp() is true for
 // the configured hotkey; otherwise no process scan should happen at all.
 OtherCaptureAppState detectOtherCaptureAppState();
+
+// Pure decision for the process snapshot, split out for tests:
+// a failed snapshot (nullopt) is RunningUnknown -- yield the
+// hotkey -- never NotRunning. Only a successful snapshot with
+// zero matching processes proves the other app is not running.
+OtherCaptureAppState otherCaptureAppStateForSnapshot(
+  std::optional<int> matchingProcessCount);
 
 // Classification of one visible top-level window of the other app, split
 // out as a pure function so the heuristic is unit-testable off Windows.

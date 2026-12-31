@@ -492,8 +492,9 @@ void ConfigHandler::setAllTheButtons()
 
 void ConfigHandler::setToolSize(CaptureTool::Type toolType, int size)
 {
-    if (toolType == CaptureTool::NONE) {
-        return; // no tool: never write into a size bucket
+    if (toolType == CaptureTool::NONE ||
+        toolType == CaptureTool::TYPE_MOVESELECTION) {
+        return; // no drawing tool: never write into a size bucket
     }
     size = qBound(1, size, toolType == CaptureTool::TYPE_PIXELATE ? 8 : 30);
     if (toolType == CaptureTool::TYPE_TEXT) {

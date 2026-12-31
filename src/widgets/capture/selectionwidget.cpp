@@ -32,6 +32,12 @@ SelectionWidget::SelectionWidget(QColor c, QWidget* parent)
     connect(m_animation, &QPropertyAnimation::finished, this, [this]() {
         emit geometrySettled();
     });
+    m_geometrySettleTimer = new QTimer(this);
+    m_geometrySettleTimer->setSingleShot(true);
+    connect(m_geometrySettleTimer,
+            &QTimer::timeout,
+            this,
+            &SelectionWidget::geometrySettled);
 
     int sideVal = GlobalValues::buttonBaseSize() * 0.6;
     int handleSide = sideVal / 2;
@@ -185,7 +191,10 @@ bool SelectionWidget::eventFilter(QObject* obj, QEvent* event)
                 }
             }
         }
-        if (event->type() == QEvent::MouseButtonRelease) {
+        if (event->type() == QEvent::MouseButtonRelease &&
+            static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton) {
+            // Only the left button ends a drag: a chord release
+            // must not clear the pending side mid-drag.
             m_pendingSide = NO_SIDE;
             m_startingNewSelection = false;
         }
@@ -216,6 +225,11 @@ void SelectionWidget::parentMousePressEvent(QMouseEvent* e)
 
 void SelectionWidget::parentMouseReleaseEvent(QMouseEvent* e)
 {
+    if (e->button() != Qt::LeftButton) {
+        // Chord release mid-drag: do not hide the selection, clear
+        // the active side, or settle the drag early.
+        return;
+    }
     // Released outside of the selection area: hide it, unless
     // annotations belong to it -- a plain click outside must not
     // strand them without their selection.
@@ -242,6 +256,19 @@ void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)
     SideType mouseSide = m_activeSide;
     if (!m_activeSide) {
         mouseSide = getMouseSide(e->pos());
+    }
+
+    // A click outside with a few pixels of jitter must not replace
+    // the existing selection with a tiny one: a brand-new
+    // selection only starts once the drag passes the system drag
+    // threshold. m_dragStartPos keeps the press point, so crossing
+    // the threshold still anchors at the press.
+    if (!m_newSelectionGeometryReset &&
+        (m_startingNewSelection || !isVisible() ||
+         getMouseSide(m_dragStartPos) == NO_SIDE) &&
+        (e->pos() - m_dragStartPos).manhattanLength() <=
+          QApplication::startDragDistance()) {
+        return;
     }
 
     QPoint pos;
@@ -609,9 +636,13 @@ void SelectionWidget::updateCursor()
     }
 }
 
+void SelectionWidget::scheduleGeometrySettled()
+{
+    m_geometrySettleTimer->start(400);
+}
+
 void SelectionWidget::setGeometryByKeyboard(const QRect& r)
 {
-    static QTimer timer;
     QRect rectangle = r.intersected(parentWidget()->rect());
     if (rectangle.width() <= 0) {
         rectangle.setWidth(1);
@@ -620,10 +651,5 @@ void SelectionWidget::setGeometryByKeyboard(const QRect& r)
         rectangle.setHeight(1);
     }
     setGeometry(rectangle);
-    connect(&timer,
-            &QTimer::timeout,
-            this,
-            &SelectionWidget::geometrySettled,
-            Qt::UniqueConnection);
-    timer.start(400);
+    scheduleGeometrySettled();
 }

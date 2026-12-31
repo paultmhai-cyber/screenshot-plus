@@ -30,6 +30,14 @@ void saveToClipboardMime(const QPixmap& capture, const QString& imageType);
 // cancelling a plain Save never blocks a later, unrelated copy.
 void expectCopyAfterSave();
 
+// Consume the armed Copy+Save outcome for this capture in THIS
+// process. Returns false when the save dialog was cancelled: the
+// caller must not copy at all (including via the daemon in
+// another process, which cannot see this handshake). Otherwise
+// returns true and clears allowAutoSave when the save already ran
+// (saved or failed), so the file is never written twice.
+bool takeCopySaveOutcome(const QPixmap& capture, bool& allowAutoSave);
+
 // Copy the capture to the clipboard as PNG. When allowAutoSave is true
 // the "save after copy" setting may also write the PNG file; pass false
 // when the caller has already saved (or is about to) so the file is not

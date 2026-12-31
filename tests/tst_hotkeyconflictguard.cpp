@@ -106,6 +106,20 @@ private slots:
     // Anything ambiguous is Other (caller yields), never Login: a small
     // resized main/chat window mentioning login, "qr" inside another
     // word, a login title at non-login size, or an unreadable rect.
+    // A failed process snapshot must read as unknown (yield the
+    // hotkey), never as not running (take the hotkey back and
+    // block the other app). Only a successful empty snapshot
+    // proves not running.
+    void failedSnapshotIsUnknownNotNotRunning()
+    {
+        QCOMPARE(otherCaptureAppStateForSnapshot(std::nullopt),
+                 OtherCaptureAppState::RunningUnknown);
+        QCOMPARE(otherCaptureAppStateForSnapshot(0),
+                 OtherCaptureAppState::NotRunning);
+        QCOMPARE(otherCaptureAppStateForSnapshot(2),
+                 OtherCaptureAppState::RunningUnknown);
+    }
+
     void ambiguousWindowsAreOtherNotLogin()
     {
         QCOMPARE(classifyOtherAppWindow(

@@ -6,6 +6,7 @@
 #include <QWidget>
 
 class QPropertyAnimation;
+class QTimer;
 
 class SelectionWidget : public QWidget
 {
@@ -42,6 +43,11 @@ public:
     // (press outside the old one): existing annotations must not be
     // carried/clamped by the intermediate 1x1 geometry.
     bool isStartingNewSelection() const { return m_startingNewSelection; }
+    bool ignoreMouse() const { return m_ignoreMouse; }
+    // (Re)arm the keyboard-settle timer; CaptureWidget defers a
+    // settle that lands mid-drag instead of splitting the drag's
+    // undo step.
+    void scheduleGeometrySettled();
 
     void setGeometryAnimated(const QRect& r);
     void setGeometry(const QRect& r);
@@ -93,6 +99,7 @@ private:
     void setGeometryByKeyboard(const QRect& r);
 
     QPropertyAnimation* m_animation;
+    QTimer* m_geometrySettleTimer;
 
     QColor m_color;
     QPoint m_areaOffset;

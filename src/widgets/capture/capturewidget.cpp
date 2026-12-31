@@ -442,12 +442,24 @@ void CaptureWidget::setArmed(bool armed)
         if (m_buttonHandler) {
             m_buttonHandler->hide();
         }
+        // Every floating panel goes too: an unarmed display shows
+        // its screenshot untouched, no chrome at all. Preserve a
+        // colour panel forced open by its button so re-arming
+        // brings it back as it was.
+        const bool forcedColor = m_styleBarForcedColor;
+        hidePanelsExcept(nullptr, true);
+        m_styleBarForcedColor = forcedColor;
+        updateColorButton();
+        if (m_colorPicker) {
+            m_colorPicker->hide();
+        }
     } else if (m_buttonHandler && m_selection &&
                m_selection->isVisibleTo(this)) {
         // Not via geometrySettled: that would also run ACCEPT_ON_SELECT
         // before the user has selected anything.
         m_buttonHandler->updatePosition(m_selection->geometry());
         m_buttonHandler->show();
+        updateStyleBar();
     }
 
     if (armed) {
@@ -585,7 +597,7 @@ void CaptureWidget::initColorButton()
     connect(m_colorButton, &QPushButton::clicked, this, [this]() {
         m_styleBarForcedColor = !m_styleBarForcedColor;
         if (m_styleBarForcedColor) {
-            hidePanelsExcept(m_styleBar);
+            hidePanelsExcept(m_styleBar, true);
         }
         updateColorButton();
         updateStyleBar();
@@ -628,6 +640,9 @@ void CaptureWidget::handleButtonRightClick(CaptureToolButton* b)
         return;
     }
     if (b == m_shapeBarButton || b == m_penBarButton) {
+        if (m_panel) {
+            m_panel->hide();
+        }
         handleButtonLeftClick(b);
         return;
     }
@@ -636,9 +651,7 @@ void CaptureWidget::handleButtonRightClick(CaptureToolButton* b)
     if (!m_activeButton || m_activeButton != b) {
         setState(b);
     }
-    if (!m_panel->isVisible()) {
-        m_panel->show();
-    }
+    showUtilityPanel();
 }
 
 void CaptureWidget::handleButtonLeftClick(CaptureToolButton* b)
@@ -766,6 +779,7 @@ QPixmap CaptureWidget::pixmap()
 bool CaptureWidget::commitCurrentTool()
 {
     if (m_activeTool) {
+        flushSelectionChange();
         if (m_activeTool->type() == CaptureTool::TYPE_TEXT) {
             // Measure the real text size first, clamp inside the
             // selection, only then draw -- drawing first and
@@ -877,6 +891,7 @@ void CaptureWidget::releaseActiveTool()
             // stack, just set current pointer to null
             m_activeTool->setEditMode(false);
             if (m_activeTool->isChanged()) {
+                flushSelectionChange();
                 pushObjectsStateToUndoStack();
             }
         } else {
@@ -893,6 +908,7 @@ void CaptureWidget::releaseActiveTool()
 
 void CaptureWidget::uncheckActiveTool()
 {
+    m_toolSizeByKeyboard = 0;
     // uncheck active tool
     m_panel->setToolWidget(nullptr);
     if (m_activeButton) {
@@ -1083,9 +1099,10 @@ void CaptureWidget::showColorPicker(const QPoint& pos)
         selectToolItemAtPos(pos);
     }
 
-    // save current state for undo/redo stack
+    // save current state for undo/redo stack (never over a drag's
+    // pre-drag backup)
     flushPendingObjectEdit();
-    if (m_panel->activeLayerIndex() >= 0) {
+    if (!m_dragBackupActive && m_panel->activeLayerIndex() >= 0) {
         m_captureToolObjectsBackup = m_captureToolObjects;
     }
 
@@ -1123,10 +1140,10 @@ bool CaptureWidget::startDrawObjectTool(const QPoint& pos)
                 &CaptureWidget::colorChanged,
                 m_activeTool,
                 &CaptureTool::onColorChanged);
-        connect(this,
-                &CaptureWidget::toolSizeChanged,
-                m_activeTool,
-                &CaptureTool::onSizeChanged);
+        // No direct toolSizeChanged -> onSizeChanged connect: the
+        // signal carries slider scale, Highlight objects store
+        // slider+14. onToolSizeChanged converts for the tool being
+        // drawn, so wheel/keys keep the +14.
         connect(m_activeTool,
                 &CaptureTool::requestAction,
                 this,
@@ -1152,6 +1169,53 @@ void CaptureWidget::flushPendingObjectEdit()
           this, m_captureToolObjects, m_captureToolObjectsBackup));
     }
     m_captureToolObjectsBackup.clear();
+}
+
+void CaptureWidget::flushSelectionChange()
+{
+    if (!m_selectionChangePending) {
+        return;
+    }
+    m_selectionChangePending = false;
+    const bool selectionHidden = !m_selection->isVisibleTo(this);
+    // One undo step for the whole selection change (objects
+    // carried/clamped). The frame itself counts: expanding the
+    // selection or shrinking it around the objects changes no
+    // bounding box, but Ctrl+Z must still restore the old frame
+    // instead of undoing the previous annotation.
+    bool changed = m_selection->geometry().normalized() !=
+                     m_selectionChangeStartGeometry ||
+                   m_selectionObjectsBackup.size() !=
+                     m_captureToolObjects.size();
+    if (!changed) {
+        for (int i = 0; i < m_captureToolObjects.size(); ++i) {
+            auto before = m_selectionObjectsBackup.at(i);
+            auto after = m_captureToolObjects.at(i);
+            if (!before || !after ||
+                before->boundingRect() != after->boundingRect()) {
+                changed = true;
+                break;
+            }
+        }
+    }
+    if (changed) {
+        // Carry both geometries so undo/redo restore the frame
+        // with the objects, never leaving restored annotations
+        // outside a shrunken selection.
+        // Cancelled/hidden selection: still record the step (the
+        // objects were clamped), but suppress the show that
+        // push()->redo() would otherwise trigger.
+        m_suppressSelectionShowOnRestore = selectionHidden;
+        m_undoStack.push(new ModificationCommand(
+          this,
+          m_captureToolObjects,
+          m_selectionObjectsBackup,
+          m_selection->geometry().normalized(),
+          m_selectionChangeStartGeometry));
+        m_suppressSelectionShowOnRestore = false;
+    }
+    m_selectionObjectsBackup.clear();
+    m_selectionChangeStartGeometry = QRect();
 }
 
 void CaptureWidget::pushObjectsStateToUndoStack(bool allowEmptyBackup)
@@ -1215,12 +1279,11 @@ int CaptureWidget::selectToolItemAtPos(const QPoint& pos)
         if (!toolItem ||
             (toolItem && !toolItem->boundingRect().contains(pos))) {
             activeLayerIndex = m_captureToolObjects.find(pos, size());
-            int oldToolSize = m_context.toolSize;
             m_panel->setActiveLayer(activeLayerIndex);
             drawObjectSelection();
-            if (oldToolSize != m_context.toolSize) {
-                emit toolSizeChanged(m_context.toolSize);
-            }
+            // Panel sync happens in updateActiveLayer(); emitting
+            // toolSizeChanged here would write the size back into
+            // the object/bucket.
         }
     }
     return activeLayerIndex;
@@ -1232,11 +1295,23 @@ void CaptureWidget::mousePressEvent(QMouseEvent* e)
     // display, and it is authoritative even if an Enter was dropped.
     emit editingStarted(monitorIndex());
 
+    // A chord press (right/middle while left is held) must not
+    // deselect, open the colour picker, or flush/split the drag
+    // already in progress.
+    if (e->button() != Qt::LeftButton &&
+        (e->buttons() & Qt::LeftButton)) {
+        return;
+    }
+
     // Not on Wayland: see CaptureToolButton::mousePressEvent. A click here can
     // close the window too (accept on select, copy on double-click).
     if (QGuiApplication::platformName() != QLatin1String("wayland")) {
         activateWindow();
     }
+    // A keyboard selection change may still be inside its settle
+    // window: settle it as its own undo step before this press
+    // mutates anything, or the stack order inverts.
+    flushSelectionChange();
     m_startMove = false;
     m_startMovePos = QPoint();
     m_mousePressedPos = e->pos();
@@ -1255,6 +1330,7 @@ void CaptureWidget::mousePressEvent(QMouseEvent* e)
             m_resizeTool->beginHandleDrag(m_resizeHandle);
             flushPendingObjectEdit();
             m_captureToolObjectsBackup = m_captureToolObjects;
+            m_dragBackupActive = true;
             updateCursor();
             return;
         }
@@ -1295,6 +1371,7 @@ void CaptureWidget::mousePressEvent(QMouseEvent* e)
                         m_resizeTool->beginHandleDrag(handle);
                         flushPendingObjectEdit();
                         m_captureToolObjectsBackup = m_captureToolObjects;
+                        m_dragBackupActive = true;
                     }
                     drawToolsData();
                     updateCursor();
@@ -1309,6 +1386,30 @@ void CaptureWidget::mousePressEvent(QMouseEvent* e)
                 m_panel->setActiveLayer(-1);
                 drawToolsData();
             }
+        }
+
+        // Pressing outside the selection while a drawing tool is
+        // active starts a selection drag/resize (presses inside,
+        // even near the edge, still draw),
+        // not a new annotation: hand the mouse back to the
+        // selection widget (it recorded the press side while
+        // ignoring) instead of swallowing the drag. The tool stays
+        // active; release re-applies ignore via
+        // updateSelectionState().
+        if (activeButtonToolType() != CaptureTool::NONE &&
+            activeButtonToolType() != CaptureTool::TYPE_MOVESELECTION &&
+            !selectionRect().contains(m_mousePressedPos)) {
+            // Commit an open text editor first, as a press outside
+            // it always did.
+            if (m_toolWidget &&
+                !m_toolWidget->geometry().contains(m_mousePressedPos)) {
+                commitCurrentTool();
+                m_panel->setToolWidget(nullptr);
+                drawToolsData();
+                updateLayersPanel();
+            }
+            m_selection->setIgnoreMouse(false);
+            return;
         }
 
         // Click using a tool excluding tool MOVE
@@ -1379,7 +1480,9 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
            side == SelectionWidget::NO_SIDE);
         const bool draggingSelection =
           m_config.showMagnifier() &&
-          e->buttons() == Qt::LeftButton && selectionTool && !m_activeTool &&
+          e->buttons() == Qt::LeftButton &&
+          (selectionTool || !m_selection->ignoreMouse()) &&
+          !m_activeTool &&
           m_resizeHandle == ResizeHandles::None && !movingObject &&
           !m_colorPicker->isVisible();
         if (draggingSelection) {
@@ -1447,6 +1550,7 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
                 // save state before movement for undo stack
                 flushPendingObjectEdit();
                 m_captureToolObjectsBackup = m_captureToolObjects;
+                m_dragBackupActive = true;
             }
             m_activeToolIsMoved = true;
             // update the old region of the selection, margins are added to
@@ -1486,6 +1590,11 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
 
 void CaptureWidget::mouseReleaseEvent(QMouseEvent* e)
 {
+    // Only the left button ends a drag; releasing a chord button
+    // mid-drag must not push/end it early.
+    if (e->button() != Qt::LeftButton) {
+        return;
+    }
     if (m_magnifier) {
         m_magnifier->hide();
     }
@@ -1499,7 +1608,7 @@ void CaptureWidget::mouseReleaseEvent(QMouseEvent* e)
         m_colorPicker->hide();
         if (!m_context.color.isValid()) {
             m_context.color = m_config.drawColor();
-            m_panel->show();
+            showUtilityPanel();
         }
     } else if (m_mouseIsClicked && m_resizeHandle != ResizeHandles::None) {
         if (m_resizeTool && m_resizeTool == activeToolObject() &&
@@ -1508,6 +1617,7 @@ void CaptureWidget::mouseReleaseEvent(QMouseEvent* e)
         } else {
             m_captureToolObjectsBackup.clear();
         }
+        m_dragBackupActive = false;
     } else if (m_mouseIsClicked) {
         if (m_activeTool) {
             // end draw/edit, clamped at the selection border
@@ -1532,9 +1642,11 @@ void CaptureWidget::mouseReleaseEvent(QMouseEvent* e)
                 pushObjectsStateToUndoStack();
             }
         }
+        m_dragBackupActive = false;
     }
     m_mouseIsClicked = false;
     m_activeToolIsMoved = false;
+    m_dragBackupActive = false;
     m_resizeHandle = ResizeHandles::None;
     m_resizeTool = nullptr;
 
@@ -1572,9 +1684,11 @@ void CaptureWidget::setToolSize(int size)
                           ? maxPixelateSize
                           : maxToolSize;
     if (!editingObject &&
-        activeButtonToolType() == CaptureTool::NONE) {
-        // No tool, no object: nowhere for the size to belong.
-        // Writing it would pollute the shared thickness bucket.
+        (activeButtonToolType() == CaptureTool::NONE ||
+         activeButtonToolType() == CaptureTool::TYPE_MOVESELECTION)) {
+        // No drawing tool, no object: nowhere for the size to
+        // belong. Writing it would pollute the shared thickness
+        // bucket (Move has no size of its own).
         return;
     }
     const int newSize = qBound(1, size, maxSize);
@@ -1609,6 +1723,15 @@ void CaptureWidget::keyPressEvent(QKeyEvent* e)
     int digit = e->text().toInt(&ok);
     if (ok && ((e->modifiers() == Qt::NoModifier) ||
                e->modifiers() == Qt::KeypadModifier)) { // digit received
+        const bool editingObject = activeToolObject() && !m_activeTool;
+        if (!editingObject &&
+            (activeButtonToolType() == CaptureTool::NONE ||
+             activeButtonToolType() ==
+               CaptureTool::TYPE_MOVESELECTION)) {
+            // No size to edit: the digit must not linger in the
+            // accumulator and leak into the next tool's size.
+            m_toolSizeByKeyboard = 0;
+        } else {
         m_toolSizeByKeyboard = 10 * m_toolSizeByKeyboard + digit;
         setToolSize(m_toolSizeByKeyboard);
         if (currentToolSize() != m_toolSizeByKeyboard) {
@@ -1618,6 +1741,7 @@ void CaptureWidget::keyPressEvent(QKeyEvent* e)
             // two-digit entry working while editing an object,
             // whose size does not live in the context.
             m_toolSizeByKeyboard = 0;
+        }
         }
     } else {
         m_toolSizeByKeyboard = 0;
@@ -1793,10 +1917,13 @@ void CaptureWidget::initPanel()
             &SidePanelWidget::togglePanel,
             m_panel,
             &UtilityPanel::toggle);
-    connect(
-      m_sidePanel, &SidePanelWidget::showPanel, m_panel, &UtilityPanel::show);
-    connect(
-      m_sidePanel, &SidePanelWidget::hidePanel, m_panel, &UtilityPanel::hide);
+    connect(m_sidePanel, &SidePanelWidget::showPanel, this, [this]() {
+        showUtilityPanel();
+    });
+    connect(m_sidePanel, &SidePanelWidget::hidePanel, this, [this]() {
+        m_panel->hide();
+        updateStyleBar();
+    });
     connect(m_sidePanel,
             &SidePanelWidget::displayGridChanged,
             this,
@@ -1866,15 +1993,35 @@ void CaptureWidget::initSelection()
         // Only deliberate move/shrink of the existing selection
         // clamps. Restoring geometry from undo/redo likewise.
         if (!m_restoringSelectionGeometry &&
-            !m_selection->isStartingNewSelection() &&
             !m_lastSelectionGeometry.isEmpty() &&
-            newGeometry != m_lastSelectionGeometry &&
-            !m_captureToolObjects.captureToolObjects().isEmpty()) {
+            newGeometry != m_lastSelectionGeometry) {
             if (!m_selectionChangePending) {
                 flushPendingObjectEdit();
                 m_selectionObjectsBackup = m_captureToolObjects;
                 m_selectionChangeStartGeometry = m_lastSelectionGeometry;
                 m_selectionChangePending = true;
+            }
+            // A brand-new selection replaces the frame (undoable
+            // via the pending step above) but must not carry/clamp
+            // existing annotations into its intermediate geometry.
+            if (m_selection->isStartingNewSelection()) {
+                m_lastSelectionGeometry = newGeometry;
+                m_buttonHandler->hide();
+                if (m_styleBar) {
+                    m_styleBar->hide();
+                    m_styleBarForcedColor = false;
+                    updateColorButton();
+                }
+                if (m_shapePanel) {
+                    m_shapePanel->hide();
+                }
+                if (m_penPanel) {
+                    m_penPanel->hide();
+                }
+                updateCursor();
+                updateSizeIndicator();
+                OverlayMessage::pop();
+                return;
             }
             const bool movedOnly =
               newGeometry.size() == m_lastSelectionGeometry.size();
@@ -1892,7 +2039,14 @@ void CaptureWidget::initSelection()
             }
             drawToolsData();
         }
-        if (!newGeometry.isEmpty()) {
+        // A first selection (no prior frame) creates no undo step:
+        // seeding m_lastSelectionGeometry with the intermediate
+        // 1x1 geometry would make the rest of the drag look like a
+        // frame change from that 1x1. geometrySettled records the
+        // finished frame instead.
+        if (!newGeometry.isEmpty() &&
+            !(m_selection->isStartingNewSelection() &&
+              m_lastSelectionGeometry.isEmpty())) {
             m_lastSelectionGeometry = newGeometry;
         }
         m_buttonHandler->hide();
@@ -1915,37 +2069,14 @@ void CaptureWidget::initSelection()
         OverlayMessage::pop();
     });
     connect(m_selection, &SelectionWidget::geometrySettled, this, [this]() {
-        if (m_selectionChangePending) {
-            m_selectionChangePending = false;
-            // One undo step for the whole selection drag (objects
-            // carried/clamped), only if something actually moved.
-            bool changed = m_selectionObjectsBackup.size() !=
-                           m_captureToolObjects.size();
-            if (!changed) {
-                for (int i = 0; i < m_captureToolObjects.size(); ++i) {
-                    auto before = m_selectionObjectsBackup.at(i);
-                    auto after = m_captureToolObjects.at(i);
-                    if (!before || !after ||
-                        before->boundingRect() != after->boundingRect()) {
-                        changed = true;
-                        break;
-                    }
-                }
-            }
-            if (changed) {
-                // Carry both geometries so undo/redo restore the
-                // frame with the objects, never leaving restored
-                // annotations outside a shrunken selection.
-                m_undoStack.push(new ModificationCommand(
-                  this,
-                  m_captureToolObjects,
-                  m_selectionObjectsBackup,
-                  m_selection->geometry().normalized(),
-                  m_selectionChangeStartGeometry));
-            }
-            m_selectionObjectsBackup.clear();
-            m_selectionChangeStartGeometry = QRect();
+        if (QApplication::mouseButtons() & Qt::LeftButton) {
+            // The keyboard settle window expired mid-drag: settling
+            // now would flush a partial drag as its own undo step
+            // and flash the panels. Defer; the release settles too.
+            m_selection->scheduleGeometrySettled();
+            return;
         }
+        flushSelectionChange();
         if (m_selection->isVisibleTo(this)) {
             if (!m_selection->geometry().isEmpty()) {
                 m_lastSelectionGeometry =
@@ -1961,12 +2092,22 @@ void CaptureWidget::initSelection()
             m_buttonHandler->show();
             updateStyleBar();
         } else {
-            m_buttonHandler->hide();
-            m_styleBarForcedColor = false;
-            updateColorButton();
-            if (m_styleBar) {
-                m_styleBar->hide();
+            // No selection: no floating panel may linger (cancel /
+            // Ctrl+Backspace path included). Forget the cancelled
+            // frame too: the next drag is a first selection again,
+            // not a replacement whose undo would resurrect the
+            // cancelled frame. Hidden only because this display is
+            // unarmed is not a cancel: keep the frame for re-arming.
+            if (!m_selectionHiddenWhileUnarmed) {
+                m_lastSelectionGeometry = QRect();
             }
+            m_buttonHandler->hide();
+            hidePanelsExcept(nullptr, true);
+            // The colour picker is not hidden here: this settle can
+            // come from the left release that picks a colour on the
+            // part of the picker outside the selection, and the
+            // release handler still has to apply it. cancel() and
+            // setArmed(false) hide the picker directly.
         }
     });
     connect(m_selection, &SelectionWidget::visibilityChanged, this, [this]() {
@@ -1994,6 +2135,8 @@ void CaptureWidget::setState(CaptureToolButton* b)
     if (!b) {
         return;
     }
+    // A half-typed two-digit size belongs to the previous tool.
+    m_toolSizeByKeyboard = 0;
     if (!hasSelection()) {
         const CaptureTool::Type t = b->tool()->type();
         if (t == CaptureTool::TYPE_ACCEPT || t == CaptureTool::TYPE_COPY ||
@@ -2033,14 +2176,20 @@ void CaptureWidget::setState(CaptureToolButton* b)
             m_activeButton->setActive(false);
             m_activeButton = nullptr;
         }
-        m_context.toolSize = m_config.toolSize(activeButtonToolType());
+        if (m_activeButton) {
+            m_context.toolSize =
+              m_config.toolSize(activeButtonToolType());
+            emit toolSizeChanged(m_context.toolSize);
+        }
+        // Toggle-off keeps the selected object editable; loading
+        // the NONE/shared bucket and emitting it would overwrite
+        // that object's size (blur level 2 -> shared 8).
         // Switching tools must not lose the chosen colour: size is
         // remembered per tool, colour is one shared value that the
         // newly selected tool adopts immediately.
         if (m_context.color.isValid()) {
             b->tool()->onColorChanged(m_context.color);
         }
-        emit toolSizeChanged(m_context.toolSize);
         updateCursor();
         updateSelectionState();
         updateTool(b->tool());
@@ -2186,11 +2335,16 @@ void CaptureWidget::onToolSizeChanged(int t)
     // overwritten by selecting/editing an existing object.
     auto selectedObject = activeToolObject();
     if (selectedObject && !m_activeTool) {
+        flushSelectionChange();
         const int maxSize =
           selectedObject->type() == CaptureTool::TYPE_PIXELATE
             ? maxPixelateSize
             : maxToolSize;
-        if (!m_existingObjectIsChanged) {
+        if (m_dragBackupActive) {
+            // The drag owns the backup; this edit joins the same
+            // undo step instead of snapshotting mid-drag.
+            m_activeToolIsMoved = true;
+        } else if (!m_existingObjectIsChanged) {
             m_captureToolObjectsBackup = m_captureToolObjects;
             m_existingObjectIsChanged = true;
         }
@@ -2210,8 +2364,9 @@ void CaptureWidget::onToolSizeChanged(int t)
         return;
     }
 
-    if (activeButtonToolType() == CaptureTool::NONE) {
-        // No active tool: do not write into any size bucket.
+    if (activeButtonToolType() == CaptureTool::NONE ||
+        activeButtonToolType() == CaptureTool::TYPE_MOVESELECTION) {
+        // No drawing tool: do not write into any size bucket.
         return;
     }
     m_context.toolSize = t;
@@ -2230,10 +2385,11 @@ void CaptureWidget::onToolSizeChanged(int t)
     }
 
     // update tool size of object being drawn (selected-object edits
-    // returned early above)
+    // returned early above). t is slider scale; convert to the
+    // object's stored scale (Highlight stores slider+14).
     if (m_activeTool != nullptr) {
+        m_activeTool->onSizeChanged(objectSizeFromDisplay(m_activeTool, t));
         if (m_activeTool->type() == CaptureTool::TYPE_TEXT) {
-            m_activeTool->onSizeChanged(t);
             QPixmap sizing = m_context.origScreenshot;
             processPixmapWithTool(&sizing, m_activeTool);
             clampObjectIntoSelection(m_activeTool);
@@ -2272,7 +2428,10 @@ void CaptureWidget::setDrawColor(const QColor& c)
         // one), backing up the pre-edit state first for undo.
         auto toolItem = activeToolObject();
         if (toolItem && !m_activeTool) {
-            if (!m_existingObjectIsChanged) {
+            flushSelectionChange();
+            if (m_dragBackupActive) {
+                m_activeToolIsMoved = true;
+            } else if (!m_existingObjectIsChanged) {
                 m_captureToolObjectsBackup = m_captureToolObjects;
                 m_existingObjectIsChanged = true;
             }
@@ -2297,14 +2456,20 @@ void CaptureWidget::updateActiveLayer(int layer)
         releaseActiveTool();
     }
 
+    m_toolSizeByKeyboard = 0;
+    flushSelectionChange();
     flushPendingObjectEdit();
     drawToolsData();
     drawObjectSelection();
     updateSelectionState();
+    // Selecting an object must sync both size sliders to that
+    // object, or the first slider nudge jumps its size.
+    updateStyleBar();
 }
 
 void CaptureWidget::onMoveCaptureToolUp(int captureToolIndex)
 {
+    flushSelectionChange();
     flushPendingObjectEdit();
     m_captureToolObjectsBackup = m_captureToolObjects;
     auto tool = m_captureToolObjects.at(captureToolIndex);
@@ -2316,6 +2481,7 @@ void CaptureWidget::onMoveCaptureToolUp(int captureToolIndex)
 
 void CaptureWidget::onMoveCaptureToolDown(int captureToolIndex)
 {
+    flushSelectionChange();
     flushPendingObjectEdit();
     m_captureToolObjectsBackup = m_captureToolObjects;
     auto tool = m_captureToolObjects.at(captureToolIndex);
@@ -2341,6 +2507,7 @@ void CaptureWidget::removeToolObject(int index)
         // in case this tool is circle counter
         const CaptureTool::Type currentToolType =
           m_captureToolObjects.at(index)->type();
+        flushSelectionChange();
         flushPendingObjectEdit();
         m_captureToolObjectsBackup = m_captureToolObjects;
         update(
@@ -2443,12 +2610,10 @@ void CaptureWidget::initShortcuts()
 
 void CaptureWidget::deleteCurrentTool()
 {
-    int oldToolSize = m_context.toolSize;
+    flushSelectionChange();
     m_panel->slotButtonDelete(true);
     drawObjectSelection();
-    if (oldToolSize != m_context.toolSize) {
-        emit toolSizeChanged(m_context.toolSize);
-    }
+    updateStyleBar();
 }
 
 void CaptureWidget::updateSizeIndicator()
@@ -2565,16 +2730,13 @@ void CaptureWidget::updateLayersPanel()
 
 void CaptureWidget::pushToolToStack()
 {
+    flushSelectionChange();
     // append current tool to the new state
     if (m_activeTool && m_activeButton) {
         disconnect(this,
                    &CaptureWidget::colorChanged,
                    m_activeTool,
                    &CaptureTool::onColorChanged);
-        disconnect(this,
-                   &CaptureWidget::toolSizeChanged,
-                   m_activeTool,
-                   &CaptureTool::onSizeChanged);
         if (m_panel->toolWidget()) {
             disconnect(m_panel->toolWidget(), nullptr, m_activeTool, nullptr);
         }
@@ -2766,10 +2928,13 @@ void CaptureWidget::clampObjectIntoSelection(CaptureTool* tool)
     }
 }
 
-void CaptureWidget::hidePanelsExcept(QWidget* keep)
+void CaptureWidget::hidePanelsExcept(QWidget* keep, bool includeUtility)
 {
     // Colour / Hình / Bút panels share the same spot beside the
     // bar; opening one must close the others instead of stacking.
+    // The utility panel only joins when a panel is opened
+    // explicitly: refresh paths (updateStyleBar while editing a
+    // size inside the utility panel) must not close it.
     if (m_styleBar && m_styleBar != keep) {
         m_styleBar->hide();
         if (m_styleBarForcedColor) {
@@ -2783,6 +2948,19 @@ void CaptureWidget::hidePanelsExcept(QWidget* keep)
     if (m_penPanel && m_penPanel != keep) {
         m_penPanel->hide();
     }
+    if (includeUtility && m_panel && m_panel != keep) {
+        m_panel->hide();
+    }
+}
+
+void CaptureWidget::showUtilityPanel()
+{
+    if (!m_panel) {
+        return;
+    }
+    hidePanelsExcept(m_panel, true);
+    m_panel->show();
+    m_panel->raise();
 }
 
 void CaptureWidget::initStyleBar()
@@ -2879,8 +3057,14 @@ void CaptureWidget::updateStyleBar()
       editingObject ? selectedObject->type() : t;
     const bool isPixelate = sizeType == CaptureTool::TYPE_PIXELATE;
     if (m_sidePanel) {
+        // Range first, then the real current size: emitting the
+        // size before widening the range clamped it to the old
+        // Che mờ max (8) and the panel kept showing 8.
+        // onToolSizeChanged blocks its own signals, so this sync
+        // never writes back into the object or a size bucket.
         m_sidePanel->setToolSizeRange(isPixelate ? maxPixelateSize
                                                  : maxToolSize);
+        m_sidePanel->onToolSizeChanged(currentToolSize());
     }
     if ((!drawingTool && !m_styleBarForcedColor && !editingObject) ||
         !hasSelection()) {
@@ -2927,6 +3111,12 @@ void CaptureWidget::updateStyleBar()
         " border: 2px solid #FFFFFF; }")
         .arg(knob.name()));
     m_styleBar->adjustSize();
+    if (m_panel && m_panel->isVisible()) {
+        // The utility panel is the open panel; refresh paths must
+        // not stack the style bar over it.
+        m_styleBar->hide();
+        return;
+    }
     // Detail panel beside the tool bar: selection leaning left -> panel
     // on the right (outside the vertical bar), leaning right -> panel
     // on the left; whichever side is preferred must still fit,
@@ -3096,7 +3286,7 @@ void CaptureWidget::toggleShapePanel()
         updateStyleBar();
         return;
     }
-    hidePanelsExcept(m_shapePanel);
+    hidePanelsExcept(m_shapePanel, true);
     refreshShapePanel();
     m_shapePanel->adjustSize();
     placePanelBesideBars(m_shapePanel);
@@ -3208,7 +3398,7 @@ void CaptureWidget::togglePenPanel()
         updateStyleBar();
         return;
     }
-    hidePanelsExcept(m_penPanel);
+    hidePanelsExcept(m_penPanel, true);
     refreshPenPanel();
     m_penPanel->adjustSize();
     placePanelBesideBars(m_penPanel);
@@ -3243,7 +3433,12 @@ void CaptureWidget::choosePen(CaptureTool::Type type)
 
 void CaptureWidget::togglePanel()
 {
-    m_panel->toggle();
+    if (m_panel->isVisible()) {
+        m_panel->hide();
+        updateStyleBar();
+    } else {
+        showUtilityPanel();
+    }
 }
 
 void CaptureWidget::childEnter()
@@ -3268,17 +3463,21 @@ void CaptureWidget::setCaptureToolObjects(
     m_captureToolObjects = captureToolObjects;
     if (!selectionGeometry.isEmpty() && m_selection) {
         m_restoringSelectionGeometry = true;
-        m_selection->show();
+        if (!m_suppressSelectionShowOnRestore) {
+            m_selection->show();
+        }
         m_selection->setGeometry(selectionGeometry);
         m_restoringSelectionGeometry = false;
         m_lastSelectionGeometry = selectionGeometry.normalized();
         m_context.selection = extendedRect(selectionGeometry);
         m_buttonHandler->updatePosition(m_selection->geometry());
-        m_buttonHandler->show();
+        if (!m_suppressSelectionShowOnRestore) {
+            m_buttonHandler->show();
+        }
     }
-    // Safety net for steps without geometry: never leave restored
-    // objects outside the current frame to be cropped on export.
-    clampAllObjectsIntoSelection();
+    // No clamp here: undo/redo must restore the snapshot exactly.
+    // Clamping steps without geometry dragged older objects into
+    // a newer selection they never belonged to.
     drawToolsData();
     updateLayersPanel();
     drawObjectSelection();
@@ -3287,6 +3486,7 @@ void CaptureWidget::setCaptureToolObjects(
 
 void CaptureWidget::undo()
 {
+    flushSelectionChange();
     flushPendingObjectEdit();
     if (m_activeTool &&
         (m_activeTool->isChanged() || m_activeTool->editMode())) {
@@ -3307,6 +3507,7 @@ void CaptureWidget::undo()
 
 void CaptureWidget::redo()
 {
+    flushSelectionChange();
     flushPendingObjectEdit();
     // drawToolsData is called twice to update both previous and new regions
     // FIXME this is a temporary workaround
@@ -3332,6 +3533,10 @@ void CaptureWidget::cancel()
         delete m_toolWidget;
         m_toolWidget = nullptr;
     }
+    if (m_colorPicker) {
+        m_colorPicker->hide();
+    }
+    m_selectionHiddenWhileUnarmed = false;
     m_selection->hide();
     emit m_selection->geometrySettled();
 }

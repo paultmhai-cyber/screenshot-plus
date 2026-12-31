@@ -150,6 +150,10 @@ private:
     // own undo step, before another operation overwrites the shared
     // backup or undo/redo runs.
     void flushPendingObjectEdit();
+    // Push a pending selection-geometry change (keyboard resize
+    // still inside its settle window) as its own undo step before
+    // another mutation or undo/redo mixes the stack order.
+    void flushSelectionChange();
     // Slider-scale size <-> stored object size (Highlight objects
     // store slider+14; the slider must show/edit the slider scale).
     int displaySizeForObject(CaptureTool* tool) const;
@@ -184,7 +188,9 @@ private:
     void placePanelBesideBars(QWidget* panel);
     // Hide every floating panel except @p keep (colour / Hình / Bút
     // never stack on top of each other).
-    void hidePanelsExcept(QWidget* keep);
+    void hidePanelsExcept(QWidget* keep, bool includeUtility = false);
+    // Open the utility panel as the only floating panel.
+    void showUtilityPanel();
     // Annotations may only live inside the capture selection: the
     // outside is not part of the exported image.
     QRect selectionRect() const;
@@ -338,6 +344,13 @@ private:
     QUndoStack m_undoStack;
 
     bool m_existingObjectIsChanged;
+    // A drag (move/resize handle) owns m_captureToolObjectsBackup:
+    // size/colour edits during the drag must not snapshot over the
+    // pre-drag backup, or undo stops mid-drag.
+    bool m_dragBackupActive = false;
+    // Pushing a selection-change command while the selection is
+    // cancelled/hidden must not resurrect it via redo().
+    bool m_suppressSelectionShowOnRestore = false;
 
     // For start moving after more than X offset
     QPoint m_startMovePos;

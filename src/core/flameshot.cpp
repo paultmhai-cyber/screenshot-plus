@@ -760,7 +760,14 @@ void Flameshot::exportCapture(const QPixmap& capture,
     }
 
     if (tasks & CR::COPY) {
-        FlameshotDaemon::copyToClipboard(capture);
+        // Resolve the Copy+Save handshake here, in the process
+        // that ran the save dialog: the daemon process cannot see
+        // a cancellation, so forwarding blindly would copy (and
+        // possibly auto-save) after the user cancelled.
+        bool allowAutoSave = true;
+        if (takeCopySaveOutcome(capture, allowAutoSave)) {
+            FlameshotDaemon::copyToClipboard(capture, allowAutoSave);
+        }
     }
 
     if (tasks & CR::PIN) {

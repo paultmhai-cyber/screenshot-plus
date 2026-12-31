@@ -136,6 +136,8 @@ void recordSaveOutcome(const QPixmap& capture, SaveOutcome outcome)
     // later copy. A successful save is always recorded so the copy step
     // of the same export does not write the file a second time through
     // the "save after copy" setting.
+    // No expiry here: the user may sit in the save dialog for
+    // minutes, and cancelling it must still cancel the copy.
     const bool copyExpected = pending.copyExpected;
     pending.copyExpected = false;
     if (outcome != SaveOutcome::Saved && !copyExpected) {
@@ -302,22 +304,31 @@ void saveToClipboardMime(const QPixmap& capture, const QString& imageType)
 
 // If data is saved to the clipboard before the notification is sent via
 // dbus, the application freezes.
+bool takeCopySaveOutcome(const QPixmap& capture, bool& allowAutoSave)
+{
+    if (!pendingMatches(capture)) {
+        return true;
+    }
+    const SaveOutcome outcome = pendingSave().outcome;
+    clearPendingSave();
+    if (outcome == SaveOutcome::Cancelled) {
+        return false;
+    }
+    // Saved (or the save failed and was already reported): copy
+    // the image, but never write the file a second time.
+    allowAutoSave = false;
+    return true;
+}
+
 void saveToClipboard(const QPixmap& capture, bool allowAutoSave)
 {
     // Copy+Save handshake: the save step of this same export already ran.
-    if (pendingMatches(capture)) {
-        const SaveOutcome outcome = pendingSave().outcome;
-        clearPendingSave();
-        if (outcome == SaveOutcome::Cancelled) {
-            // The user cancelled the save dialog: cancel the whole
-            // Copy+Save. Nothing is copied and nothing is saved silently
-            // through the "save after copy" setting either.
-            AbstractLogger() << QObject::tr("Copy+Save cancelled.");
-            return;
-        }
-        // Saved (or the save failed and was already reported): copy the
-        // image, but never write the file a second time.
-        allowAutoSave = false;
+    if (!takeCopySaveOutcome(capture, allowAutoSave)) {
+        // The user cancelled the save dialog: cancel the whole
+        // Copy+Save. Nothing is copied and nothing is saved silently
+        // through the "save after copy" setting either.
+        AbstractLogger() << QObject::tr("Copy+Save cancelled.");
+        return;
     }
 
     if (allowAutoSave && ConfigHandler().saveAfterCopy() &&
