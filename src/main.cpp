@@ -224,7 +224,7 @@ int main(int argc, char* argv[])
 
     QCoreApplication::setApplicationVersion(APP_VERSION);
     QCoreApplication::setApplicationName(QStringLiteral("ScreenshotPlus"));
-    QCoreApplication::setApplicationDisplayName(QStringLiteral("Screenshot+"));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("Screenshot+"));
     QCoreApplication::setOrganizationName(QStringLiteral("ScreenshotPlus"));
     QNetworkProxyFactory::setUseSystemConfiguration(true);
 
