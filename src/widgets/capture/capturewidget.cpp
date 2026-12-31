@@ -18,7 +18,6 @@
 #include "utils/abstractlogger.h"
 #include "utils/dprscaling.h"
 #include "utils/dragrouting.h"
-#include "utils/ocrrecognizer.h"
 #include "utils/selectionclamp.h"
 #include "utils/undopending.h"
 #include "utils/screengrabber.h"
@@ -38,7 +37,6 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
-#include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QPaintEvent>
@@ -48,7 +46,6 @@
 #include <QShortcut>
 #include <QSignalBlocker>
 #include <QSlider>
-#include <QTextEdit>
 #include <QWindow>
 
 #if !defined(DISABLE_UPDATE_CHECKER)
@@ -264,7 +261,6 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     m_notifierBox = new NotifierBox(this);
     initPanel();
     initStyleBar();
-    initOcrPanel();
     initShapePanel();
     initPenPanel();
 
@@ -532,9 +528,6 @@ void CaptureWidget::initButtons()
         }
 
         m_tools[t] = b->tool();
-        if (t == CaptureTool::TYPE_OCR) {
-            m_ocrButton = b;
-        }
         if (t == CaptureTool::TYPE_RECTANGLE ||
             t == CaptureTool::TYPE_ARROW || t == CaptureTool::TYPE_CIRCLE ||
             t == CaptureTool::TYPE_DRAWER ||
@@ -1902,17 +1895,11 @@ void CaptureWidget::initSelection()
         if (!newGeometry.isEmpty()) {
             m_lastSelectionGeometry = newGeometry;
         }
-        // A stale OCR result must not open over the new area.
-        ++m_ocrSession;
-
         m_buttonHandler->hide();
         if (m_styleBar) {
             m_styleBar->hide();
             m_styleBarForcedColor = false;
             updateColorButton();
-        }
-        if (m_ocrPanel) {
-            m_ocrPanel->hide();
         }
         if (m_shapePanel) {
             m_shapePanel->hide();
@@ -2168,9 +2155,6 @@ void CaptureWidget::handleToolSignal(CaptureTool::Request r)
             break;
         case CaptureTool::REQ_DECREASE_TOOL_SIZE:
             setToolSize(currentToolSize() - 1);
-            break;
-        case CaptureTool::REQ_OCR_TEXT:
-            startOcr();
             break;
         case CaptureTool::REQ_COMMIT_CURRENT_TOOL: {
             const bool editingExistingTool =
@@ -2784,13 +2768,8 @@ void CaptureWidget::clampObjectIntoSelection(CaptureTool* tool)
 
 void CaptureWidget::hidePanelsExcept(QWidget* keep)
 {
-    // Colour / Hình / Bút / OCR panels share the same spot beside the
+    // Colour / Hình / Bút panels share the same spot beside the
     // bar; opening one must close the others instead of stacking.
-    // Opening another panel also invalidates an OCR in flight: its
-    // result must not reopen over the panel the user just opened.
-    if (keep != m_ocrPanel && m_ocrBusy) {
-        ++m_ocrSession;
-    }
     if (m_styleBar && m_styleBar != keep) {
         m_styleBar->hide();
         if (m_styleBarForcedColor) {
@@ -2803,9 +2782,6 @@ void CaptureWidget::hidePanelsExcept(QWidget* keep)
     }
     if (m_penPanel && m_penPanel != keep) {
         m_penPanel->hide();
-    }
-    if (m_ocrPanel && m_ocrPanel != keep) {
-        m_ocrPanel->hide();
     }
 }
 
@@ -2989,84 +2965,12 @@ void CaptureWidget::updateStyleBar()
         y = qBound(4, y, qMax(4, height() - h - 4));
     }
     m_styleBar->move(x, y);
-    // Showing the colour panel closes Hình/Bút/OCR, whichever path
+    // Showing the colour panel closes Hình/Bút, whichever path
     // got here (button, shortcut, wheel, size/colour change): the
     // panels share one spot and must never stack.
     hidePanelsExcept(m_styleBar);
     m_styleBar->raise();
     m_styleBar->show();
-}
-
-void CaptureWidget::initOcrPanel()
-{
-    // White rounded card like the colour panel, beside the tool bar.
-    m_ocrPanel = new QWidget(this);
-    m_ocrPanel->setAttribute(Qt::WA_NoMousePropagation);
-    m_ocrPanel->setObjectName(QStringLiteral("ocrPanel"));
-    m_ocrPanel->setStyleSheet(QStringLiteral(
-      "QWidget#ocrPanel { background-color: #FFFFFF;"
-      " border: 1px solid #E1E4EA; border-radius: 10px; }"
-      "QLabel { color: #333333; font-size: 15px; font-weight: 600; }"
-      "QTextEdit { color: #222222; background-color: #FFFFFF;"
-      " border: 1px solid #E1E4EA; border-radius: 6px;"
-      " font-size: 14px; }"
-      "QPushButton { color: #FFFFFF; background-color: #0068FF;"
-      " border: none; border-radius: 6px; padding: 7px 16px;"
-      " font-size: 14px; }"
-      "QPushButton:hover { background-color: #0052CC; }"
-      "QPushButton:disabled { background-color: #B9C9DE; }"
-      "QPushButton#ocrClose { color: #333333;"
-      " background-color: #EEF1F5; }"
-      "QPushButton#ocrClose:hover { background-color: #E1E4EA; }"));
-    auto* layout = new QVBoxLayout(m_ocrPanel);
-    layout->setContentsMargins(16, 14, 16, 14);
-    layout->setSpacing(10);
-
-    m_ocrTitle = new QLabel(m_ocrPanel);
-    m_ocrTitle->setWordWrap(true);
-    m_ocrTitle->setMaximumWidth(340);
-    layout->addWidget(m_ocrTitle);
-
-    m_ocrText = new QTextEdit(m_ocrPanel);
-    m_ocrText->setReadOnly(true);
-    m_ocrText->setFixedSize(340, 180);
-    layout->addWidget(m_ocrText);
-
-    auto* buttonRow = new QHBoxLayout();
-    buttonRow->setContentsMargins(0, 0, 0, 0);
-    buttonRow->setSpacing(10);
-    m_ocrCopyButton =
-      new QPushButton(QStringLiteral("Copy chữ"), m_ocrPanel);
-    m_ocrCopyButton->setCursor(Qt::PointingHandCursor);
-    connect(m_ocrCopyButton, &QPushButton::clicked, this, [this]() {
-        QApplication::clipboard()->setText(m_ocrText->toPlainText());
-        m_ocrCopyButton->setText(QStringLiteral("Đã copy"));
-    });
-    auto* closeButton =
-      new QPushButton(QStringLiteral("Đóng"), m_ocrPanel);
-    closeButton->setObjectName(QStringLiteral("ocrClose"));
-    closeButton->setCursor(Qt::PointingHandCursor);
-    connect(closeButton, &QPushButton::clicked, this, [this]() {
-        // Closing invalidates any OCR still in flight: its result
-        // must not reopen the panel afterwards.
-        ++m_ocrSession;
-        m_ocrPanel->hide();
-        setFocus();
-        updateStyleBar();
-    });
-    buttonRow->addStretch();
-    buttonRow->addWidget(closeButton);
-    buttonRow->addWidget(m_ocrCopyButton);
-    layout->addLayout(buttonRow);
-
-    m_ocrPanel->adjustSize();
-    m_ocrPanel->hide();
-    makeChild(m_ocrPanel);
-}
-
-void CaptureWidget::positionOcrPanel()
-{
-    placePanelBesideBars(m_ocrPanel);
 }
 
 void CaptureWidget::placePanelBesideBars(QWidget* panel)
@@ -3107,129 +3011,6 @@ void CaptureWidget::placePanelBesideBars(QWidget* panel)
         y = qBound(4, y, qMax(4, height() - h - 4));
     }
     panel->move(x, y);
-}
-
-void CaptureWidget::showOcrPanel(const QString& title,
-                                 const QString& body,
-                                 bool canCopy)
-{
-    m_ocrTitle->setText(title);
-    m_ocrText->setPlainText(body);
-    m_ocrCopyButton->setText(QStringLiteral("Copy chữ"));
-    m_ocrCopyButton->setEnabled(canCopy);
-    m_ocrPanel->adjustSize();
-    hidePanelsExcept(m_ocrPanel);
-    positionOcrPanel();
-    m_ocrPanel->raise();
-    m_ocrPanel->show();
-}
-
-void CaptureWidget::startOcr()
-{
-    if (m_ocrBusy) {
-        // Feedback, not silence: re-adopt the in-flight session
-        // (another panel may have invalidated it) and show the
-        // busy panel again -- unless the selection changed since
-        // OCR started, in which case the stale result stays dropped.
-        if (selectionRect() == m_ocrBusySelection) {
-            m_ocrSession = m_ocrBusySession;
-        }
-        showOcrPanel(QStringLiteral("Đang nhận diện chữ…"),
-                     QString(),
-                     false);
-        return;
-    }
-    if (!hasSelection()) {
-        showOcrPanel(QStringLiteral("Nhận diện chữ"),
-                     QStringLiteral("Hãy kéo chọn vùng có chữ trước, "
-                                    "rồi bấm Nhận diện chữ."),
-                     false);
-        return;
-    }
-    // OCR the ORIGINAL selection, without annotations drawn on top,
-    // so marks never pollute the recognised text.
-    const QRect area = extendedSelection();
-    const QPixmap original = m_context.origScreenshot.copy(area);
-    if (original.isNull()) {
-        showOcrPanel(QStringLiteral("Nhận diện chữ"),
-                     QStringLiteral("Vùng chụp trống, không có gì để "
-                                    "nhận diện."),
-                     false);
-        return;
-    }
-    m_ocrBusy = true;
-    if (m_ocrButton) {
-        m_ocrButton->setActive(true);
-        m_ocrButton->setToolTip(QStringLiteral("Đang nhận diện chữ…"));
-    }
-    showOcrPanel(QStringLiteral("Đang nhận diện chữ…"), QString(), false);
-    const quint64 session = ++m_ocrSession;
-    m_ocrBusySession = session;
-    m_ocrBusySelection = selectionRect();
-    OcrRecognizer::recognizeAsync(
-      original.toImage(),
-      this,
-      [this, session](const OcrRecognizer::Outcome& outcome) {
-          m_ocrBusy = false;
-          if (m_ocrButton) {
-              m_ocrButton->setActive(false);
-              m_ocrButton->setToolTip(QStringLiteral("Nhận diện chữ"));
-          }
-          if (session != m_ocrSession) {
-              // Selection changed or panel closed while OCR ran:
-              // drop the stale result instead of reopening.
-              return;
-          }
-          if (!outcome.ok) {
-              QString body = outcome.error;
-              if (outcome.noLanguagePack) {
-                  body += QStringLiteral(
-                    "\n\nCách cài: mở Settings → Time & language → "
-                    "Language & region → Add a language → thêm "
-                    "Tiếng Việt (hoặc English), rồi trong tùy chọn "
-                    "ngôn ngữ đó cài thêm gói nhận diện chữ "
-                    "(OCR / Optical character recognition). "
-                    "Cài xong mở lại Screenshot+ và thử lại.");
-              }
-              showOcrPanel(QStringLiteral("Nhận diện chữ"), body, false);
-              return;
-          }
-          // Say which language actually ran. Without a Vietnamese
-          // OCR pack the engine reads as English and diacritics come
-          // out wrong -- warn instead of returning wrong text
-          // silently, and say how to install the pack.
-          const bool vietnameseUsed =
-            outcome.languageUsed.startsWith(QStringLiteral("vi"),
-                                            Qt::CaseInsensitive);
-          QString title = QStringLiteral("Chữ nhận diện được");
-          if (!outcome.languageUsed.isEmpty()) {
-              title += QStringLiteral(" (") + outcome.languageUsed +
-                       QStringLiteral(")");
-          }
-          if (!vietnameseUsed && !outcome.vietnameseSupported) {
-              title += QStringLiteral(
-                " — máy chưa có gói OCR tiếng Việt, đang đọc bằng "
-                "ngôn ngữ trên nên sai dấu. Cách cài: Settings → "
-                "Time & language → Language & region → Add a "
-                "language → Tiếng Việt, rồi cài thêm gói nhận diện "
-                "chữ (OCR) trong tùy chọn ngôn ngữ đó.");
-          } else if (!vietnameseUsed) {
-              // Pack exists but another engine ran: say so instead
-              // of telling the user to install what they have.
-              title += QStringLiteral(
-                " — máy có gói OCR tiếng Việt nhưng lần này đọc "
-                "bằng ngôn ngữ trên nên có thể sai dấu.");
-          }
-          if (outcome.text.trimmed().isEmpty()) {
-              showOcrPanel(
-                title,
-                QStringLiteral("Không nhận diện được chữ trong vùng "
-                               "này."),
-                false);
-              return;
-          }
-          showOcrPanel(title, outcome.text, true);
-      });
 }
 
 void CaptureWidget::initShapePanel()

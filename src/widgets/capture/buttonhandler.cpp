@@ -295,7 +295,6 @@ void ButtonHandler::setButtons(const QVector<CaptureToolButton*>& v)
     m_actionItems.clear();
     for (CaptureToolButton* b : sorted) {
         switch (b->buttonType()) {
-            case CaptureTool::TYPE_OCR:
             case CaptureTool::TYPE_TEXT:
             case CaptureTool::TYPE_PENCIL:
             case CaptureTool::TYPE_RECTANGLE:

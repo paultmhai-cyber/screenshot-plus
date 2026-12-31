@@ -4,7 +4,6 @@ target_sources(
   PRIVATE abstractlogger.h
           filenamehandler.h
           portableconfig.h
-          ocrrecognizer.h
           screengrabber.h
           systemnotification.h
           valuehandler.h
@@ -18,7 +17,6 @@ target_sources(
           screengrabber.cpp
           monitorfocus.cpp
           portableconfig.cpp
-          ocrrecognizer.cpp
           dprscaling.cpp
           resizehandles.cpp
           monitorpreview.cpp

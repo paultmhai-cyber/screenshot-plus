@@ -269,11 +269,6 @@ if (WIN32)
     target_link_libraries(
             flameshot
             qhotkey
-            # Screenshot+ OCR: Windows.Media.Ocr via C++/WinRT.
-            # WindowsApp.lib is the SDK umbrella import library; the
-            # engine itself ships with Windows 10/11, nothing extra
-            # is bundled in the portable ZIP.
-            WindowsApp
     )
 endif ()
 

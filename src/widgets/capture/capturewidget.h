@@ -27,9 +27,7 @@
 #include <QUndoStack>
 #include <QWidget>
 
-class QLabel;
 class QPushButton;
-class QTextEdit;
 class QSlider;
 class QPaintEvent;
 class QResizeEvent;
@@ -169,9 +167,6 @@ private:
     void updateStyleBar();
     void initColorButton();
     void updateColorButton();
-    // Screenshot+ OCR (top button): white result panel beside
-    // the tool bar, Copy chữ / Đóng, busy state on the OCR button.
-    void initOcrPanel();
     // Screenshot+ shape panel: white row of rectangle / arrow
     // / circle / line beside the bar; the bar button shows the
     // chosen shape. Those tools live only in this panel.
@@ -187,19 +182,14 @@ private:
     void choosePen(CaptureTool::Type type);
     void refreshPenPanel();
     void placePanelBesideBars(QWidget* panel);
-    void startOcr();
-    // Hide every floating panel except @p keep (colour / Hình / Bút /
-    // OCR never stack on top of each other).
+    // Hide every floating panel except @p keep (colour / Hình / Bút
+    // never stack on top of each other).
     void hidePanelsExcept(QWidget* keep);
     // Annotations may only live inside the capture selection: the
     // outside is not part of the exported image.
     QRect selectionRect() const;
     QPoint clampToSelection(const QPoint& pos) const;
     void clampObjectIntoSelection(CaptureTool* tool);
-    void showOcrPanel(const QString& title,
-                      const QString& body,
-                      bool canCopy);
-    void positionOcrPanel();
     void initSelection();
     void initShortcuts();
     void initButtons();
@@ -303,19 +293,6 @@ private:
     // the detail panel open on its colour section.
     CaptureButton* m_colorButton = nullptr;
     bool m_styleBarForcedColor = false;
-    QWidget* m_ocrPanel = nullptr;
-    QLabel* m_ocrTitle = nullptr;
-    QTextEdit* m_ocrText = nullptr;
-    QPushButton* m_ocrCopyButton = nullptr;
-    CaptureToolButton* m_ocrButton = nullptr;
-    bool m_ocrBusy = false;
-    // Bumped whenever the selection changes or a new OCR starts, so a
-    // stale OCR result never opens the panel over a different area.
-    quint64 m_ocrSession = 0;
-    // Session of the OCR currently in flight, so pressing OCR while
-    // busy can re-adopt it after another panel invalidated it.
-    quint64 m_ocrBusySession = 0;
-    QRect m_ocrBusySelection;
     // Selection geometry before the current change, plus the objects
     // state at its start: moving the selection carries annotations
     // along, shrinking clamps them inside, one undo step per drag.

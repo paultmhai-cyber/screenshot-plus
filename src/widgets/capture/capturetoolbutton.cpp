@@ -50,9 +50,6 @@ void CaptureToolButton::initButton()
     QString tooltip = m_tool->description();
     // Screenshot+ visible buttons get plain Vietnamese tooltips.
     switch (m_buttonType) {
-        case CaptureTool::TYPE_OCR:
-            tooltip = QStringLiteral("Nhận diện chữ");
-            break;
         case CaptureTool::TYPE_TEXT:
             tooltip = QStringLiteral("Chữ");
             break;
@@ -151,11 +148,11 @@ QList<CaptureTool::Type> CaptureToolButton::visibleButtonTypes()
 {
     // Vertical tool bar first (the colour button sits between Pixelate
     // and Undo, added by CaptureWidget), then the action bar.
-    return { CaptureTool::TYPE_OCR,       CaptureTool::TYPE_TEXT,
-             CaptureTool::TYPE_PENCIL,    CaptureTool::TYPE_RECTANGLE,
-             CaptureTool::TYPE_PIXELATE,  CaptureTool::TYPE_UNDO,
-             CaptureTool::TYPE_EXIT,      CaptureTool::TYPE_SAVE,
-             CaptureTool::TYPE_COPYSAVE,  CaptureTool::TYPE_ACCEPT };
+    return { CaptureTool::TYPE_TEXT,     CaptureTool::TYPE_PENCIL,
+             CaptureTool::TYPE_RECTANGLE, CaptureTool::TYPE_PIXELATE,
+             CaptureTool::TYPE_UNDO,     CaptureTool::TYPE_EXIT,
+             CaptureTool::TYPE_SAVE,     CaptureTool::TYPE_COPYSAVE,
+             CaptureTool::TYPE_ACCEPT };
 }
 
 void CaptureToolButton::mousePressEvent(QMouseEvent* e)
@@ -210,7 +207,6 @@ void CaptureToolButton::setActive(bool active)
 
 static std::map<CaptureTool::Type, int> buttonTypeOrder{
     // Screenshot+ visible buttons first, in black bar order.
-    { CaptureTool::TYPE_OCR, 0 },
     { CaptureTool::TYPE_TEXT, 1 },
     { CaptureTool::TYPE_PENCIL, 2 },
     { CaptureTool::TYPE_RECTANGLE, 3 },
@@ -264,5 +260,4 @@ QList<CaptureTool::Type> CaptureToolButton::iterableButtonTypes = {
 #endif
     CaptureTool::TYPE_PIN,           CaptureTool::TYPE_SIZEINCREASE,
     CaptureTool::TYPE_SIZEDECREASE,  CaptureTool::TYPE_ACCEPT,
-    CaptureTool::TYPE_OCR,
 };

@@ -19,7 +19,7 @@ Flameshot. Mã nguồn mở, không bán, giấy phép **GPL-3.0-or-later** (xem
   để di chuyển.
 - Giao diện thanh đen gọn, viền vùng chọn nét đứt xanh, tay nắm chấm
   xanh. **Thanh dọc đen** sát phải vùng chọn (thiếu chỗ thì sang trái)
-  chỉ có 7 nút lớn: **Nhận diện chữ, Chữ (T), Bút vẽ, Hình, Che mờ,
+  chỉ có 6 nút lớn: **Chữ (T), Bút vẽ, Hình, Che mờ,
   Chọn màu** (chấm tròn màu hiện tại) và **Hoàn tác**. Không còn pin,
   redo… phô riêng trên màn hình chụp.
 - **Thanh hành động đen** dưới vùng chọn, căn phải: **X hủy,
@@ -63,17 +63,6 @@ Flameshot. Mã nguồn mở, không bán, giấy phép **GPL-3.0-or-later** (xem
   - **Ctrl+S** hoặc nút Lưu: lưu file **PNG** (chỉ PNG, không JPEG).
   - **Ctrl+Shift+S** hoặc nút Copy+Lưu: copy hình và lưu PNG cùng lúc.
   - **Esc**: hủy, không lưu gì.
-- **Nhận diện chữ (OCR):** chọn vùng có chữ
-  rồi bấm nút **Nhận diện chữ** ở đầu thanh dọc đen. Chữ nhận diện hiện
-  trong panel trắng cạnh thanh, bấm **Copy chữ** để copy. OCR chạy
-  **offline ngay trên máy** bằng engine sẵn có của Windows 10/11
-  (Windows.Media.Ocr), không gửi ảnh đi đâu, không lưu ảnh xuống đĩa,
-  và nhận diện trên vùng gốc chưa vẽ ghi chú. Ưu tiên tiếng Việt, máy
-  không có gói tiếng Việt thì dùng ngôn ngữ hồ sơ/tiếng Anh. Nếu máy
-  chưa có gói ngôn ngữ OCR nào, app báo rõ cách cài: **Settings →
-  Time & language → Language & region → Add a language** → thêm
-  **Tiếng Việt** (hoặc English) và cài thêm gói nhận diện chữ
-  (OCR / Optical character recognition) trong tùy chọn của ngôn ngữ đó.
 - Không có tính năng tải ảnh lên mạng (Imgur đã khóa hẳn).
 
 ## Bản portable dùng nhiều máy (free)
