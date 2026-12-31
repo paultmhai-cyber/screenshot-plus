@@ -104,6 +104,11 @@ jobs:
           if ($entries | Where-Object { $_ -like 'bin/*' }) {
             throw "Portable ZIP still nests files under bin/"
           }
+          foreach ($forbidden in @('include/*','lib/*','ScreenshotPlus-cli.exe')) {
+            if ($entries | Where-Object { $_ -like $forbidden }) {
+              throw "Portable ZIP contains dev-only entry matching $forbidden"
+            }
+          }
 
       - name: SHA256
         shell: bash
