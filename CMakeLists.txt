@@ -179,6 +179,10 @@ set(CPACK_PACKAGE_DESCRIPTION_FILE "${CMAKE_SOURCE_DIR}/README.md") # TODO: Wher
 # source?
 
 if(WIN32)
+  if(USE_PORTABLE_CONFIG)
+    # Keep MSVC runtime DLLs beside ScreenshotPlus.exe in portable ZIP.
+    set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ".")
+  endif()
   # Include all dynamically linked runtime libraries such as MSVCRxxx.dll
   include(InstallRequiredSystemLibraries)
 
