@@ -270,13 +270,13 @@
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="777"/>
-        <source>Flameshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
-        <translation>Flameshot 已失去焦點。在您點選某處之前，鍵盤快速鍵無法使用。</translation>
+        <source>Screenshot+ has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
+        <translation>Screenshot+ 已失去焦點。在您點選某處之前，鍵盤快速鍵無法使用。</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="783"/>
-        <source>Configuration error resolved. Launch `flameshot gui` again to apply it.</source>
-        <translation>設定錯誤已排除。再次啟動 `flameshot gui` 以套用。</translation>
+        <source>Configuration error resolved. Launch `ScreenshotPlus gui` again to apply it.</source>
+        <translation>設定錯誤已排除。再次啟動 `ScreenshotPlus gui` 以套用。</translation>
     </message>
     <message>
         <source>Select an area with the mouse, or press Esc to exit.
@@ -580,10 +580,10 @@ Press Space to open the side panel.</source>
     <message>
         <location filename="../../src/config/configresolver.cpp" line="89"/>
         <source>Some keyboard shortcuts have conflicts.
-This will NOT prevent flameshot from starting.
+This will NOT prevent Screenshot+ from starting.
 Please solve them manually in the configuration file.</source>
         <translation>部分鍵盤快速鍵有衝突。
-這不會妨礙 Flameshot 啟動。
+這不會妨礙 Screenshot+ 啟動。
 請在設定檔中手動排除。</translation>
     </message>
     <message>
@@ -681,10 +681,6 @@ Please solve them manually in the configuration file.</source>
     <message>
         <source>Check for updates</source>
         <translation type="vanished">檢查更新</translation>
-    </message>
-    <message>
-        <source>&amp;Latest Uploads</source>
-        <translation type="vanished">&amp;最近上傳</translation>
     </message>
     <message>
         <source>&amp;Information</source>
@@ -967,11 +963,6 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">顯示工作列圖示</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="352"/>
-        <source>Confirmation required to delete screenshot from the latest uploads</source>
-        <translation>從最近上傳刪除截圖時需要確認</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="367"/>
         <source>Configuration File</source>
         <translation>設定檔</translation>
@@ -993,8 +984,8 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="411"/>
-        <source>Allow multiple flameshot GUI instances simultaneously</source>
-        <translation>允許同時執行多個 flameshot GUI 程式</translation>
+        <source>Allow multiple Screenshot+ GUI instances simultaneously</source>
+        <translation>允許同時執行多個 Screenshot+ GUI 程式</translation>
     </message>
     <message>
         <source>Automatically close daemon when it is not needed</source>
@@ -1005,8 +996,8 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">開機自動啟動</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">啟動 Flameshot</translation>
+        <source>Launch Screenshot+</source>
+        <translation type="vanished">啟動 Screenshot+</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="448"/>
@@ -1017,15 +1008,6 @@ Please solve them manually in the configuration file.</source>
         <location filename="../../src/config/generalconf.cpp" line="476"/>
         <source>Use large predefined color palette</source>
         <translation>使用大型預定義的顏色調色盤</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="500"/>
-        <source>Copy URL after upload</source>
-        <translation>上傳後自動複製網址</translation>
-    </message>
-    <message>
-        <source>Copy URL and close window after upload</source>
-        <translation type="vanished">上傳後自動複製網址並關閉視窗</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="512"/>
@@ -1077,23 +1059,18 @@ Please solve them manually in the configuration file.</source>
         <translation>在系統工具列中顯示圖示</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="355"/>
-        <source>Ask for confirmation to delete screenshot from the latest uploads</source>
-        <translation>從最近上傳刪除截圖時詢問確認</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="398"/>
         <source>Check for updates automatically</source>
         <translation>自動檢查更新</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="412"/>
-        <source>This allows you to take screenshots of Flameshot itself for example</source>
-        <translation>例如，這允許您對 Flameshot 本身進行截圖</translation>
+        <source>This allows you to take screenshots of Screenshot+ itself for example</source>
+        <translation>例如，這允許您對 Screenshot+ 本身進行截圖</translation>
     </message>
     <message>
-        <source>Launch Flameshot daemon when computer is booted</source>
-        <translation type="vanished">電腦開機時啟動 Flameshot 常駐程式</translation>
+        <source>Launch Screenshot+ daemon when computer is booted</source>
+        <translation type="vanished">電腦開機時啟動 Screenshot+ 常駐程式</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="451"/>
@@ -1115,10 +1092,6 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">啟用點選兩下複製</translation>
     </message>
     <message>
-        <source>Copy URL and close window after uploading was successful</source>
-        <translation type="vanished">上傳成功後複製網址並關閉視窗</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="424"/>
         <source>Automatically unload from memory when it is not needed</source>
         <translation>不需要時自動從記憶體移除</translation>
@@ -1135,8 +1108,8 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="437"/>
-        <source>Launch Flameshot daemon (background process) when computer is booted</source>
-        <translation>電腦開機時啟動 Flameshot 常駐程式（背景處理程序）</translation>
+        <source>Launch Screenshot+ daemon (background process) when computer is booted</source>
+        <translation>電腦開機時啟動 Screenshot+ 常駐程式（背景處理程序）</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="462"/>
@@ -1152,11 +1125,6 @@ Please solve them manually in the configuration file.</source>
         <location filename="../../src/config/generalconf.cpp" line="490"/>
         <source>Enable Copy to clipboard on Double Click</source>
         <translation>啟用點選兩下複製到剪貼簿</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="502"/>
-        <source>Copy URL after uploading was successful</source>
-        <translation>上傳成功後複製網址</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="514"/>
@@ -1182,16 +1150,6 @@ Please solve them manually in the configuration file.</source>
         <location filename="../../src/config/generalconf.cpp" line="557"/>
         <source>Preferred save file extension:</source>
         <translation>偏好的副檔名：</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="586"/>
-        <source>Latest Uploads Max Size</source>
-        <translation>最近上傳的最大大小</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="608"/>
-        <source>Imgur Application Client ID</source>
-        <translation>Imgur 應用程式 Client ID</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="639"/>
@@ -1227,12 +1185,6 @@ Please solve them manually in the configuration file.</source>
         <location filename="../../src/config/generalconf.cpp" line="716"/>
         <source>After zooming the pinned image, should the image get smoothened or stay pixelated</source>
         <translation>放大釘選的圖片後，圖片應該進行平滑處理還是保持像素化</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="727"/>
-        <location filename="../../src/config/generalconf.cpp" line="729"/>
-        <source>Upload image without confirmation</source>
-        <translation>上傳圖片無需確認</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="745"/>
@@ -1366,229 +1318,6 @@ Please solve them manually in the configuration file.</source>
     </message>
 </context>
 <context>
-    <name>HistoryWidget</name>
-    <message>
-        <source>Latest Uploads</source>
-        <translation type="vanished">最近上傳</translation>
-    </message>
-    <message>
-        <source>Screenshots history is empty</source>
-        <translation type="vanished">無螢幕截圖歷史紀錄</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">複製網址</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">網址已複製到剪貼簿。</translation>
-    </message>
-    <message>
-        <source>Open in browser</source>
-        <translation type="vanished">在瀏覽器開啟</translation>
-    </message>
-    <message>
-        <source>Confirm to delete</source>
-        <translation type="vanished">確認刪除</translation>
-    </message>
-    <message>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation type="vanished">Are you sure you want to delete a screenshot from the latest uploads and server?</translation>
-    </message>
-</context>
-<context>
-    <name>ImgS3Uploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">正在上傳</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">連結已複製到剪貼簿</translation>
-    </message>
-    <message>
-        <source>Error</source>
-        <translation type="obsolete">錯誤</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploadDialog</name>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="19"/>
-        <source>Upload Confirmation</source>
-        <translation>上傳確認</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="23"/>
-        <source>Do you want to upload this capture?</source>
-        <translation>您要上傳這個截圖嗎？</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="36"/>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="37"/>
-        <source>Upload without confirmation</source>
-        <translation>上傳無需確認</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">正在上傳</translation>
-    </message>
-    <message>
-        <source>Unable to open the URL.</source>
-        <translation type="obsolete">無法打開此連結</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">連結已複製到剪貼簿</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="obsolete">截圖已複製到剪貼簿</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="obsolete">複製連結</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="obsolete">打開連結</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="obsolete">將檔案複製到剪貼簿</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderBase</name>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="38"/>
-        <source>Upload image</source>
-        <translation>上傳圖片</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="50"/>
-        <source>Uploading Image</source>
-        <translation>正在上傳圖片</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="129"/>
-        <source>Copy URL</source>
-        <translation>複製網址</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="130"/>
-        <source>Open URL</source>
-        <translation>開啟連結</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="131"/>
-        <source>Delete image</source>
-        <translation>刪除圖片</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="132"/>
-        <source>Image to Clipboard.</source>
-        <translation>圖片到剪貼簿。</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="133"/>
-        <source>Save image</source>
-        <translation>儲存圖片</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="163"/>
-        <source>Unable to open the URL.</source>
-        <translation>無法開啟此連結。</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="170"/>
-        <source>URL copied to clipboard.</source>
-        <translation>網址已複製到剪貼簿。</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="176"/>
-        <source>Screenshot copied to clipboard.</source>
-        <translation>截圖已複製到剪貼簿。</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="190"/>
-        <source>Unable to save the screenshot to disk.</source>
-        <translation>無法將截圖儲存到磁碟。</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="193"/>
-        <source>Screenshot saved.</source>
-        <translation>截圖已儲存。</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderTool</name>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="23"/>
-        <source>Image Uploader</source>
-        <translation>圖片上傳器</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="33"/>
-        <source>Upload the selection</source>
-        <translation>上傳選擇的部分</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploader</name>
-    <message>
-        <source>Upload to Imgur</source>
-        <translation type="vanished">上傳到 Imgur</translation>
-    </message>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="vanished">正在上傳</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">複製連結</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="vanished">打開連結</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="vanished">刪除圖片</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="vanished">將檔案複製到剪貼簿。</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imgur/imguruploader.cpp" line="108"/>
-        <source>Unable to open the URL.</source>
-        <translation>無法開啟此連結。</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">連結已複製到剪貼簿。</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="vanished">截圖已複製到剪貼簿。</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploaderTool</name>
-    <message>
-        <source>Image Uploader</source>
-        <translation type="vanished">上傳圖片</translation>
-    </message>
-    <message>
-        <source>Upload the selection to Imgur</source>
-        <translation type="vanished">上傳到 Imgur</translation>
-    </message>
-</context>
-<context>
     <name>InfoWindow</name>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="14"/>
@@ -1623,8 +1352,8 @@ Please solve them manually in the configuration file.</source>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="102"/>
         <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="121"/>
-        <source>Flameshot v</source>
-        <translation>Flameshot v</translation>
+        <source>Screenshot+ v</source>
+        <translation>Screenshot+ v</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="115"/>
@@ -2000,10 +1729,6 @@ Click to select</source>
         <translation>將截圖釘選到螢幕上</translation>
     </message>
     <message>
-        <source>Upload screenshot</source>
-        <translation type="vanished">上傳截圖</translation>
-    </message>
-    <message>
         <location filename="../../src/main.cpp" line="295"/>
         <source>Delay time in milliseconds</source>
         <translation>延遲時間（毫秒）</translation>
@@ -2206,8 +1931,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="334"/>
-        <source>Per default runs Flameshot in the background and adds a tray icon for configuration.</source>
-        <translation>預設情況下，Flameshot 在背景中執行並新增一個工具列圖示以進行設定。</translation>
+        <source>Per default runs Screenshot+ in the background and adds a tray icon for configuration.</source>
+        <translation>預設情況下，Screenshot+ 在背景中執行並新增一個工具列圖示以進行設定。</translation>
     </message>
     <message>
         <location filename="../../src/widgets/trayicon.cpp" line="83"/>
@@ -2266,11 +1991,6 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <location filename="../../src/config/shortcutswidget.cpp" line="208"/>
         <source>Quit capture</source>
         <translation>結束截圖</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="224"/>
-        <source>Screenshot history</source>
-        <translation>截圖記錄</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="219"/>
@@ -2525,8 +2245,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <message>
         <location filename="../../src/config/setshortcutwidget.cpp" line="50"/>
         <location filename="../../src/config/setshortcutwidget.cpp" line="55"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>必須重新啟動 Flameshot 以使變更生效。</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation>必須重新啟動 Screenshot+ 以使變更生效。</translation>
     </message>
 </context>
 <context>
@@ -2648,13 +2368,13 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="268"/>
-        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Flameshot can use the &apos;Print Screen&apos; key?</source>
-        <translation>Windows 似乎會在按下「Print Screen」鍵時強制開啟其內建的截圖工具。您是否要停用此行為，以便 Flameshot 可以使用「Print Screen」鍵？</translation>
+        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Screenshot+ can use the &apos;Print Screen&apos; key?</source>
+        <translation>Windows 似乎會在按下「Print Screen」鍵時強制開啟其內建的截圖工具。您是否要停用此行為，以便 Screenshot+ 可以使用「Print Screen」鍵？</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="273"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>必須重新啟動 Flameshot 以使變更生效。</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation>必須重新啟動 Screenshot+ 以使變更生效。</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="278"/>
@@ -2670,19 +2390,19 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="317"/>
-        <source>Register Flameshot as MS-SCREENCLIP application (administrator privileges required)</source>
-        <translation>將 Flameshot 註冊為 MS-SCREENCLIP 應用程式（需要系統管理員權限）</translation>
+        <source>Register Screenshot+ as MS-SCREENCLIP application (administrator privileges required)</source>
+        <translation>將 Screenshot+ 註冊為 MS-SCREENCLIP 應用程式（需要系統管理員權限）</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="321"/>
-        <source>After registering, you can select Flameshot as the default screenshot application in Windows Settings.</source>
-        <translation>註冊後，您可以在 Windows 設定中將 Flameshot 選為預設的截圖應用程式。</translation>
+        <source>After registering, you can select Screenshot+ as the default screenshot application in Windows Settings.</source>
+        <translation>註冊後，您可以在 Windows 設定中將 Screenshot+ 選為預設的截圖應用程式。</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="334"/>
         <location filename="../../src/config/shortcutswidget.cpp" line="344"/>
-        <source>You may start Flameshot as administrator ONCE and try again!</source>
-        <translation>您可以以系統管理員身分啟動 Flameshot 一次，然後再試一次！</translation>
+        <source>You may start Screenshot+ as administrator ONCE and try again!</source>
+        <translation>您可以以系統管理員身分啟動 Screenshot+ 一次，然後再試一次！</translation>
     </message>
     <message>
         <source>Delete current tool</source>
@@ -2693,11 +2413,6 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <location filename="../../src/config/shortcutswidget.cpp" line="222"/>
         <source>Capture screen</source>
         <translation>擷取畫面</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="215"/>
-        <source>Screenshot history</source>
-        <translation>截圖記錄</translation>
     </message>
 </context>
 <context>
@@ -2872,8 +2587,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/utils/systemnotification.cpp" line="51"/>
-        <source>Flameshot Info</source>
-        <translation>Flameshot 資訊</translation>
+        <source>Screenshot+ Info</source>
+        <translation>Screenshot+ 資訊</translation>
     </message>
 </context>
 <context>
@@ -2980,11 +2695,6 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <translation>結束(&amp;Q)</translation>
     </message>
     <message>
-        <location filename="../../src/widgets/trayicon.cpp" line="181"/>
-        <source>&amp;Latest Uploads</source>
-        <translation>最近上傳(&amp;U)</translation>
-    </message>
-    <message>
         <location filename="../../src/widgets/trayicon.cpp" line="187"/>
         <source>&amp;Open Save Path</source>
         <translation>開啟儲存路徑(&amp;S)</translation>
@@ -3044,8 +2754,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <name>UpdateNotificationWidget</name>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="71"/>
-        <source>New Flameshot version %1 is available</source>
-        <translation>Flameshot 有新版本 %1 可供使用</translation>
+        <source>New Screenshot+ version %1 is available</source>
+        <translation>Screenshot+ 有新版本 %1 可供使用</translation>
     </message>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="129"/>
@@ -3061,52 +2771,6 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="145"/>
         <source>Update</source>
         <translation>更新</translation>
-    </message>
-</context>
-<context>
-    <name>UploadHistory</name>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.ui" line="14"/>
-        <source>Upload History</source>
-        <translation>上傳歷史記錄</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.cpp" line="60"/>
-        <source>Screenshots history is empty</source>
-        <translation>無螢幕截圖歷史記錄</translation>
-    </message>
-</context>
-<context>
-    <name>UploadLineItem</name>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="20"/>
-        <source>Form</source>
-        <translation>表單</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="49"/>
-        <source>TextLabel</source>
-        <translation>文字標籤</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="82"/>
-        <source>Copy URL</source>
-        <translation>複製網址</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="95"/>
-        <source>Open In Browser</source>
-        <translation>在瀏覽器中開啟</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="50"/>
-        <source>Confirm to delete</source>
-        <translation>確認刪除</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="51"/>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation>您確定要從最近的上傳和伺服器中刪除截圖嗎？</translation>
     </message>
 </context>
 <context>
@@ -3161,8 +2825,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/visualseditor.cpp" line="142"/>
-        <source>Flameshot must be restarted to apply these changes!</source>
-        <translation>必須重新啟動 Flameshot 以套用這些變更！</translation>
+        <source>Screenshot+ must be restarted to apply these changes!</source>
+        <translation>必須重新啟動 Screenshot+ 以套用這些變更！</translation>
     </message>
 </context>
 <context>

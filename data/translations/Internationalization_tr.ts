@@ -270,13 +270,13 @@
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="777"/>
-        <source>Flameshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
-        <translation>Flameshot odağı kaybetti. Klavye kısayolları, siz bir yere tıklayana kadar çalışmayacaktır.</translation>
+        <source>Screenshot+ has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
+        <translation>Screenshot+ odağı kaybetti. Klavye kısayolları, siz bir yere tıklayana kadar çalışmayacaktır.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="783"/>
-        <source>Configuration error resolved. Launch `flameshot gui` again to apply it.</source>
-        <translation>Yapılandırma hatası çözüldü. Uygulamak için `flameshot gui` yeniden başlatın.</translation>
+        <source>Configuration error resolved. Launch `ScreenshotPlus gui` again to apply it.</source>
+        <translation>Yapılandırma hatası çözüldü. Uygulamak için `ScreenshotPlus gui` yeniden başlatın.</translation>
     </message>
     <message>
         <source>Select an area with the mouse, or press Esc to exit.
@@ -588,10 +588,10 @@ Yan paneli açmak için Boşluk tuşuna basın.</translation>
     <message>
         <location filename="../../src/config/configresolver.cpp" line="89"/>
         <source>Some keyboard shortcuts have conflicts.
-This will NOT prevent flameshot from starting.
+This will NOT prevent Screenshot+ from starting.
 Please solve them manually in the configuration file.</source>
         <translation>Bazı klavye kısayollarında çakışmalar var.
-Bu, flameshot&apos;ın başlamasını ENGELLEMEYECEKTİR.
+Bu, Screenshot+&apos;ın başlamasını ENGELLEMEYECEKTİR.
 Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
     </message>
     <message>
@@ -689,10 +689,6 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
     <message>
         <source>Check for updates</source>
         <translation type="vanished">Güncellemeleri denetle</translation>
-    </message>
-    <message>
-        <source>&amp;Latest Uploads</source>
-        <translation type="vanished">&amp;Son Yüklenenler</translation>
     </message>
     <message>
         <source>URL copied to clipboard.</source>
@@ -904,8 +900,8 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
         <translation type="vanished">Başlangıçta başlatın</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">Flameshot&apos;ı başlat</translation>
+        <source>Launch Screenshot+</source>
+        <translation type="vanished">Screenshot+&apos;ı başlat</translation>
     </message>
 </context>
 <context>
@@ -983,11 +979,6 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
         <translation type="vanished">Sistem tepsisi simgesini göster</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="352"/>
-        <source>Confirmation required to delete screenshot from the latest uploads</source>
-        <translation>Son yüklenenlerden ekran görüntüsünü silmek için onay gerekli</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="367"/>
         <source>Configuration File</source>
         <translation>Yapılandırma Dosyası</translation>
@@ -1009,12 +1000,12 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="411"/>
-        <source>Allow multiple flameshot GUI instances simultaneously</source>
-        <translation>Aynı anda birden fazla flameshot grafiksel arayüz örneğine izin ver</translation>
+        <source>Allow multiple Screenshot+ GUI instances simultaneously</source>
+        <translation>Aynı anda birden fazla Screenshot+ grafiksel arayüz örneğine izin ver</translation>
     </message>
     <message>
-        <source>This allows you to take screenshots of flameshot itself for example.</source>
-        <translation type="vanished">Bu, örneğin flameshot&apos;ın kendisinin ekran görüntülerini almanıza olanak tanır.</translation>
+        <source>This allows you to take screenshots of Screenshot+ itself for example.</source>
+        <translation type="vanished">Bu, örneğin Screenshot+&apos;ın kendisinin ekran görüntülerini almanıza olanak tanır.</translation>
     </message>
     <message>
         <source>Automatically close daemon when it is not needed</source>
@@ -1025,8 +1016,8 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
         <translation type="vanished">Başlangıçta başlat</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">Flameshot&apos;ı başlat</translation>
+        <source>Launch Screenshot+</source>
+        <translation type="vanished">Screenshot+&apos;ı başlat</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="448"/>
@@ -1037,15 +1028,6 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
         <location filename="../../src/config/generalconf.cpp" line="476"/>
         <source>Use large predefined color palette</source>
         <translation>Önceden tanımlanmış büyük renk paleti kullan</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="500"/>
-        <source>Copy URL after upload</source>
-        <translation>Yüklemeden sonra URL&apos;yi kopyala</translation>
-    </message>
-    <message>
-        <source>Copy URL and close window after upload</source>
-        <translation type="vanished">URL&apos;yi kopyalayın ve yüklemeden sonra pencereyi kapatın</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="512"/>
@@ -1097,23 +1079,18 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
         <translation>Simgeyi sistem tepsisinde göster</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="355"/>
-        <source>Ask for confirmation to delete screenshot from the latest uploads</source>
-        <translation>En son yüklemelerdeki ekran görüntüsünü silmek için onay iste</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="398"/>
         <source>Check for updates automatically</source>
         <translation>Güncellemeleri otomatik olarak kontrol et</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="412"/>
-        <source>This allows you to take screenshots of Flameshot itself for example</source>
-        <translation>Bu, Flameshot&apos;ın kendi ekran görüntülerini almanıza olanak tanır</translation>
+        <source>This allows you to take screenshots of Screenshot+ itself for example</source>
+        <translation>Bu, Screenshot+&apos;ın kendi ekran görüntülerini almanıza olanak tanır</translation>
     </message>
     <message>
-        <source>Launch Flameshot daemon when computer is booted</source>
-        <translation type="vanished">Bilgisayar başlatıldığında Flameshot arka plan uygulamasını başlat</translation>
+        <source>Launch Screenshot+ daemon when computer is booted</source>
+        <translation type="vanished">Bilgisayar başlatıldığında Screenshot+ arka plan uygulamasını başlat</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="451"/>
@@ -1135,10 +1112,6 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
         <translation type="vanished">Çift Tıklamada Kopyalamayı Etkinleştir</translation>
     </message>
     <message>
-        <source>Copy URL and close window after uploading was successful</source>
-        <translation type="vanished">Yükleme başarılı olduktan sonra URL&apos;yi kopyala ve pencereyi kapat</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="424"/>
         <source>Automatically unload from memory when it is not needed</source>
         <translation>Gerekli olmadığında bellekten otomatik olarak kaldır</translation>
@@ -1155,8 +1128,8 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="437"/>
-        <source>Launch Flameshot daemon (background process) when computer is booted</source>
-        <translation>Bilgisayar başlatıldığında Flameshot arka plan hizmetini (daemon) başlat</translation>
+        <source>Launch Screenshot+ daemon (background process) when computer is booted</source>
+        <translation>Bilgisayar başlatıldığında Screenshot+ arka plan hizmetini (daemon) başlat</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="462"/>
@@ -1172,11 +1145,6 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
         <location filename="../../src/config/generalconf.cpp" line="490"/>
         <source>Enable Copy to clipboard on Double Click</source>
         <translation>Çift tıklamayla panoya kopyalamayı etkinleştir</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="502"/>
-        <source>Copy URL after uploading was successful</source>
-        <translation>Karşıya yükleme başarılı olduktan sonra URL’yi kopyala</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="514"/>
@@ -1202,16 +1170,6 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
         <location filename="../../src/config/generalconf.cpp" line="557"/>
         <source>Preferred save file extension:</source>
         <translation>Tercih edilen kaydetme dosyası uzantısı:</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="586"/>
-        <source>Latest Uploads Max Size</source>
-        <translation>Son Yüklenenler Azami Boyutu</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="608"/>
-        <source>Imgur Application Client ID</source>
-        <translation>Imgur API Anahtarı</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="639"/>
@@ -1247,12 +1205,6 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
         <location filename="../../src/config/generalconf.cpp" line="716"/>
         <source>After zooming the pinned image, should the image get smoothened or stay pixelated</source>
         <translation>Sabitlenmiş görüntüye yakınlaştırdıktan sonra, görüntü düzleştirilmeli veya pikselli kalmalı mı?</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="727"/>
-        <location filename="../../src/config/generalconf.cpp" line="729"/>
-        <source>Upload image without confirmation</source>
-        <translation>Onay almadan resimleri yükle</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="745"/>
@@ -1386,233 +1338,6 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
     </message>
 </context>
 <context>
-    <name>HistoryWidget</name>
-    <message>
-        <source>Latest Uploads</source>
-        <translation type="vanished">Son Yüklenenler</translation>
-    </message>
-    <message>
-        <source>Screenshots history is empty</source>
-        <translation type="vanished">Ekran görüntüsü geçmişi boş</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">URL Kopyala</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">URL panoya kopyalandı.</translation>
-    </message>
-    <message>
-        <source>Open in browser</source>
-        <translation type="vanished">Tarayıcıda aç</translation>
-    </message>
-    <message>
-        <source>Confirm to delete</source>
-        <translation type="vanished">Silmeyi onayla</translation>
-    </message>
-    <message>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation type="vanished">En son yüklemelerden ve sunucudan bir ekran görüntüsünü silmek istediğinizden emin misiniz?</translation>
-    </message>
-</context>
-<context>
-    <name>ImgS3Uploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">Resim Yükleniyor</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">URL panoya kopyalandı.</translation>
-    </message>
-    <message>
-        <source>Error</source>
-        <translation type="obsolete">Hata</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploadDialog</name>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="19"/>
-        <source>Upload Confirmation</source>
-        <translation>Yükleme Onayı</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="23"/>
-        <source>Do you want to upload this capture?</source>
-        <translation>Bu yakalamayı yüklemek istiyor musunuz?</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="36"/>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="37"/>
-        <source>Upload without confirmation</source>
-        <translation>Onay almadan yükle</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploader</name>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="obsolete">Resim Yükleniyor</translation>
-    </message>
-    <message>
-        <source>Unable to open the URL.</source>
-        <translation type="obsolete">URL açılamıyor.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="obsolete">URL panoya kopyalandı.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="obsolete">Ekran görüntüsü panoya kopyalandı.</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="obsolete">URL Kopyala</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="obsolete">URL Aç</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="obsolete">Resmi sil</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="obsolete">Resim Pano&apos;ya.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderBase</name>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="38"/>
-        <source>Upload image</source>
-        <translation>Upload image</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="50"/>
-        <source>Uploading Image</source>
-        <translation>Resim Karşıya Yükleniyor</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="129"/>
-        <source>Copy URL</source>
-        <translation>URL Kopyala</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="130"/>
-        <source>Open URL</source>
-        <translation>URL Aç</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="131"/>
-        <source>Delete image</source>
-        <translation>Resmi sil</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="132"/>
-        <source>Image to Clipboard.</source>
-        <translation>Resim Pano&apos;ya.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="133"/>
-        <source>Save image</source>
-        <translation>Resmi Kaydet</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="163"/>
-        <source>Unable to open the URL.</source>
-        <translation>URL açılamıyor.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="170"/>
-        <source>URL copied to clipboard.</source>
-        <translation>URL panoya kopyalandı.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="176"/>
-        <source>Screenshot copied to clipboard.</source>
-        <translation>Ekran görüntüsü panoya kopyalandı.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="190"/>
-        <source>Unable to save the screenshot to disk.</source>
-        <translation>Ekran görüntüsü diske kaydedilemiyor.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="193"/>
-        <source>Screenshot saved.</source>
-        <translation>Ekran görüntüsü kaydedildi.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderTool</name>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="23"/>
-        <source>Image Uploader</source>
-        <translation>Resim Karşıya Yükleme Aracı</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="33"/>
-        <source>Upload the selection</source>
-        <translation>Seçimi yükle</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploader</name>
-    <message>
-        <source>Upload to Imgur</source>
-        <translation type="vanished">Imgur&apos;a yükle</translation>
-    </message>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="vanished">Resim Yükleniyor</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">URL Kopyala</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="vanished">URL Aç</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="vanished">Resmi sil</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="vanished">Resim Pano&apos;ya.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imgur/imguruploader.cpp" line="108"/>
-        <source>Unable to open the URL.</source>
-        <translation>URL açılamıyor.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">URL panoya kopyalandı.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="vanished">Ekran görüntüsü panoya kopyalandı.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploaderTool</name>
-    <message>
-        <source>Image Uploader</source>
-        <translation type="vanished">Resim Yükleme Aracı</translation>
-    </message>
-    <message>
-        <source>Upload the selection to Imgur</source>
-        <translation type="vanished">Seçimi Imgur&apos;a yükle</translation>
-    </message>
-</context>
-<context>
     <name>InfoWindow</name>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="14"/>
@@ -1647,8 +1372,8 @@ Lütfen bunları yapılandırma dosyasında elle çözün.</translation>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="102"/>
         <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="121"/>
-        <source>Flameshot v</source>
-        <translation>Flameshot v</translation>
+        <source>Screenshot+ v</source>
+        <translation>Screenshot+ v</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="115"/>
@@ -2024,10 +1749,6 @@ Seçmek için tıklayın</translation>
         <translation>Yakalamayı ekrana sabitleyin</translation>
     </message>
     <message>
-        <source>Upload screenshot</source>
-        <translation type="vanished">Upload screenshot</translation>
-    </message>
-    <message>
         <location filename="../../src/main.cpp" line="295"/>
         <source>Delay time in milliseconds</source>
         <translation>Milisaniye cinsinden gecikme süresi</translation>
@@ -2230,8 +1951,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="334"/>
-        <source>Per default runs Flameshot in the background and adds a tray icon for configuration.</source>
-        <translation>Öntanımlı olarak arka planda Flameshot çalıştırır ve yapılandırma için bir tepsi simgesi ekler.</translation>
+        <source>Per default runs Screenshot+ in the background and adds a tray icon for configuration.</source>
+        <translation>Öntanımlı olarak arka planda Screenshot+ çalıştırır ve yapılandırma için bir tepsi simgesi ekler.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/trayicon.cpp" line="83"/>
@@ -2290,11 +2011,6 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <location filename="../../src/config/shortcutswidget.cpp" line="208"/>
         <source>Quit capture</source>
         <translation>Çıkış</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="224"/>
-        <source>Screenshot history</source>
-        <translation>Ekran görüntüsü geçmişi</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="219"/>
@@ -2545,8 +2261,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <message>
         <location filename="../../src/config/setshortcutwidget.cpp" line="50"/>
         <location filename="../../src/config/setshortcutwidget.cpp" line="55"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>Değişikliklerin etkili olması için Flameshot yeniden başlatılmalıdır.</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation>Değişikliklerin etkili olması için Screenshot+ yeniden başlatılmalıdır.</translation>
     </message>
 </context>
 <context>
@@ -2668,13 +2384,13 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="268"/>
-        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Flameshot can use the &apos;Print Screen&apos; key?</source>
-        <translation>Görünüşe göre, ‘Print Screen’ tuşuna basıldığında Windows kendi ekran görüntüsü aracını açmaya zorluyor. Flameshot’un ‘Print Screen’ tuşunu kullanabilmesi için bunu devre dışı bırakmak ister misiniz?</translation>
+        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Screenshot+ can use the &apos;Print Screen&apos; key?</source>
+        <translation>Görünüşe göre, ‘Print Screen’ tuşuna basıldığında Windows kendi ekran görüntüsü aracını açmaya zorluyor. Screenshot+’un ‘Print Screen’ tuşunu kullanabilmesi için bunu devre dışı bırakmak ister misiniz?</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="273"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>Değişikliklerin etkili olması için Flameshot yeniden başlatılmalıdır.</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation>Değişikliklerin etkili olması için Screenshot+ yeniden başlatılmalıdır.</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="278"/>
@@ -2690,19 +2406,19 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="317"/>
-        <source>Register Flameshot as MS-SCREENCLIP application (administrator privileges required)</source>
-        <translation>Flameshot’u MS-SCREENCLIP uygulaması olarak kaydet (yönetici ayrıcalıkları gerekli)</translation>
+        <source>Register Screenshot+ as MS-SCREENCLIP application (administrator privileges required)</source>
+        <translation>Screenshot+’u MS-SCREENCLIP uygulaması olarak kaydet (yönetici ayrıcalıkları gerekli)</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="321"/>
-        <source>After registering, you can select Flameshot as the default screenshot application in Windows Settings.</source>
-        <translation>Kaydettikten sonra, Windows Ayarlarından Flameshot&apos;ı öntanımlı ekran görüntüsü uygulaması olarak seçebilirsiniz.</translation>
+        <source>After registering, you can select Screenshot+ as the default screenshot application in Windows Settings.</source>
+        <translation>Kaydettikten sonra, Windows Ayarlarından Screenshot+&apos;ı öntanımlı ekran görüntüsü uygulaması olarak seçebilirsiniz.</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="334"/>
         <location filename="../../src/config/shortcutswidget.cpp" line="344"/>
-        <source>You may start Flameshot as administrator ONCE and try again!</source>
-        <translation>Flameshot’u bir kez yönetici olarak başlatıp tekrar deneyebilirsiniz!</translation>
+        <source>You may start Screenshot+ as administrator ONCE and try again!</source>
+        <translation>Screenshot+’u bir kez yönetici olarak başlatıp tekrar deneyebilirsiniz!</translation>
     </message>
     <message>
         <source>Delete current tool</source>
@@ -2713,11 +2429,6 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <location filename="../../src/config/shortcutswidget.cpp" line="222"/>
         <source>Capture screen</source>
         <translation>Ekran görüntüsü al</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="215"/>
-        <source>Screenshot history</source>
-        <translation>Ekran görüntüsü geçmişi</translation>
     </message>
 </context>
 <context>
@@ -2892,8 +2603,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/utils/systemnotification.cpp" line="51"/>
-        <source>Flameshot Info</source>
-        <translation>Flameshot Hakkında</translation>
+        <source>Screenshot+ Info</source>
+        <translation>Screenshot+ Hakkında</translation>
     </message>
 </context>
 <context>
@@ -3000,11 +2711,6 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <translation>&amp;Çıkış</translation>
     </message>
     <message>
-        <location filename="../../src/widgets/trayicon.cpp" line="181"/>
-        <source>&amp;Latest Uploads</source>
-        <translation>&amp;Son Yüklenenler</translation>
-    </message>
-    <message>
         <location filename="../../src/widgets/trayicon.cpp" line="187"/>
         <source>&amp;Open Save Path</source>
         <translation>Kayıt Yolunu &amp;Aç</translation>
@@ -3064,8 +2770,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <name>UpdateNotificationWidget</name>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="71"/>
-        <source>New Flameshot version %1 is available</source>
-        <translation>Yeni Flameshot %1 sürümü mevcut</translation>
+        <source>New Screenshot+ version %1 is available</source>
+        <translation>Yeni Screenshot+ %1 sürümü mevcut</translation>
     </message>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="129"/>
@@ -3081,52 +2787,6 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="145"/>
         <source>Update</source>
         <translation>Güncelle</translation>
-    </message>
-</context>
-<context>
-    <name>UploadHistory</name>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.ui" line="14"/>
-        <source>Upload History</source>
-        <translation>Yükleme Geçmişi</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.cpp" line="60"/>
-        <source>Screenshots history is empty</source>
-        <translation>Ekran görüntüsü geçmişi boş</translation>
-    </message>
-</context>
-<context>
-    <name>UploadLineItem</name>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="20"/>
-        <source>Form</source>
-        <translation>Form</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="49"/>
-        <source>TextLabel</source>
-        <translation>Metin Etiketi</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="82"/>
-        <source>Copy URL</source>
-        <translation>URL Kopyala</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="95"/>
-        <source>Open In Browser</source>
-        <translation>Tarayıcıda aç</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="50"/>
-        <source>Confirm to delete</source>
-        <translation>Silmeyi onayla</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="51"/>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation>En son yüklemelerden ve sunucudan bir ekran görüntüsünü silmek istediğinizden emin misiniz?</translation>
     </message>
 </context>
 <context>
@@ -3181,8 +2841,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/visualseditor.cpp" line="142"/>
-        <source>Flameshot must be restarted to apply these changes!</source>
-        <translation>Bu değişiklikleri uygulamak için Flameshot yeniden başlatılmalıdır!</translation>
+        <source>Screenshot+ must be restarted to apply these changes!</source>
+        <translation>Bu değişiklikleri uygulamak için Screenshot+ yeniden başlatılmalıdır!</translation>
     </message>
 </context>
 <context>

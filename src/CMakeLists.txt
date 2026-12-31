@@ -29,45 +29,45 @@ set(CMAKE_AUTOUIC ON)
 
 # set application icon
 if (APPLE)
-    set(FLAMESHOT_ICONSET ${CMAKE_BINARY_DIR}/flameshot.iconset)
-    set(FLAMESHOT_ICNS ${CMAKE_BINARY_DIR}/flameshot.icns)
+    set(SCREENSHOTPLUS_ICONSET ${CMAKE_BINARY_DIR}/screenshot-plus.iconset)
+    set(SCREENSHOTPLUS_ICNS ${CMAKE_BINARY_DIR}/screenshot-plus.icns)
 
     # generate iconset
     execute_process(
-            COMMAND bash "-c" "mkdir -p \"${FLAMESHOT_ICONSET}\""
+            COMMAND bash "-c" "mkdir -p \"${SCREENSHOTPLUS_ICONSET}\""
     )
 
     execute_process(
-            COMMAND bash "-c" "sips -z 16 16     \"${CMAKE_SOURCE_DIR}\"/data/img/app/org.flameshot.Flameshot-1024.png --out \"${FLAMESHOT_ICONSET}\"/icon_16x16.png"
-            COMMAND bash "-c" "sips -z 32 32     \"${CMAKE_SOURCE_DIR}\"/data/img/app/org.flameshot.Flameshot-1024.png --out \"${FLAMESHOT_ICONSET}\"/icon_16x16@2x.png"
-            COMMAND bash "-c" "sips -z 32 32     \"${CMAKE_SOURCE_DIR}\"/data/img/app/org.flameshot.Flameshot-1024.png --out \"${FLAMESHOT_ICONSET}\"/icon_32x32.png"
-            COMMAND bash "-c" "sips -z 64 64     \"${CMAKE_SOURCE_DIR}\"/data/img/app/org.flameshot.Flameshot-1024.png --out \"${FLAMESHOT_ICONSET}\"/icon_32x32@2x.png"
-            COMMAND bash "-c" "sips -z 64 64     \"${CMAKE_SOURCE_DIR}\"/data/img/app/org.flameshot.Flameshot-1024.png --out \"${FLAMESHOT_ICONSET}\"/icon_64x64x.png"
-            COMMAND bash "-c" "sips -z 128 128   \"${CMAKE_SOURCE_DIR}\"/data/img/app/org.flameshot.Flameshot-1024.png --out \"${FLAMESHOT_ICONSET}\"/icon_64x64@2.png"
-            COMMAND bash "-c" "sips -z 128 128   \"${CMAKE_SOURCE_DIR}\"/data/img/app/org.flameshot.Flameshot-1024.png --out \"${FLAMESHOT_ICONSET}\"/icon_128x128.png"
-            COMMAND bash "-c" "sips -z 256 256   \"${CMAKE_SOURCE_DIR}\"/data/img/app/org.flameshot.Flameshot-1024.png --out \"${FLAMESHOT_ICONSET}\"/icon_128x128@2x.png"
-            COMMAND bash "-c" "sips -z 256 256   \"${CMAKE_SOURCE_DIR}\"/data/img/app/org.flameshot.Flameshot-1024.png --out \"${FLAMESHOT_ICONSET}\"/icon_256x256.png"
-            COMMAND bash "-c" "sips -z 512 512   \"${CMAKE_SOURCE_DIR}\"/data/img/app/org.flameshot.Flameshot-1024.png --out \"${FLAMESHOT_ICONSET}\"/icon_256x256@2x.png"
-            COMMAND bash "-c" "sips -z 512 512   \"${CMAKE_SOURCE_DIR}\"/data/img/app/org.flameshot.Flameshot-1024.png --out \"${FLAMESHOT_ICONSET}\"/icon_512x512.png"
-            COMMAND bash "-c" "sips -z 1024 1024 \"${CMAKE_SOURCE_DIR}\"/data/img/app/org.flameshot.Flameshot-1024.png --out \"${FLAMESHOT_ICONSET}\"/icon_512x512@2x.png"
+            COMMAND bash "-c" "sips -z 16 16     \"${CMAKE_SOURCE_DIR}\"/data/img/app/screenshot-plus-1024.png --out \"${SCREENSHOTPLUS_ICONSET}\"/icon_16x16.png"
+            COMMAND bash "-c" "sips -z 32 32     \"${CMAKE_SOURCE_DIR}\"/data/img/app/screenshot-plus-1024.png --out \"${SCREENSHOTPLUS_ICONSET}\"/icon_16x16@2x.png"
+            COMMAND bash "-c" "sips -z 32 32     \"${CMAKE_SOURCE_DIR}\"/data/img/app/screenshot-plus-1024.png --out \"${SCREENSHOTPLUS_ICONSET}\"/icon_32x32.png"
+            COMMAND bash "-c" "sips -z 64 64     \"${CMAKE_SOURCE_DIR}\"/data/img/app/screenshot-plus-1024.png --out \"${SCREENSHOTPLUS_ICONSET}\"/icon_32x32@2x.png"
+            COMMAND bash "-c" "sips -z 64 64     \"${CMAKE_SOURCE_DIR}\"/data/img/app/screenshot-plus-1024.png --out \"${SCREENSHOTPLUS_ICONSET}\"/icon_64x64.png"
+            COMMAND bash "-c" "sips -z 128 128   \"${CMAKE_SOURCE_DIR}\"/data/img/app/screenshot-plus-1024.png --out \"${SCREENSHOTPLUS_ICONSET}\"/icon_64x64@2x.png"
+            COMMAND bash "-c" "sips -z 128 128   \"${CMAKE_SOURCE_DIR}\"/data/img/app/screenshot-plus-1024.png --out \"${SCREENSHOTPLUS_ICONSET}\"/icon_128x128.png"
+            COMMAND bash "-c" "sips -z 256 256   \"${CMAKE_SOURCE_DIR}\"/data/img/app/screenshot-plus-1024.png --out \"${SCREENSHOTPLUS_ICONSET}\"/icon_128x128@2x.png"
+            COMMAND bash "-c" "sips -z 256 256   \"${CMAKE_SOURCE_DIR}\"/data/img/app/screenshot-plus-1024.png --out \"${SCREENSHOTPLUS_ICONSET}\"/icon_256x256.png"
+            COMMAND bash "-c" "sips -z 512 512   \"${CMAKE_SOURCE_DIR}\"/data/img/app/screenshot-plus-1024.png --out \"${SCREENSHOTPLUS_ICONSET}\"/icon_256x256@2x.png"
+            COMMAND bash "-c" "sips -z 512 512   \"${CMAKE_SOURCE_DIR}\"/data/img/app/screenshot-plus-1024.png --out \"${SCREENSHOTPLUS_ICONSET}\"/icon_512x512.png"
+            COMMAND bash "-c" "sips -z 1024 1024 \"${CMAKE_SOURCE_DIR}\"/data/img/app/screenshot-plus-1024.png --out \"${SCREENSHOTPLUS_ICONSET}\"/icon_512x512@2x.png"
 
-            COMMAND bash "-c" "iconutil -o \"${FLAMESHOT_ICNS}\" -c icns \"${FLAMESHOT_ICONSET}\""
+            COMMAND bash "-c" "iconutil -o \"${SCREENSHOTPLUS_ICNS}\" -c icns \"${SCREENSHOTPLUS_ICONSET}\""
     )
 
     execute_process(
-        COMMAND bash "-c" "rm -R \"${FLAMESHOT_ICONSET}\""
+        COMMAND bash "-c" "rm -R \"${SCREENSHOTPLUS_ICONSET}\""
     )
 
     execute_process(
         # copy icon from cache generated on the localhost if generation on CI failed
-        COMMAND bash "-c" "[[ -r '\"${FLAMESHOT_ICNS}\"' ]] || cp \"${CMAKE_SOURCE_DIR}\"/packaging/macos/flameshot.icns \"${FLAMESHOT_ICNS}\""
+        COMMAND bash "-c" "[[ -r '\"${SCREENSHOTPLUS_ICNS}\"' ]] || cp \"${CMAKE_SOURCE_DIR}\"/packaging/macos/screenshot-plus.icns \"${SCREENSHOTPLUS_ICNS}\""
     )
 
     # Set application icon
-    set(MACOSX_BUNDLE_ICON_FILE flameshot.icns)
+    set(MACOSX_BUNDLE_ICON_FILE screenshot-plus.icns)
 
     # And this part tells CMake where to find and install the file itself
-    set(APP_ICON_MACOSX ${FLAMESHOT_ICNS})
+    set(APP_ICON_MACOSX ${SCREENSHOTPLUS_ICNS})
     set_source_files_properties(${APP_ICON_MACOSX} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
 
     add_executable(flameshot MACOSX_BUNDLE main.cpp ${APP_ICON_MACOSX})
@@ -77,8 +77,8 @@ endif ()
 
 add_executable(Flameshot::flameshot ALIAS flameshot)
 
-if(FLAMESHOT_ICON)
-  target_compile_definitions(flameshot PUBLIC FLAMESHOT_ICON="${FLAMESHOT_ICON}")
+if(SCREENSHOTPLUS_ICON)
+  target_compile_definitions(flameshot PUBLIC SCREENSHOTPLUS_ICON="${SCREENSHOTPLUS_ICON}")
 endif()
 
 if (WIN32)
@@ -171,7 +171,7 @@ target_sources(
         flameshot
         PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/../data/graphics.qrc
-        ${CMAKE_CURRENT_SOURCE_DIR}/../data/flameshot.rc # windows binary icon resource file
+        ${CMAKE_CURRENT_SOURCE_DIR}/../data/screenshot-plus.rc # windows binary icon resource file
         ${QM_FILES}
         main.cpp)
 
@@ -226,11 +226,11 @@ endif()
 if (APPLE)
     set_target_properties(flameshot PROPERTIES
         MACOSX_BUNDLE TRUE
-        MACOSX_BUNDLE_BUNDLE_NAME "Flameshot"
+        MACOSX_BUNDLE_BUNDLE_NAME "Screenshot+"
         MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
         MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
-        MACOSX_BUNDLE_IDENTIFIER "org.flameshot.Flameshot"
-        MACOSX_BUNDLE_GUI_IDENTIFIER "org.flameshot.Flameshot" 
+        MACOSX_BUNDLE_IDENTIFIER "org.screenshotplus.ScreenshotPlus"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "org.screenshotplus.ScreenshotPlus"
     ) 
     set_property(TARGET flameshot PROPERTY
         MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/packaging/macos/Info.plist.in
@@ -239,6 +239,13 @@ if (APPLE)
             flameshot
             qhotkey
     )
+    # One real bundle name everywhere: Screenshot+.app (autostart,
+    # create_dmg and the pack workflow all use it).
+    set_target_properties(flameshot PROPERTIES OUTPUT_NAME "Screenshot+")
+endif ()
+
+if (UNIX AND NOT APPLE)
+    set_target_properties(flameshot PROPERTIES OUTPUT_NAME "screenshot-plus")
 endif ()
 
 
@@ -251,20 +258,17 @@ file(GLOB_RECURSE _source_list LIST_DIRECTORIES false
 source_group(TREE ${_src_root_path} FILES ${_source_list})
 
 if (WIN32)
-    set(USE_OPENSSL FALSE)
     if (ENABLE_OPENSSL)
         find_package(OpenSSL)
         if (OPENSSL_FOUND)
             message(STATUS "OpenSSL support enabled.")
-            set(USE_OPENSSL TRUE)
         endif ()
     else ()
         mark_as_advanced(CLEAR OPENSSL_LIBRARIES OPENSSL_INCLUDE_DIR)
     endif ()
 
-    if (NOT USE_OPENSSL)
-        message(WARNING "OpenSSL is required to upload screenshots")
-    endif ()
+    # No upload path in Screenshot+; OpenSSL is only an optional
+    # TLS backend for Qt Network, never required.
 
     target_link_libraries(
             flameshot
@@ -324,12 +328,11 @@ endforeach ()
 # Installation instructions
 
 include(GNUInstallDirs)
-set(INSTALL_CONFIGDIR ${CMAKE_INSTALL_LIBDIR}/cmake/Flameshot)
 
 if(USE_LAUNCHER_ABSOLUTE_PATH)
-    set(LAUNCHER_EXECUTABLE "${CMAKE_INSTALL_FULL_BINDIR}/flameshot")
+    set(LAUNCHER_EXECUTABLE "${CMAKE_INSTALL_FULL_BINDIR}/screenshot-plus")
 else()
-    set(LAUNCHER_EXECUTABLE "flameshot")
+    set(LAUNCHER_EXECUTABLE "screenshot-plus")
 endif()
 
 # Install binary. Screenshot+ portable ZIP: exe, DLLs, portable.ini,
@@ -366,56 +369,46 @@ endif ()
 
 if (UNIX)
     # Install desktop files, completion and dbus files
-    configure_file(${CMAKE_SOURCE_DIR}/data/desktopEntry/package/org.flameshot.Flameshot.desktop
-            ${CMAKE_CURRENT_BINARY_DIR}/share/applications/org.flameshot.Flameshot.desktop @ONLY)
+    configure_file(${CMAKE_SOURCE_DIR}/data/desktopEntry/package/org.screenshotplus.ScreenshotPlus.desktop
+            ${CMAKE_CURRENT_BINARY_DIR}/share/applications/org.screenshotplus.ScreenshotPlus.desktop @ONLY)
 
-    configure_file(${CMAKE_SOURCE_DIR}/data/appdata/org.flameshot.Flameshot.metainfo.xml
-            ${CMAKE_CURRENT_BINARY_DIR}/share/metainfo/org.flameshot.Flameshot.metainfo.xml COPYONLY)
+    configure_file(${CMAKE_SOURCE_DIR}/data/appdata/org.screenshotplus.ScreenshotPlus.metainfo.xml
+            ${CMAKE_CURRENT_BINARY_DIR}/share/metainfo/org.screenshotplus.ScreenshotPlus.metainfo.xml COPYONLY)
 
-    configure_file(${CMAKE_SOURCE_DIR}/data/shell-completion/flameshot.bash
-            ${CMAKE_CURRENT_BINARY_DIR}/share/bash-completion/completions/flameshot COPYONLY)
+    configure_file(${CMAKE_SOURCE_DIR}/data/shell-completion/screenshot-plus.bash
+            ${CMAKE_CURRENT_BINARY_DIR}/share/bash-completion/completions/screenshot-plus COPYONLY)
 
-    configure_file(${CMAKE_SOURCE_DIR}/data/shell-completion/flameshot.zsh
-            ${CMAKE_CURRENT_BINARY_DIR}/share/zsh/site-functions/_flameshot COPYONLY)
+    configure_file(${CMAKE_SOURCE_DIR}/data/shell-completion/screenshot-plus.zsh
+            ${CMAKE_CURRENT_BINARY_DIR}/share/zsh/site-functions/_screenshot-plus COPYONLY)
 
-    configure_file(${CMAKE_SOURCE_DIR}/data/shell-completion/flameshot.fish
-            ${CMAKE_CURRENT_BINARY_DIR}/share/fish/vendor_completions.d/flameshot.fish COPYONLY)
+    configure_file(${CMAKE_SOURCE_DIR}/data/shell-completion/screenshot-plus.fish
+            ${CMAKE_CURRENT_BINARY_DIR}/share/fish/vendor_completions.d/screenshot-plus.fish COPYONLY)
 
-    configure_file(${CMAKE_SOURCE_DIR}/data/dbus/org.flameshot.Flameshot.xml
-            ${CMAKE_CURRENT_BINARY_DIR}/share/dbus-1/interfaces/org.flameshot.Flameshot.xml COPYONLY)
+    configure_file(${CMAKE_SOURCE_DIR}/data/dbus/org.screenshotplus.ScreenshotPlus.xml
+            ${CMAKE_CURRENT_BINARY_DIR}/share/dbus-1/interfaces/org.screenshotplus.ScreenshotPlus.xml COPYONLY)
 
-    configure_file(${CMAKE_SOURCE_DIR}/data/dbus/org.flameshot.Flameshot.service.in
-            ${CMAKE_CURRENT_BINARY_DIR}/share/dbus-1/services/org.flameshot.Flameshot.service)
+    configure_file(${CMAKE_SOURCE_DIR}/data/dbus/org.screenshotplus.ScreenshotPlus.service.in
+            ${CMAKE_CURRENT_BINARY_DIR}/share/dbus-1/services/org.screenshotplus.ScreenshotPlus.service)
 
     # Install man pages
-    configure_file(${CMAKE_SOURCE_DIR}/data/man/man1/flameshot.1
-            ${CMAKE_CURRENT_BINARY_DIR}/share/man/man1/flameshot.1 COPYONLY)
+    configure_file(${CMAKE_SOURCE_DIR}/data/man/man1/screenshot-plus.1
+            ${CMAKE_CURRENT_BINARY_DIR}/share/man/man1/screenshot-plus.1 COPYONLY)
 
     # Install Icons
-    configure_file(${CMAKE_SOURCE_DIR}/data/img/hicolor/48x48/apps/org.flameshot.Flameshot.png
-            ${CMAKE_CURRENT_BINARY_DIR}/share/icons/hicolor/48x48/apps/org.flameshot.Flameshot.png COPYONLY)
+    configure_file(${CMAKE_SOURCE_DIR}/data/img/hicolor/48x48/apps/org.screenshotplus.ScreenshotPlus.png
+            ${CMAKE_CURRENT_BINARY_DIR}/share/icons/hicolor/48x48/apps/org.screenshotplus.ScreenshotPlus.png COPYONLY)
 
-    configure_file(${CMAKE_SOURCE_DIR}/data/img/hicolor/128x128/apps/org.flameshot.Flameshot.png
-            ${CMAKE_CURRENT_BINARY_DIR}/share/icons/hicolor/128x128/apps/org.flameshot.Flameshot.png COPYONLY)
+    configure_file(${CMAKE_SOURCE_DIR}/data/img/hicolor/128x128/apps/org.screenshotplus.ScreenshotPlus.png
+            ${CMAKE_CURRENT_BINARY_DIR}/share/icons/hicolor/128x128/apps/org.screenshotplus.ScreenshotPlus.png COPYONLY)
 
-    configure_file(${CMAKE_SOURCE_DIR}/data/img/hicolor/scalable/apps/org.flameshot.Flameshot.svg
-            ${CMAKE_CURRENT_BINARY_DIR}/share/icons/hicolor/scalable/apps/org.flameshot.Flameshot.svg COPYONLY)
-
-    # Install icon with both names
-    configure_file(${CMAKE_SOURCE_DIR}/data/img/hicolor/48x48/apps/flameshot.png
-            ${CMAKE_CURRENT_BINARY_DIR}/share/icons/hicolor/48x48/apps/flameshot.png COPYONLY)
-
-    configure_file(${CMAKE_SOURCE_DIR}/data/img/hicolor/128x128/apps/flameshot.png
-            ${CMAKE_CURRENT_BINARY_DIR}/share/icons/hicolor/128x128/apps/flameshot.png COPYONLY)
-
-    configure_file(${CMAKE_SOURCE_DIR}/data/img/hicolor/scalable/apps/flameshot.svg
-            ${CMAKE_CURRENT_BINARY_DIR}/share/icons/hicolor/scalable/apps/flameshot.svg COPYONLY)
+    configure_file(${CMAKE_SOURCE_DIR}/data/img/hicolor/scalable/apps/org.screenshotplus.ScreenshotPlus.svg
+            ${CMAKE_CURRENT_BINARY_DIR}/share/icons/hicolor/scalable/apps/org.screenshotplus.ScreenshotPlus.svg COPYONLY)
 
     # Install assets
     install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/share/ DESTINATION ${CMAKE_INSTALL_DATAROOTDIR})
 
     # Install Translations
-    install(FILES ${QM_FILES} DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/flameshot/translations)
+    install(FILES ${QM_FILES} DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/screenshot-plus/translations)
 endif ()
 
 # windeployqt
@@ -482,8 +475,8 @@ if (APPLE)
     # Custom target to create DMG (signed or unsigned)
     add_custom_target(create_dmg
     COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../packaging/macos/create_dmg.sh 
-            "${CMAKE_CURRENT_BINARY_DIR}/Flameshot.app"
-            "${CMAKE_CURRENT_BINARY_DIR}/Flameshot-${PROJECT_VERSION}.dmg"
+            "${CMAKE_CURRENT_BINARY_DIR}/Screenshot+.app"
+            "${CMAKE_CURRENT_BINARY_DIR}/Screenshot+-${PROJECT_VERSION}.dmg"
             "${CODE_SIGN_IDENTITY}"
             "${DMG_SIGN_IDENTITY}"
     DEPENDS flameshot

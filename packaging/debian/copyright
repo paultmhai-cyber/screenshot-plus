@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: flameshot
-Source: https://github.com/flameshot-org/flameshot/
+Upstream-Name: screenshot-plus
+Source: https://github.com/paultmhai-cyber/screenshot-plus
 
 Files: *
 Copyright: 2016-2019 lupoDharkael <izhe@hotmail.es>
@@ -15,13 +15,13 @@ Copyright: 2017 Juanma Navarro Mañez <juanma1980@gmail.com>
 License: GPL-3+
 
 Files:
- data/img/app/flameshot.*
+ data/img/app/screenshot-plus*
  data/img/hicolor/*
 Copyright: 2017 lupoDharkael <izhe@hotmail.es>
 License: Free-Art-License-1.3
 
 Files:
- docs/appdata/flameshot.metainfo.xml
+ data/appdata/org.screenshotplus.ScreenshotPlus.metainfo.xml
 Copyright: 2017-2019 lupoDharkael <izhe@hotmail.es>
 License: CC0-1.0
 
@@ -47,11 +47,11 @@ Comment:
  Copyright 2007 Luca Gugelmann <lucag@student.ethz.ch>
  released under the GNU LGPL  <http://www.gnu.org/licenses/old-licenses/library.txt>
 
-Files: build/_deps/kdsingleapplication-src/*
+Files: external/KDSingleApplication/*
 Copyright: 2019 Klarälvdalens Datakonsult AB
 License: Expat
 
-Files: build/_deps/qtcolorwidgets-src/*
+Files: external/Qt-Color-Widgets/*
 Copyright: 2013-2017 Mattia Basaglia <mattia.basaglia@gmail.com>
 License: LGPL-3+
 Comment:

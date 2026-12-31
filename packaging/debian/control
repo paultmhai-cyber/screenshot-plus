@@ -1,4 +1,4 @@
-Source: flameshot
+Source: screenshot-plus
 Section: graphics
 Priority: optional
 Maintainer: Boyuan Yang <byang@debian.org>
@@ -13,11 +13,11 @@ Build-Depends:
  libgl-dev,
 Rules-Requires-Root: no
 Standards-Version: 4.7.2
-Homepage: https://flameshot.org/
-Vcs-Browser: https://github.com/flameshot-org/flameshot
-Vcs-Git: https://github.com/flameshot-org/flameshot.git
+Homepage: https://github.com/paultmhai-cyber/screenshot-plus
+Vcs-Browser: https://github.com/paultmhai-cyber/screenshot-plus
+Vcs-Git: https://github.com/paultmhai-cyber/screenshot-plus.git
 
-Package: flameshot
+Package: screenshot-plus
 Architecture: any
 # Ubuntu noble expanded shlibs are suffixed with t64 for Qt dependencies, later versions of Ubuntu reverted back without suffix so make it future proof
 # ${shlibs:Depends},
@@ -41,8 +41,9 @@ Suggests:
  ca-certificates,
  openssl,
  qt6-image-formats-plugins,
-Description: Powerful yet simple-to-use screenshot software
- Flameshot is a powerful yet simple-to-use screenshot software.
+Description: Screenshot+ - powerful yet simple-to-use screenshot software
+ Screenshot+ is a powerful yet simple-to-use screenshot software
+ (based on Flameshot).
  Notable features include customizable appearance, in-app screenshot editing,
- D-Bus interface, experimental GNOME/KDE Wayland support, integration with
- Imgur and support for both GUI and CLI interface.
+ D-Bus interface, experimental GNOME/KDE Wayland support, and support for
+ both GUI and CLI interface.

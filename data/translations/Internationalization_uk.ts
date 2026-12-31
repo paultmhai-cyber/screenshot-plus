@@ -270,13 +270,13 @@
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="777"/>
-        <source>Flameshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
-        <translation>Flameshot втратив фокус. Комбінації клавіш не працюватимуть, доки ви не клацнете мишею.</translation>
+        <source>Screenshot+ has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
+        <translation>Screenshot+ втратив фокус. Комбінації клавіш не працюватимуть, доки ви не клацнете мишею.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="783"/>
-        <source>Configuration error resolved. Launch `flameshot gui` again to apply it.</source>
-        <translation>Помилку конфігурації усунуто. Щоб застосувати зміни, знову запустіть `flameshot gui`.</translation>
+        <source>Configuration error resolved. Launch `ScreenshotPlus gui` again to apply it.</source>
+        <translation>Помилку конфігурації усунуто. Щоб застосувати зміни, знову запустіть `ScreenshotPlus gui`.</translation>
     </message>
     <message>
         <source>Select an area with the mouse, or press Esc to exit.
@@ -592,10 +592,10 @@ Press Space to open the side panel.</source>
     <message>
         <location filename="../../src/config/configresolver.cpp" line="89"/>
         <source>Some keyboard shortcuts have conflicts.
-This will NOT prevent flameshot from starting.
+This will NOT prevent Screenshot+ from starting.
 Please solve them manually in the configuration file.</source>
         <translation>Деякі комбінації клавіш конфліктують.
-Це НЕ завадить запуску Flameshot.
+Це НЕ завадить запуску Screenshot+.
 Усуньте конфлікти вручну у файлі конфігурації.</translation>
     </message>
     <message>
@@ -697,10 +697,6 @@ Please solve them manually in the configuration file.</source>
     <message>
         <source>Check for updates</source>
         <translation type="vanished">Перевірити оновлення</translation>
-    </message>
-    <message>
-        <source>&amp;Latest Uploads</source>
-        <translation type="vanished">&amp;Останні відвантаження</translation>
     </message>
     <message>
         <source>URL copied to clipboard.</source>
@@ -920,8 +916,8 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">Запускати при старті системи</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">Запускати Flameshot</translation>
+        <source>Launch Screenshot+</source>
+        <translation type="vanished">Запускати Screenshot+</translation>
     </message>
     <message>
         <source>Show welcome message on launch</source>
@@ -938,14 +934,6 @@ Please solve them manually in the configuration file.</source>
     <message>
         <source>Close after taking a screenshot</source>
         <translation type="vanished">Закрити після знімка</translation>
-    </message>
-    <message>
-        <source>Copy URL after upload</source>
-        <translation type="vanished">Копіювати URL після завантаження</translation>
-    </message>
-    <message>
-        <source>Copy URL and close window after upload</source>
-        <translation type="vanished">Копіювати URL і закрити вікно після завантаження</translation>
     </message>
     <message>
         <source>Save image after copy</source>
@@ -1059,11 +1047,6 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">Показувати значок у системному лотку</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="352"/>
-        <source>Confirmation required to delete screenshot from the latest uploads</source>
-        <translation>Вимагати підтвердження видалення знімка з останніх вивантажень</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="367"/>
         <source>Configuration File</source>
         <translation>Файл конфігурації</translation>
@@ -1085,12 +1068,12 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="411"/>
-        <source>Allow multiple flameshot GUI instances simultaneously</source>
-        <translation>Дозволити одночасно кілька екземплярів Flameshot GUI</translation>
+        <source>Allow multiple Screenshot+ GUI instances simultaneously</source>
+        <translation>Дозволити одночасно кілька екземплярів Screenshot+ GUI</translation>
     </message>
     <message>
-        <source>This allows you to take screenshots of flameshot itself for example.</source>
-        <translation type="vanished">Це дає змогу робити знімки екрана, наприклад, самого flameshot.</translation>
+        <source>This allows you to take screenshots of Screenshot+ itself for example.</source>
+        <translation type="vanished">Це дає змогу робити знімки екрана, наприклад, самого Screenshot+.</translation>
     </message>
     <message>
         <source>Automatically close daemon when it is not needed</source>
@@ -1101,8 +1084,8 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">Запускати при старті системи</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">Запускати Flameshot</translation>
+        <source>Launch Screenshot+</source>
+        <translation type="vanished">Запускати Screenshot+</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="448"/>
@@ -1113,15 +1096,6 @@ Please solve them manually in the configuration file.</source>
         <location filename="../../src/config/generalconf.cpp" line="476"/>
         <source>Use large predefined color palette</source>
         <translation>Використовувати велику стандартну палітру кольорів</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="500"/>
-        <source>Copy URL after upload</source>
-        <translation>Копіювати URL після вивантаження</translation>
-    </message>
-    <message>
-        <source>Copy URL and close window after upload</source>
-        <translation type="vanished">Копіювати URL і закрити вікно після завантаження</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="512"/>
@@ -1181,23 +1155,18 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">Grim — це утиліта, доступна лише в Wayland для захоплення скріншотів на основі протоколу screencopy. Зазвичай її вмикають лише на мінімальних віконних менеджерах Wayland, таких як Sway, Hyprland тощо.</translation>
     </message>
     <message>
-        <location filename="../../src/config/generalconf.cpp" line="355"/>
-        <source>Ask for confirmation to delete screenshot from the latest uploads</source>
-        <translation>Запитувати підтвердження видалення знімка з останніх вивантажень</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="398"/>
         <source>Check for updates automatically</source>
         <translation>Автоматично перевіряти оновлення</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="412"/>
-        <source>This allows you to take screenshots of Flameshot itself for example</source>
-        <translation>Це, зокрема, дає змогу робити знімки самого Flameshot</translation>
+        <source>This allows you to take screenshots of Screenshot+ itself for example</source>
+        <translation>Це, зокрема, дає змогу робити знімки самого Screenshot+</translation>
     </message>
     <message>
-        <source>Launch Flameshot daemon when computer is booted</source>
-        <translation type="vanished">Запускати фонову службу Flameshot під час завантаження комп’ютера</translation>
+        <source>Launch Screenshot+ daemon when computer is booted</source>
+        <translation type="vanished">Запускати фонову службу Screenshot+ під час завантаження комп’ютера</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="451"/>
@@ -1219,10 +1188,6 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">Увімкнути копіювання подвійним клацанням миші</translation>
     </message>
     <message>
-        <source>Copy URL and close window after uploading was successful</source>
-        <translation type="vanished">Копіювання URL-адреси та закриття вікна після завантаження було успішним</translation>
-    </message>
-    <message>
         <location filename="../../src/config/generalconf.cpp" line="424"/>
         <source>Automatically unload from memory when it is not needed</source>
         <translation>Автоматично вивантажувати з пам’яті, коли не використовується</translation>
@@ -1239,8 +1204,8 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="437"/>
-        <source>Launch Flameshot daemon (background process) when computer is booted</source>
-        <translation>Запускати Flameshot у фоні під час завантаження комп’ютера</translation>
+        <source>Launch Screenshot+ daemon (background process) when computer is booted</source>
+        <translation>Запускати Screenshot+ у фоні під час завантаження комп’ютера</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="462"/>
@@ -1256,11 +1221,6 @@ Please solve them manually in the configuration file.</source>
         <location filename="../../src/config/generalconf.cpp" line="490"/>
         <source>Enable Copy to clipboard on Double Click</source>
         <translation>Копіювати до буфера обміну подвійним клацанням</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="502"/>
-        <source>Copy URL after uploading was successful</source>
-        <translation>Копіювати URL після успішного вивантаження</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="514"/>
@@ -1286,16 +1246,6 @@ Please solve them manually in the configuration file.</source>
         <location filename="../../src/config/generalconf.cpp" line="557"/>
         <source>Preferred save file extension:</source>
         <translation>Бажане розширення файлу:</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="586"/>
-        <source>Latest Uploads Max Size</source>
-        <translation>Максимальна кількість останніх вивантажень</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="608"/>
-        <source>Imgur Application Client ID</source>
-        <translation>Client ID застосунку Imgur</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="639"/>
@@ -1331,12 +1281,6 @@ Please solve them manually in the configuration file.</source>
         <location filename="../../src/config/generalconf.cpp" line="716"/>
         <source>After zooming the pinned image, should the image get smoothened or stay pixelated</source>
         <translation>Після масштабування згладжувати закріплене зображення чи залишати пікселізованим</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/generalconf.cpp" line="727"/>
-        <location filename="../../src/config/generalconf.cpp" line="729"/>
-        <source>Upload image without confirmation</source>
-        <translation>Вивантажувати зображення без підтвердження</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="745"/>
@@ -1470,316 +1414,6 @@ Please solve them manually in the configuration file.</source>
     </message>
 </context>
 <context>
-    <name>HistoryWidget</name>
-    <message>
-        <source>Latest Uploads</source>
-        <translation type="vanished">Останні відвантаження</translation>
-    </message>
-    <message>
-        <source>Screenshots history is empty</source>
-        <translation type="vanished">Історія знімків екрана порожня</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">Копіювати URL</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">URL скопійовано до буфера обміну.</translation>
-    </message>
-    <message>
-        <source>Open in browser</source>
-        <translation type="vanished">Відкрити у вебоглядачі</translation>
-    </message>
-    <message>
-        <source>Confirm to delete</source>
-        <translation type="vanished">Підтвердьте видалення</translation>
-    </message>
-    <message>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation type="vanished">Ви впевнені, що хочете видалити знімок екрана з останніх завантажень та сервера?</translation>
-    </message>
-</context>
-<context>
-    <name>ImgS3Uploader</name>
-    <message>
-        <source>Upload image to S3</source>
-        <translation type="vanished">Вивантаження зображення на S3</translation>
-    </message>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="vanished">Вивантаження зображення</translation>
-    </message>
-    <message>
-        <source>Uploading Image...</source>
-        <translation type="vanished">Вивантаження зображення...</translation>
-    </message>
-    <message>
-        <source>Delete image from S3</source>
-        <translation type="vanished">Видаліть зображення з S3</translation>
-    </message>
-    <message>
-        <source>Deleting image...</source>
-        <translation type="vanished">Видалення зображення...</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">URL скопійовано до буферу обміну.</translation>
-    </message>
-    <message>
-        <source>Unable to remove screenshot from the remote storage.</source>
-        <translation type="vanished">Не вдалося видалити знімок екрана з віддаленого сховища.</translation>
-    </message>
-    <message>
-        <source>Network error</source>
-        <translation type="vanished">Помилка мережі</translation>
-    </message>
-    <message>
-        <source>Possibly it doesn&apos;t exist anymore</source>
-        <translation type="vanished">Можливо, його вже не існує</translation>
-    </message>
-    <message>
-        <source>Do you want to remove screenshot from local history anyway?</source>
-        <translation type="vanished">Ви все одно хочете видалити знімок екрана з місцевої історії?</translation>
-    </message>
-    <message>
-        <source>Remove screenshot from history?</source>
-        <translation type="vanished">Видалити знімок екрана з історії?</translation>
-    </message>
-    <message>
-        <source>Retrieving configuration file with s3 creds...</source>
-        <translation type="vanished">Отримання конфігураційного файлу з параметрами доступу до s3 ...</translation>
-    </message>
-    <message>
-        <source>S3 Creds URL is not found in your configuration file</source>
-        <translation type="vanished">S3 Creds URL не знайдено у вашому файлі конфігурації</translation>
-    </message>
-    <message>
-        <source>Error</source>
-        <translation type="vanished">Помилка</translation>
-    </message>
-    <message>
-        <source>Unable to upload screenshot, please check your internet connection and try again</source>
-        <translation type="vanished">Не вдається завантажити знімок екрана, перевірте підключення до Інтернету та повторіть спробу</translation>
-    </message>
-    <message>
-        <source>Unable to get s3 credentials, please check your VPN connection and try again</source>
-        <translation type="vanished">Не вдалося отримати конфігурацію для s3, перевірити своє з&apos;єднання VPN і повторити спробу</translation>
-    </message>
-</context>
-<context>
-    <name>ImgS3UploaderTool</name>
-    <message>
-        <source>Upload the selection to S3 bucket</source>
-        <translation type="vanished">Вивантажити виділення до S3</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploadDialog</name>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="19"/>
-        <source>Upload Confirmation</source>
-        <translation>Підтвердження вивантаження</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="23"/>
-        <source>Do you want to upload this capture?</source>
-        <translation>Вивантажити цей знімок?</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="36"/>
-        <location filename="../../src/widgets/imguploaddialog.cpp" line="37"/>
-        <source>Upload without confirmation</source>
-        <translation>Вивантажувати без підтвердження</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploader</name>
-    <message>
-        <source>Upload image to S3</source>
-        <translation type="vanished">Вивантажити зображення на S3</translation>
-    </message>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="vanished">Вивантаження зображення</translation>
-    </message>
-    <message>
-        <source>Upload image</source>
-        <translation type="vanished">Вивантажити зображення</translation>
-    </message>
-    <message>
-        <source>Unable to open the URL.</source>
-        <translation type="vanished">Не вдалось відкрити URL.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">URL скопійовано до буферу обміну.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="vanished">Знімок скопійовано до буферу обміну.</translation>
-    </message>
-    <message>
-        <source>Deleting image...</source>
-        <translation type="vanished">Видалення зображення...</translation>
-    </message>
-    <message>
-        <source>Uploading Image...</source>
-        <translation type="vanished">Вивантаження зображення...</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">Скопіювати URL</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="vanished">Відкрити URL</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="vanished">Видалити зображення</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="vanished">Зображення до буферу обміну.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderBase</name>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="38"/>
-        <source>Upload image</source>
-        <translation>Вивантажити зображення</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="50"/>
-        <source>Uploading Image</source>
-        <translation>Вивантаження зображення</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="129"/>
-        <source>Copy URL</source>
-        <translation>Копіювати URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="130"/>
-        <source>Open URL</source>
-        <translation>Відкрити URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="131"/>
-        <source>Delete image</source>
-        <translation>Видалити зображення</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="132"/>
-        <source>Image to Clipboard.</source>
-        <translation>Зображення до буфера обміну.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="133"/>
-        <source>Save image</source>
-        <translation>Зберегти зображення</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="163"/>
-        <source>Unable to open the URL.</source>
-        <translation>Не вдалося відкрити URL.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="170"/>
-        <source>URL copied to clipboard.</source>
-        <translation>URL скопійовано до буфера обміну.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="176"/>
-        <source>Screenshot copied to clipboard.</source>
-        <translation>Знімок скопійовано до буфера обміну.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="190"/>
-        <source>Unable to save the screenshot to disk.</source>
-        <translation>Не вдалося зберегти знімок на диск.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imguploaderbase.cpp" line="193"/>
-        <source>Screenshot saved.</source>
-        <translation>Знімок збережено.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgUploaderTool</name>
-    <message>
-        <source>Imgage uploader tool</source>
-        <translation type="vanished">Інструмент вивантаження зображень</translation>
-    </message>
-    <message>
-        <source>Image uploader tool</source>
-        <translation type="vanished">Інструмент вивантаження зображень</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="23"/>
-        <source>Image Uploader</source>
-        <translation>Вивантаження зображень</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/imguploadertool.cpp" line="33"/>
-        <source>Upload the selection</source>
-        <translation>Вивантажити виділення</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploader</name>
-    <message>
-        <source>Upload to Imgur</source>
-        <translation type="vanished">Відвантажити на Imgur</translation>
-    </message>
-    <message>
-        <source>Uploading Image</source>
-        <translation type="vanished">Відвантаження зображення</translation>
-    </message>
-    <message>
-        <source>Copy URL</source>
-        <translation type="vanished">Копіювати URL</translation>
-    </message>
-    <message>
-        <source>Open URL</source>
-        <translation type="vanished">Відкрити URL</translation>
-    </message>
-    <message>
-        <source>Delete image</source>
-        <translation type="vanished">Видалити зображення</translation>
-    </message>
-    <message>
-        <source>Image to Clipboard.</source>
-        <translation type="vanished">Зображення до буфера обміну.</translation>
-    </message>
-    <message>
-        <location filename="../../src/tools/imgupload/storages/imgur/imguruploader.cpp" line="108"/>
-        <source>Unable to open the URL.</source>
-        <translation>Не вдалося відкрити URL.</translation>
-    </message>
-    <message>
-        <source>URL copied to clipboard.</source>
-        <translation type="vanished">URL скопійовано до буфера обміну.</translation>
-    </message>
-    <message>
-        <source>Screenshot copied to clipboard.</source>
-        <translation type="vanished">Знімок скопійовано до буфера обміну.</translation>
-    </message>
-</context>
-<context>
-    <name>ImgurUploaderTool</name>
-    <message>
-        <source>Image Uploader</source>
-        <translation type="vanished">Відвантаження зображень</translation>
-    </message>
-    <message>
-        <source>Upload the selection to Imgur</source>
-        <translation type="vanished">Відвантажити вибране на Imgur</translation>
-    </message>
-</context>
-<context>
     <name>InfoWindow</name>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="14"/>
@@ -1814,8 +1448,8 @@ Please solve them manually in the configuration file.</source>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="102"/>
         <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="121"/>
-        <source>Flameshot v</source>
-        <translation>Flameshot v</translation>
+        <source>Screenshot+ v</source>
+        <translation>Screenshot+ v</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="115"/>
@@ -2199,10 +1833,6 @@ Click to select</source>
         <translation>Закріпити знімок на екрані</translation>
     </message>
     <message>
-        <source>Upload screenshot</source>
-        <translation type="vanished">Вивантажити знімок екрана</translation>
-    </message>
-    <message>
         <location filename="../../src/main.cpp" line="295"/>
         <source>Delay time in milliseconds</source>
         <translation>Затримка в мілісекундах</translation>
@@ -2405,8 +2035,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="334"/>
-        <source>Per default runs Flameshot in the background and adds a tray icon for configuration.</source>
-        <translation>Типово Flameshot запускається у фоновому режимі й додає піктограму в системний лоток для налаштування.</translation>
+        <source>Per default runs Screenshot+ in the background and adds a tray icon for configuration.</source>
+        <translation>Типово Screenshot+ запускається у фоновому режимі й додає піктограму в системний лоток для налаштування.</translation>
     </message>
     <message>
         <source>Hi, I&apos;m already running!
@@ -2471,11 +2101,6 @@ You can find me in the system tray.</source>
         <location filename="../../src/config/shortcutswidget.cpp" line="208"/>
         <source>Quit capture</source>
         <translation>Вийти з режиму знімання</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="224"/>
-        <source>Screenshot history</source>
-        <translation>Історія знімків</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="219"/>
@@ -2551,8 +2176,8 @@ You can find me in the system tray.</source>
         <translation type="vanished">Універсальний адаптер захоплення екрана Wayland вимагає Grim як компонент захоплення екрана Wayland. Якщо компонент захоплення екрана відсутній, будь ласка, встановіть його!</translation>
     </message>
     <message>
-        <source>If the useGrimAdapter setting is not enabled, the dbus protocol will be used. It should be noted that using the dbus protocol under wayland is not recommended. It is recommended to enable the useGrimAdapter setting in flameshot.ini to activate the grim-based general wayland screenshot adapter</source>
-        <translation type="vanished">Якщо параметр useGrimAdapter не ввімкнено, буде використано протокол DBus. Слід зазначити, що використання протоколу DBus під керуванням Wayland не рекомендується. Рекомендується ввімкнути параметр useGrimAdapter у flameshot.ini, щоб активувати загальний адаптер скріншотів Wayland на основі Grim</translation>
+        <source>If the useGrimAdapter setting is not enabled, the dbus protocol will be used. It should be noted that using the dbus protocol under wayland is not recommended. It is recommended to enable the useGrimAdapter setting in screenshot-plus.ini to activate the grim-based general wayland screenshot adapter</source>
+        <translation type="vanished">Якщо параметр useGrimAdapter не ввімкнено, буде використано протокол DBus. Слід зазначити, що використання протоколу DBus під керуванням Wayland не рекомендується. Рекомендується ввімкнути параметр useGrimAdapter у screenshot-plus.ini, щоб активувати загальний адаптер скріншотів Wayland на основі Grim</translation>
     </message>
     <message>
         <source>grim&apos;s screenshot component is implemented based on wlroots, it may not be used in GNOME or similar desktop environments</source>
@@ -2742,8 +2367,8 @@ You can find me in the system tray.</source>
     <message>
         <location filename="../../src/config/setshortcutwidget.cpp" line="50"/>
         <location filename="../../src/config/setshortcutwidget.cpp" line="55"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>Щоб зміни набули чинності, перезапустіть Flameshot.</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation>Щоб зміни набули чинності, перезапустіть Screenshot+.</translation>
     </message>
 </context>
 <context>
@@ -2865,13 +2490,13 @@ You can find me in the system tray.</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="268"/>
-        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Flameshot can use the &apos;Print Screen&apos; key?</source>
-        <translation>Схоже, Windows примусово відкриває власний засіб знімків після натискання клавіші «Print Screen». Вимкнути це, щоб Flameshot міг використовувати клавішу «Print Screen»?</translation>
+        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Screenshot+ can use the &apos;Print Screen&apos; key?</source>
+        <translation>Схоже, Windows примусово відкриває власний засіб знімків після натискання клавіші «Print Screen». Вимкнути це, щоб Screenshot+ міг використовувати клавішу «Print Screen»?</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="273"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>Щоб зміни набули чинності, перезапустіть Flameshot.</translation>
+        <source>Screenshot+ must be restarted for changes to take effect.</source>
+        <translation>Щоб зміни набули чинності, перезапустіть Screenshot+.</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="278"/>
@@ -2887,19 +2512,19 @@ You can find me in the system tray.</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="317"/>
-        <source>Register Flameshot as MS-SCREENCLIP application (administrator privileges required)</source>
-        <translation>Зареєструвати Flameshot як застосунок MS-SCREENCLIP (потрібні права адміністратора)</translation>
+        <source>Register Screenshot+ as MS-SCREENCLIP application (administrator privileges required)</source>
+        <translation>Зареєструвати Screenshot+ як застосунок MS-SCREENCLIP (потрібні права адміністратора)</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="321"/>
-        <source>After registering, you can select Flameshot as the default screenshot application in Windows Settings.</source>
-        <translation>Після реєстрації Flameshot можна вибрати типовим застосунком для знімків екрана в параметрах Windows.</translation>
+        <source>After registering, you can select Screenshot+ as the default screenshot application in Windows Settings.</source>
+        <translation>Після реєстрації Screenshot+ можна вибрати типовим застосунком для знімків екрана в параметрах Windows.</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="334"/>
         <location filename="../../src/config/shortcutswidget.cpp" line="344"/>
-        <source>You may start Flameshot as administrator ONCE and try again!</source>
-        <translation>Запустіть Flameshot ОДИН РАЗ від імені адміністратора й повторіть спробу!</translation>
+        <source>You may start Screenshot+ as administrator ONCE and try again!</source>
+        <translation>Запустіть Screenshot+ ОДИН РАЗ від імені адміністратора й повторіть спробу!</translation>
     </message>
     <message>
         <source>Delete current tool</source>
@@ -2910,11 +2535,6 @@ You can find me in the system tray.</source>
         <location filename="../../src/config/shortcutswidget.cpp" line="222"/>
         <source>Capture screen</source>
         <translation>Зробити знімок екрана</translation>
-    </message>
-    <message>
-        <location filename="../../src/config/shortcutswidget.cpp" line="215"/>
-        <source>Screenshot history</source>
-        <translation>Історія знімків</translation>
     </message>
 </context>
 <context>
@@ -3089,8 +2709,8 @@ You can find me in the system tray.</source>
     </message>
     <message>
         <location filename="../../src/utils/systemnotification.cpp" line="51"/>
-        <source>Flameshot Info</source>
-        <translation>Відомості про Flameshot</translation>
+        <source>Screenshot+ Info</source>
+        <translation>Відомості про Screenshot+</translation>
     </message>
 </context>
 <context>
@@ -3197,11 +2817,6 @@ You can find me in the system tray.</source>
         <translation>&amp;Вийти</translation>
     </message>
     <message>
-        <location filename="../../src/widgets/trayicon.cpp" line="181"/>
-        <source>&amp;Latest Uploads</source>
-        <translation>&amp;Останні вивантаження</translation>
-    </message>
-    <message>
         <location filename="../../src/widgets/trayicon.cpp" line="187"/>
         <source>&amp;Open Save Path</source>
         <translation>&amp;Відкрити папку збереження</translation>
@@ -3261,8 +2876,8 @@ You can find me in the system tray.</source>
     <name>UpdateNotificationWidget</name>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="71"/>
-        <source>New Flameshot version %1 is available</source>
-        <translation>Доступна нова версія Flameshot %1</translation>
+        <source>New Screenshot+ version %1 is available</source>
+        <translation>Доступна нова версія Screenshot+ %1</translation>
     </message>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="129"/>
@@ -3278,67 +2893,6 @@ You can find me in the system tray.</source>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="145"/>
         <source>Update</source>
         <translation>Оновити</translation>
-    </message>
-</context>
-<context>
-    <name>UploadHistory</name>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.ui" line="14"/>
-        <source>Upload History</source>
-        <translation>Історія вивантажень</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadhistory.cpp" line="60"/>
-        <source>Screenshots history is empty</source>
-        <translation>Історія знімків порожня</translation>
-    </message>
-</context>
-<context>
-    <name>UploadLineItem</name>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="20"/>
-        <source>Form</source>
-        <translation>Форма</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="49"/>
-        <source>TextLabel</source>
-        <translation>Текстова мітка</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="82"/>
-        <source>Copy URL</source>
-        <translation>Копіювати URL</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.ui" line="95"/>
-        <source>Open In Browser</source>
-        <translation>Відкрити в браузері</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="50"/>
-        <source>Confirm to delete</source>
-        <translation>Підтвердити видалення</translation>
-    </message>
-    <message>
-        <location filename="../../src/widgets/uploadlineitem.cpp" line="51"/>
-        <source>Are you sure you want to delete a screenshot from the latest uploads and server?</source>
-        <translation>Ви справді хочете видалити знімок зі списку останніх вивантажень і із сервера?</translation>
-    </message>
-</context>
-<context>
-    <name>UploadStorageConfig</name>
-    <message>
-        <source>Upload storage</source>
-        <translation type="vanished">Сховище завантажень</translation>
-    </message>
-    <message>
-        <source>Imgur storage</source>
-        <translation type="vanished">Сховище Imgur</translation>
-    </message>
-    <message>
-        <source>S3 storage (require config.ini file with s3 credentials)</source>
-        <translation type="vanished">Сховище S3 (потрібен файл config.ini з обліковими даними s3)</translation>
     </message>
 </context>
 <context>
@@ -3397,8 +2951,8 @@ You can find me in the system tray.</source>
     </message>
     <message>
         <location filename="../../src/config/visualseditor.cpp" line="142"/>
-        <source>Flameshot must be restarted to apply these changes!</source>
-        <translation>Щоб застосувати ці зміни, перезапустіть Flameshot!</translation>
+        <source>Screenshot+ must be restarted to apply these changes!</source>
+        <translation>Щоб застосувати ці зміни, перезапустіть Screenshot+!</translation>
     </message>
 </context>
 <context>

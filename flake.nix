@@ -1,5 +1,5 @@
 {
-  description = "Powerful yet simple to use screenshot software";
+  description = "Screenshot+ - powerful yet simple to use screenshot software (based on Flameshot)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -31,15 +31,15 @@
           qtcolorwidgets = pkgs.fetchFromGitLab {
             owner = "mattbas";
             repo = "Qt-Color-Widgets";
-            rev = "3.0.0";
+            rev = "3.0.0"; # NOTE: CMakeLists.txt pins commit 5d52e907e50dc88cf969b41cea44665ff6c475b1; update rev+hash together
             hash = "sha256-77G1NU7079pvqhQnSTmMdkd2g1R2hoJxn183WcsWq8c=";
           };
 
           kdsingleapplication = pkgs.fetchFromGitHub {
             owner = "KDAB";
             repo = "KDSingleApplication";
-            rev = "v1.2.0";
-            hash = "sha256-rglt89Gw6OHXXVOEwf0TxezDzyHEvWepeGeup7fBlLs=";
+            rev = "v1.2.1";
+            hash = pkgs.lib.fakeHash; # TODO: update for KDSingleApplication v1.2.1 (nix build prints the real hash)
           };
 
           enableWlrSupport = true;
@@ -66,26 +66,18 @@
             kdePackages.kguiaddons
           ];
 
-          flameshot = pkgs.stdenv.mkDerivation {
-            pname = "flameshot";
-            version = "dev";
+          screenshot-plus = pkgs.stdenv.mkDerivation {
+            pname = "screenshot-plus";
+            version = "1.0.0";
 
             src = ./.;
 
             inherit nativeBuildInputs;
             inherit buildInputs;
 
-            preConfigure = ''
-              mkdir -p build/_deps
-              cp -r ${qtcolorwidgets} build/_deps/qtcolorwidgets-src
-              cp -r ${kdsingleapplication} build/_deps/kdsingleapplication-src
-              chmod -R +w build/_deps
-            '';
-
             cmakeFlags = [
               (lib.cmakeBool "DISABLE_UPDATE_CHECKER" true)
               (lib.cmakeBool "USE_WAYLAND_CLIPBOARD" true)
-              (lib.cmakeBool "USE_WAYLAND_GRIM" enableWlrSupport)
               "-DFETCHCONTENT_FULLY_DISCONNECTED=ON"
               "-DFETCHCONTENT_SOURCE_DIR_QTCOLORWIDGETS=${qtcolorwidgets}"
               "-DFETCHCONTENT_SOURCE_DIR_KDSINGLEAPPLICATION=${kdsingleapplication}"
@@ -94,31 +86,31 @@
             dontWrapQtApps = true;
 
             postFixup = ''
-              wrapProgram $out/bin/flameshot \
+              wrapProgram $out/bin/screenshot-plus \
                 ${lib.optionalString enableWlrSupport "--prefix PATH : ${lib.makeBinPath [ pkgs.grim ]}"} \
                 ''${qtWrapperArgs[@]}
             '';
 
             meta = {
-              description = "Powerful yet simple to use screenshot software";
-              homepage = "https://github.com/flameshot-org/flameshot";
-              license = pkgs.lib.licenses.gpl3Only;
-              maintainers = [ "flameshot-org" ];
+              description = "Screenshot+ - powerful yet simple to use screenshot software (based on Flameshot)";
+              homepage = "https://github.com/paultmhai-cyber/screenshot-plus";
+              license = pkgs.lib.licenses.gpl3Plus;
+              maintainers = [ ];
               platforms = pkgs.lib.platforms.unix ++ pkgs.lib.platforms.darwin;
-              mainProgram = "flameshot";
+              mainProgram = "screenshot-plus";
             };
           };
         in
         {
           packages = {
-            default = flameshot;
-            inherit flameshot;
+            default = screenshot-plus;
+            inherit screenshot-plus;
           };
 
           devShells.default = pkgs.mkShell {
-            name = "flameshot-dev";
+            name = "screenshot-plus-dev";
 
-            inputsFrom = [ flameshot ];
+            inputsFrom = [ screenshot-plus ];
 
             buildInputs = with pkgs; [
               gdb
