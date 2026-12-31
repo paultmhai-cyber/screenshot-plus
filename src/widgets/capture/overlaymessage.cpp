@@ -1,5 +1,4 @@
 #include "overlaymessage.h"
-#include "utils/colorutils.h"
 #include "utils/confighandler.h"
 
 #include <QApplication>
@@ -21,13 +20,9 @@ OverlayMessage::OverlayMessage(QWidget* parent, const QRect& targetArea)
     setAlignment(Qt::AlignCenter);
     setTextFormat(Qt::RichText);
 
-    m_fillColor = ConfigHandler().uiColor();
-    int opacity = ConfigHandler().contrastOpacity();
-    m_textColor =
-      (ColorUtils::colorIsDark(m_fillColor) ? Qt::white : Qt::black);
-    // map a background opacity range 0-255 to a fill opacity range 190-160
-    // we do this because an opaque background makes the box look opaque too
-    m_fillColor.setAlpha(160 + (180 - 220) / (255.0 - 0) * (opacity - 255));
+    // Zalo theme: white card, dark text, accent border (paintEvent).
+    m_fillColor = QColor(255, 255, 255, 242);
+    m_textColor = QColor(0x33, 0x33, 0x33);
     setStyleSheet(
       QStringLiteral("QLabel { color: %1; }").arg(m_textColor.name()));
 
@@ -131,10 +126,10 @@ void OverlayMessage::paintEvent(QPaintEvent* e)
     painter.setRenderHint(QPainter::Antialiasing);
 
     painter.setBrush(QBrush(m_fillColor, Qt::SolidPattern));
-    painter.setPen(QPen(m_textColor, 1.5));
+    painter.setPen(QPen(ConfigHandler().uiColor(), 1.5));
     float margin = painter.pen().widthF();
     painter.drawRoundedRect(
-      rect() - QMarginsF(margin, margin, margin, margin), 5, 5);
+      rect() - QMarginsF(margin, margin, margin, margin), 8, 8);
 
     return QLabel::paintEvent(e);
 }

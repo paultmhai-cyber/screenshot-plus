@@ -345,9 +345,13 @@ install(TARGETS flameshot
         EXPORT flameshot-targets
         BUNDLE DESTINATION ${CMAKE_INSTALL_BINDIR}
         RUNTIME DESTINATION ${SCREENSHOTPLUS_RUNTIME_DESTINATION})
-if (WIN32)
+if (WIN32 AND NOT USE_PORTABLE_CONFIG)
+    # Console wrapper only in the installer build; portable users run
+    # ScreenshotPlus.exe directly.
     install(TARGETS flameshot-cli
             RUNTIME DESTINATION ${SCREENSHOTPLUS_RUNTIME_DESTINATION})
+endif ()
+if (WIN32)
     if (USE_PORTABLE_CONFIG)
         # Marker beside the exe so the portable ZIP keeps its config in
         # the same folder on every machine. The installer build

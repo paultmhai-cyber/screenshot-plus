@@ -38,6 +38,21 @@ ConfigWindow::ConfigWindow(QWidget* parent)
       "QTabWidget::pane { border-top: 2px solid palette(mid); }");
 #endif
     layout->addWidget(m_tabWidget);
+    setStyleSheet(QStringLiteral(
+      "ConfigWindow, QTabWidget::pane { background-color: #FFFFFF;"
+      " color: #333333; }"
+      "QTabBar::tab { background-color: #F2F4F7; color: #444444;"
+      " border: 1px solid #E1E4EA; border-bottom: none;"
+      " border-top-left-radius: 6px; border-top-right-radius: 6px;"
+      " padding: 6px 14px; }"
+      "QTabBar::tab:selected { background-color: #FFFFFF; color: #0068FF; }"
+      "QTabBar::tab:hover { background-color: #E5F0FF; }"
+      "QPushButton { background-color: #FFFFFF; color: #333333;"
+      " border: 1px solid #E1E4EA; border-radius: 6px; padding: 4px 12px; }"
+      "QPushButton:hover { background-color: #E5F0FF; }"
+      "QLineEdit, QSpinBox, QComboBox { background-color: #FFFFFF;"
+      " color: #333333; border: 1px solid #E1E4EA; border-radius: 6px;"
+      " padding: 2px 6px; }"));
 
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowIcon(QIcon(GlobalValues::iconPath()));

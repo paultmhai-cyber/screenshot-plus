@@ -171,8 +171,8 @@ static QMap<class QString, QSharedPointer<ValueHandler>>
     OPTION("undoLimit"                   ,BoundedInt         ( 0, 999, 100   )),
     // Interface tab
     OPTION("uiLanguage"                  ,String             ( "vi"          )),
-    OPTION("uiColor"                     ,Color              ( {116, 0, 150} )),
-    OPTION("contrastUiColor"             ,Color              ( {39, 0, 50}   )),
+    OPTION("uiColor"                     ,Color              ( {0, 104, 255} )), // Zalo blue #0068FF
+    OPTION("contrastUiColor"             ,Color              ( {0, 82, 204}  )), // darker Zalo blue
     OPTION("contrastOpacity"             ,BoundedInt         ( 0, 255, 190   )),
     OPTION("buttons"                     ,ButtonList         ( {}            )),
     OPTION("copySaveButtonMigrated"      ,Bool               ( false         )),
@@ -698,6 +698,27 @@ void ConfigHandler::migrateLegacyOptions()
         }
         write(markerKey, true);
     }
+
+    // Screenshot+ Zalo theme: a config still holding the exact old
+    // Flameshot purple defaults moves to Zalo blue. Any other value is
+    // a deliberate user colour and is left untouched.
+    const auto migrateColor = [this, &write](const QString& key,
+                                              const QColor& oldDefault,
+                                              const QColor& newDefault) {
+        if (!m_settings.contains(key)) {
+            return;
+        }
+        const QColor stored(m_settings.value(key).toString().trimmed());
+        if (stored.isValid() && stored.rgb() == oldDefault.rgb()) {
+            write(key, newDefault.name());
+        }
+    };
+    migrateColor(QStringLiteral("uiColor"),
+                 QColor(116, 0, 150),
+                 QColor(0, 104, 255));
+    migrateColor(QStringLiteral("contrastUiColor"),
+                 QColor(39, 0, 50),
+                 QColor(0, 82, 204));
 
     if (changed) {
         m_settings.sync();

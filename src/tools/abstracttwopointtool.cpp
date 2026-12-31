@@ -240,6 +240,12 @@ void AbstractTwoPointTool::drawObjectSelection(QPainter& painter)
                         ResizeHandles::Left }) {
             centers.append(ResizeHandles::handleCenter(box, h));
         }
+        painter.save();
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(QPen(QColor(0x00, 0x68, 0xFF), 2));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawRect(box);
+        painter.restore();
         drawHandles(painter, centers);
     } else if (m_resizeMode == ResizeMode::Ends) {
         drawHandles(painter, { m_points.first, m_points.second });

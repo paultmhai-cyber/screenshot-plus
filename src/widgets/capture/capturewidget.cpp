@@ -17,6 +17,7 @@
 #include "tools/copy/copytool.h"
 #include "utils/abstractlogger.h"
 #include "utils/dprscaling.h"
+#include "utils/globalvalues.h"
 #include "utils/screengrabber.h"
 #include "utils/screenshotsaver.h"
 #include "widgets/capture/colorpicker.h"
@@ -33,7 +34,12 @@
 #include <QCheckBox>
 #include <QDateTime>
 #include <QFontMetrics>
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QLabel>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QPaintEvent>
 #include <QPainter>
 #include <QScreen>
@@ -241,6 +247,7 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     // Init notification widget
     m_notifierBox = new NotifierBox(this);
     initPanel();
+    initStyleBar();
 
     // TODO: Make it more clear why this has moved. In Qt6 some timing related
     // to constructors / connect signals has changed so if initPanel is called
@@ -645,11 +652,16 @@ void CaptureWidget::initQuitPrompt()
     m_quitPrompt = new QMessageBox;
     makeChild(m_quitPrompt);
 
-    QString baseSheet = "QDialog { background-color: %1; }"
-                        "QLabel, QCheckBox { color: %2 }"
-                        "QPushButton { background-color: %1; color: %2 }";
-    QColor text = ColorUtils::colorIsDark(m_uiColor) ? Qt::white : Qt::black;
-    QString styleSheet = baseSheet.arg(m_uiColor.name(), text.name());
+    QString styleSheet =
+      QStringLiteral(
+        "QDialog { background-color: #FFFFFF; }"
+        "QLabel, QCheckBox { color: #333333; }"
+        "QPushButton { background-color: #FFFFFF; color: #333333;"
+        " border: 1px solid #E1E4EA; border-radius: 6px; padding: 4px 14px; }"
+        "QPushButton:hover { background-color: #E5F0FF; }"
+        "QPushButton:default { background-color: %1; color: #FFFFFF;"
+        " border-color: %1; }")
+        .arg(m_uiColor.name());
 
     m_quitPrompt->setStyleSheet(styleSheet);
     m_quitPrompt->setWindowTitle(tr("Quit Capture"));
@@ -738,11 +750,12 @@ void CaptureWidget::uncheckActiveTool()
 {
     // uncheck active tool
     m_panel->setToolWidget(nullptr);
-    m_activeButton->setColor(m_uiColor);
+    m_activeButton->setActive(false);
     updateTool(activeButtonTool());
     m_activeButton = nullptr;
     releaseActiveTool();
     updateSelectionState();
+    updateStyleBar();
     updateCursor();
 }
 
@@ -854,11 +867,10 @@ void CaptureWidget::paintEvent(QPaintEvent* paintEvent)
         }
 
         QColor uicolor = ConfigHandler().uiColor();
-        uicolor.setAlpha(200);
-        painter.fillRect(
-          x0, y0, xybox.width(), xybox.height(), QBrush(uicolor));
-        painter.setPen(ColorUtils::colorIsDark(uicolor) ? Qt::white
-                                                        : Qt::black);
+        painter.setBrush(QColor(255, 255, 255, 230));
+        painter.setPen(QPen(uicolor, 1));
+        painter.drawRoundedRect(x0, y0, xybox.width(), xybox.height(), 4, 4);
+        painter.setPen(QColor(0x33, 0x33, 0x33));
         painter.drawText(x0,
                          y0,
                          xybox.width(),
@@ -1042,6 +1054,24 @@ void CaptureWidget::mousePressEvent(QMouseEvent* e)
     } else if (e->button() == Qt::LeftButton) {
         m_mouseIsClicked = true;
 
+        // Zalo-style blur frames: pressing inside an existing blur frame
+        // selects it and drags it (handles resize it); pressing outside
+        // starts a new frame. Multiple frames are allowed.
+        if (activeButtonToolType() == CaptureTool::TYPE_PIXELATE) {
+            const auto objects = m_captureToolObjects.captureToolObjects();
+            for (int i = objects.size() - 1; i >= 0; --i) {
+                if (objects.at(i) &&
+                    objects.at(i)->type() == CaptureTool::TYPE_PIXELATE &&
+                    objects.at(i)->boundingRect().contains(
+                      m_mousePressedPos)) {
+                    m_panel->setActiveLayer(i);
+                    drawToolsData();
+                    updateCursor();
+                    return;
+                }
+            }
+        }
+
         // Click using a tool excluding tool MOVE
         if (startDrawObjectTool(m_mousePressedPos)) {
             // return if success
@@ -1126,8 +1156,14 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
             m_resizeTool = nullptr;
             m_activeToolIsMoved = false;
         }
-    } else if (!m_activeButton && m_panel->activeLayerIndex() >= 0) {
-        // Move existing object
+    } else if (m_panel->activeLayerIndex() >= 0 &&
+               (!m_activeButton ||
+                (activeButtonToolType() == CaptureTool::TYPE_PIXELATE &&
+                 activeToolObject() &&
+                 activeToolObject()->type() ==
+                   CaptureTool::TYPE_PIXELATE))) {
+        // Move existing object (blur frames stay movable while the
+        // pixelate tool is active)
         if (!m_startMove) {
             // Check for the minimal offset to start moving an object
             if (m_startMovePos.isNull()) {
@@ -1535,6 +1571,7 @@ void CaptureWidget::initSelection()
         m_context.selection = extendedRect(constrainedToCaptureArea);
 
         m_buttonHandler->hide();
+        updateStyleBar();
         updateCursor();
         updateSizeIndicator();
         OverlayMessage::pop();
@@ -1549,8 +1586,12 @@ void CaptureWidget::initSelection()
             }
             m_buttonHandler->updatePosition(m_selection->geometry());
             m_buttonHandler->show();
+            updateStyleBar();
         } else {
             m_buttonHandler->hide();
+            if (m_styleBar) {
+                m_styleBar->hide();
+            }
         }
     });
     connect(m_selection, &SelectionWidget::visibilityChanged, this, [this]() {
@@ -1606,15 +1647,15 @@ void CaptureWidget::setState(CaptureToolButton* b)
     if (b->tool()->isSelectable()) {
         if (m_activeButton != b) {
             if (m_activeButton) {
-                m_activeButton->setColor(m_uiColor);
+                m_activeButton->setActive(false);
             }
             m_activeButton = b;
-            m_activeButton->setColor(m_contrastUiColor);
+            m_activeButton->setActive(true);
             m_panel->setActiveLayer(-1);
             m_panel->setToolWidget(b->tool()->configurationWidget());
         } else if (m_activeButton) {
             m_panel->clearToolWidget();
-            m_activeButton->setColor(m_uiColor);
+            m_activeButton->setActive(false);
             m_activeButton = nullptr;
         }
         m_context.toolSize = ConfigHandler().toolSize(activeButtonToolType());
@@ -1623,6 +1664,7 @@ void CaptureWidget::setState(CaptureToolButton* b)
         updateSelectionState();
         updateTool(b->tool());
     }
+    updateStyleBar();
 }
 
 void CaptureWidget::handleToolSignal(CaptureTool::Request r)
@@ -1951,7 +1993,11 @@ void CaptureWidget::updateSizeIndicator()
 ResizeHandles::Handle CaptureWidget::resizeHandleAt(const QPoint& pos)
 {
     auto toolItem = activeToolObject();
-    if (m_activeButton || !toolItem || toolItem->editMode()) {
+    const bool blurFrameEditable =
+      activeButtonToolType() == CaptureTool::TYPE_PIXELATE && toolItem &&
+      toolItem->type() == CaptureTool::TYPE_PIXELATE;
+    if ((m_activeButton && !blurFrameEditable) || !toolItem ||
+        toolItem->editMode()) {
         return ResizeHandles::None;
     }
     const int tolerance = 8;
@@ -1965,7 +2011,10 @@ void CaptureWidget::updateCursor()
     std::optional<Qt::CursorShape> objectCursor;
     auto toolItem = activeToolObject();
     const bool objectSelected =
-      !m_activeButton && toolItem && !toolItem->editMode();
+      toolItem && !toolItem->editMode() &&
+      (!m_activeButton ||
+       (activeButtonToolType() == CaptureTool::TYPE_PIXELATE &&
+        toolItem->type() == CaptureTool::TYPE_PIXELATE));
     if (objectSelected) {
         auto handle =
           m_resizeTool ? m_resizeHandle : resizeHandleAt(m_context.mousePos);
@@ -2062,12 +2111,20 @@ void CaptureWidget::pushToolToStack()
         // function again on text objects
         m_panel->blockSignals(true);
 
+        const bool isPixelate =
+          m_activeTool->type() == CaptureTool::TYPE_PIXELATE;
         m_captureToolObjectsBackup = m_captureToolObjects;
         m_captureToolObjects.append(m_activeTool);
         pushObjectsStateToUndoStack();
         releaseActiveTool();
         drawToolsData();
         updateLayersPanel();
+        if (isPixelate) {
+            // Show the new blur frame selected with its resize handles,
+            // ready to move/stretch like Zalo.
+            m_panel->setActiveLayer(m_captureToolObjects.size() - 1);
+            drawToolsData();
+        }
 
         // restore signal connection for updating layer
         m_panel->blockSignals(false);
@@ -2100,7 +2157,11 @@ void CaptureWidget::drawObjectSelection()
         if (m_context.toolSize != toolItem->size()) {
             m_context.toolSize = toolItem->size();
         }
-        if (activeToolObject() && m_activeButton) {
+        // A selected blur frame stays editable while the pixelate tool
+        // is active (Zalo-style); other tools keep the old behaviour.
+        if (activeToolObject() && m_activeButton &&
+            !(activeButtonToolType() == CaptureTool::TYPE_PIXELATE &&
+              toolItem->type() == CaptureTool::TYPE_PIXELATE)) {
             uncheckActiveTool();
         }
     }
@@ -2186,6 +2247,195 @@ QList<QShortcut*> CaptureWidget::newShortcut(const QKeySequence& key,
         shortcuts << new QShortcut(key, parent, slot);
     }
     return shortcuts;
+}
+
+
+void CaptureWidget::initStyleBar()
+{
+    // Zalo layout: compact toolbar beside the selection, and this detail
+    // panel on the left or right side of the selection (whichever side
+    // has room, see updateStyleBar) so it never covers the capture area.
+    // Colour/size go through setDrawColor()/onToolSizeChanged(), the same
+    // paths the side panel uses, so both stay in sync and choices persist
+    // (drawColor / per-tool size) for the next capture.
+    m_styleBar = new QWidget(this);
+    m_styleBar->setAttribute(Qt::WA_NoMousePropagation);
+    m_styleBar->setObjectName(QStringLiteral("styleBar"));
+    m_styleBar->setStyleSheet(QStringLiteral(
+      "QWidget#styleBar { background-color: #FFFFFF;"
+      " border: 1px solid #E1E4EA; border-radius: 10px; }"
+      "QLabel { color: #444444; background: transparent; }"));
+    auto* layout = new QVBoxLayout(m_styleBar);
+    layout->setContentsMargins(10, 8, 10, 8);
+    layout->setSpacing(6);
+
+    m_styleTitle = new QLabel(m_styleBar);
+    m_styleTitle->setStyleSheet(QStringLiteral(
+      "QLabel { color: #333333; font-weight: bold; }"));
+    layout->addWidget(m_styleTitle);
+
+    m_colorSection = new QWidget(m_styleBar);
+    auto* colorLayout = new QVBoxLayout(m_colorSection);
+    colorLayout->setContentsMargins(0, 0, 0, 0);
+    colorLayout->setSpacing(6);
+    colorLayout->addWidget(
+      new QLabel(QStringLiteral("Màu chữ / nét:"), m_colorSection));
+    auto* grid = new QGridLayout();
+    grid->setSpacing(6);
+    const QList<QColor> palette = { QColor(0x00, 0x00, 0x00),
+                                    QColor(0xFF, 0xFF, 0xFF),
+                                    QColor(0xFF, 0x3B, 0x30),
+                                    QColor(0xFF, 0x95, 0x00),
+                                    QColor(0xFF, 0xCC, 0x00),
+                                    QColor(0x34, 0xC7, 0x59),
+                                    QColor(0x00, 0x68, 0xFF),
+                                    QColor(0xAF, 0x52, 0xDE) };
+    int index = 0;
+    for (const QColor& c : palette) {
+        auto* swatch = new QPushButton(m_colorSection);
+        swatch->setFixedSize(24, 24);
+        swatch->setCursor(Qt::PointingHandCursor);
+        swatch->setFocusPolicy(Qt::NoFocus);
+        swatch->setToolTip(c.name());
+        swatch->setProperty("swatchColor", c.name());
+        connect(swatch, &QPushButton::clicked, this, [this, c]() {
+            setDrawColor(c);
+            updateStyleBar();
+        });
+        m_colorSwatches.append(swatch);
+        grid->addWidget(swatch, index / 4, index % 4);
+        ++index;
+    }
+    colorLayout->addLayout(grid);
+    auto* more = new QPushButton(QStringLiteral("Màu khác…"), m_colorSection);
+    more->setCursor(Qt::PointingHandCursor);
+    more->setFocusPolicy(Qt::NoFocus);
+    more->setStyleSheet(QStringLiteral(
+      "QPushButton { background-color: #FFFFFF; color: #0068FF;"
+      " border: 1px solid #B9D4FF; border-radius: 6px; padding: 3px 8px; }"
+      "QPushButton:hover { background-color: #E5F0FF; }"));
+    connect(more, &QPushButton::clicked, this, &CaptureWidget::togglePanel);
+    colorLayout->addWidget(more);
+    layout->addWidget(m_colorSection);
+
+    m_sizeLabel = new QLabel(m_styleBar);
+    layout->addWidget(m_sizeLabel);
+    auto* sizeRow = new QHBoxLayout();
+    sizeRow->setSpacing(4);
+    for (int size : { 1, 2, 3, 5, 8 }) {
+        auto* btn = new QPushButton(m_styleBar);
+        btn->setFixedSize(26, 24);
+        btn->setCursor(Qt::PointingHandCursor);
+        btn->setFocusPolicy(Qt::NoFocus);
+        btn->setToolTip(QStringLiteral("Mức %1").arg(size));
+        btn->setProperty("strokeSize", size);
+        btn->setText(QStringLiteral("━"));
+        connect(btn, &QPushButton::clicked, this, [this, size]() {
+            emit toolSizeChanged(size);
+            updateStyleBar();
+        });
+        m_thicknessButtons.append(btn);
+        sizeRow->addWidget(btn);
+    }
+    layout->addLayout(sizeRow);
+    m_styleBar->adjustSize();
+    m_styleBar->hide();
+    makeChild(m_styleBar);
+    connect(this, &CaptureWidget::colorChanged, this, [this]() {
+        updateStyleBar();
+    });
+    connect(this, &CaptureWidget::toolSizeChanged, this, [this]() {
+        updateStyleBar();
+    });
+}
+
+void CaptureWidget::updateStyleBar()
+{
+    if (!m_styleBar) {
+        return;
+    }
+    const CaptureTool::Type t = activeButtonToolType();
+    const bool drawingTool =
+      t == CaptureTool::TYPE_PENCIL || t == CaptureTool::TYPE_DRAWER ||
+      t == CaptureTool::TYPE_ARROW || t == CaptureTool::TYPE_RECTANGLE ||
+      t == CaptureTool::TYPE_CIRCLE || t == CaptureTool::TYPE_MARKER ||
+      t == CaptureTool::TYPE_TEXT || t == CaptureTool::TYPE_CIRCLECOUNT ||
+      t == CaptureTool::TYPE_PIXELATE;
+    if (!drawingTool || !hasSelection()) {
+        m_styleBar->hide();
+        return;
+    }
+    // Detail panel follows the tool: pixelate has no colour, only blur
+    // level; text uses the size row as font size.
+    const bool isPixelate = t == CaptureTool::TYPE_PIXELATE;
+    m_colorSection->setVisible(!isPixelate);
+    m_styleTitle->setText(isPixelate
+                            ? QStringLiteral("Che mờ")
+                            : t == CaptureTool::TYPE_TEXT
+                                ? QStringLiteral("Chữ")
+                                : QStringLiteral("Nét vẽ"));
+    m_sizeLabel->setText(isPixelate ? QStringLiteral("Mức mờ:")
+                                    : t == CaptureTool::TYPE_TEXT
+                                        ? QStringLiteral("Cỡ chữ:")
+                                        : QStringLiteral("Độ dày nét:"));
+    for (auto* swatch : m_colorSwatches) {
+        const QColor c(swatch->property("swatchColor").toString());
+        const bool selected = c.rgb() == m_context.color.rgb();
+        swatch->setStyleSheet(
+          QStringLiteral(
+            "QPushButton { background-color: %1; border-radius: 12px;"
+            " border: %2; }"
+            "QPushButton:hover { border: 2px solid #0068FF; }")
+            .arg(c.name(),
+                 selected ? QStringLiteral("3px solid #0068FF")
+                          : QStringLiteral("1px solid #C9CED6")));
+    }
+    for (auto* btn : m_thicknessButtons) {
+        const int size = btn->property("strokeSize").toInt();
+        const bool selected = size == m_context.toolSize;
+        btn->setStyleSheet(
+          QStringLiteral(
+            "QPushButton { background-color: %1; border-radius: 6px;"
+            " border: 1px solid %2; font-size: %3px; color: %4; }"
+            "QPushButton:hover { background-color: #E5F0FF; }")
+            .arg(selected ? QStringLiteral("#E5F0FF")
+                          : QStringLiteral("#FFFFFF"),
+                 selected ? QStringLiteral("#0068FF")
+                          : QStringLiteral("#E1E4EA"),
+                 QString::number(6 + size * 2),
+                 selected ? QStringLiteral("#0068FF")
+                          : QStringLiteral("#333333")));
+    }
+    m_styleBar->adjustSize();
+    // Side panel: right of the selection if it fits, else left, else
+    // below/above as a last resort. Never intentionally over the capture.
+    const QRect sel = m_selection->geometry();
+    const int gap = 10;
+    const int w = m_styleBar->width();
+    const int h = m_styleBar->height();
+    int x;
+    int y = qBound(4, sel.top(), qMax(4, height() - h - 4));
+    // Panel side follows the selection: selection leaning left -> panel
+    // on the right, leaning right -> panel on the left; whichever side
+    // is preferred must still fit, otherwise take the other side.
+    const bool preferRight = sel.center().x() <= width() / 2;
+    const bool fitsRight = sel.right() + gap + w <= width() - 4;
+    const bool fitsLeft = sel.left() - gap - w >= 4;
+    if ((preferRight && fitsRight) || (!preferRight && !fitsLeft && fitsRight)) {
+        x = sel.right() + gap;
+    } else if (fitsLeft) {
+        x = sel.left() - gap - w;
+    } else {
+        x = qBound(4, sel.left(), qMax(4, width() - w - 4));
+        y = sel.bottom() + GlobalValues::buttonBaseSize() + gap;
+        if (y + h > height() - 4) {
+            y = sel.top() - GlobalValues::buttonBaseSize() - gap - h;
+        }
+        y = qBound(4, y, qMax(4, height() - h - 4));
+    }
+    m_styleBar->move(x, y);
+    m_styleBar->raise();
+    m_styleBar->show();
 }
 
 void CaptureWidget::togglePanel()

@@ -34,12 +34,24 @@ SidePanelWidget::SidePanelWidget(QPixmap* p,
     if (parent != nullptr) {
         parent->installEventFilter(this);
     }
+    setStyleSheet(QStringLiteral(
+      "SidePanelWidget { background-color: #FFFFFF; color: #333333; }"
+      "QLabel, QCheckBox { color: #333333; }"
+      "QPushButton { background-color: #FFFFFF; color: #333333;"
+      " border: 1px solid #E1E4EA; border-radius: 6px; padding: 4px 10px; }"
+      "QPushButton:hover { background-color: #E5F0FF; }"
+      "QLineEdit, QSpinBox { background-color: #FFFFFF; color: #333333;"
+      " border: 1px solid #E1E4EA; border-radius: 6px; padding: 2px 6px; }"
+      "QSlider::groove:horizontal { height: 4px; background: #E1E4EA;"
+      " border-radius: 2px; }"
+      "QSlider::handle:horizontal { width: 16px; height: 16px;"
+      " margin: -6px 0; border-radius: 8px; background: #0068FF; }"));
 
     auto* colorLayout = new QGridLayout();
 
     // Create Active Tool Size
     auto* toolSizeHBox = new QHBoxLayout();
-    auto* activeToolSizeText = new QLabel(tr("Active tool size: "));
+    auto* activeToolSizeText = new QLabel(tr("Stroke size: "));
 
     m_toolSizeSpin = new QSpinBox(this);
     m_toolSizeSpin->setRange(1, maxToolSize);
@@ -59,7 +71,7 @@ SidePanelWidget::SidePanelWidget(QPixmap* p,
 
     // Create Active Color
     auto* colorHBox = new QHBoxLayout();
-    auto* colorText = new QLabel(tr("Active Color: "));
+    auto* colorText = new QLabel(tr("Text / stroke colour: "));
 
     m_colorLabel = new QLabel();
     m_colorLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);

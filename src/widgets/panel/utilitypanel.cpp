@@ -137,9 +137,16 @@ void UtilityPanel::initInternalPanel()
     widget->setLayout(m_layout);
 
     QColor bgColor = palette().window().color();
-    bgColor.setAlphaF(0.0);
-    m_internalPanel->setStyleSheet(
-      QStringLiteral("QScrollArea {background-color: %1}").arg(bgColor.name()));
+    m_internalPanel->setStyleSheet(QStringLiteral(
+      "QScrollArea { background-color: #FFFFFF; border: none; }"
+      "QWidget { background-color: #FFFFFF; color: #333333; }"
+      "QPushButton { background-color: #FFFFFF; color: #333333;"
+      " border: 1px solid #E1E4EA; border-radius: 6px; padding: 4px 10px; }"
+      "QPushButton:hover { background-color: #E5F0FF; }"
+      "QListWidget { background-color: #FFFFFF; border: 1px solid #E1E4EA;"
+      " border-radius: 6px; }"
+      "QListWidget::item:selected { background-color: #E5F0FF;"
+      " color: #333333; }"));
     m_internalPanel->hide();
 
     m_captureTools = new QListWidget(this);

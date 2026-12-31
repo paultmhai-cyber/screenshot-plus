@@ -22,9 +22,15 @@ public:
     QString styleSheet() const;
 
     void setColor(const QColor& c);
+    // Zalo-style selected state: accent background, white icon/text.
+    virtual void setActive(bool active);
+    bool isActive() const { return m_active; }
+
+protected:
+    static QColor m_mainColor;
+    bool m_active = false;
 
 private:
-    static QColor m_mainColor;
 
     void init();
 };

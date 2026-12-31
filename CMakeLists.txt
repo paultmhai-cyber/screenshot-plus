@@ -159,6 +159,16 @@ endif()
 
 add_subdirectory(src)
 
+if(WIN32)
+  # Bundled libraries (KDSingleApplication etc.) install headers/CMake
+  # files under include/ and lib/; end users never need them, so strip
+  # them from both the portable ZIP and the installer staging tree.
+  install(CODE "
+    file(REMOVE_RECURSE \"\${CMAKE_INSTALL_PREFIX}/include\")
+    file(REMOVE_RECURSE \"\${CMAKE_INSTALL_PREFIX}/lib\")
+  ")
+endif()
+
 # Named FLAMESHOT_BUILD_TESTS rather than BUILD_TESTING, which belongs to
 # CMake's own CTest module. Off by default so packagers are unaffected.
 option(FLAMESHOT_BUILD_TESTS "Build unit tests" OFF)

@@ -30,6 +30,7 @@ public:
     CaptureTool* tool() const;
 
     void setColor(const QColor& c);
+    void setActive(bool active) override;
     void animatedShow();
 
 protected:
@@ -47,8 +48,6 @@ private:
     CaptureTool::Type m_buttonType;
 
     QPropertyAnimation* m_emergeAnimation;
-
-    static QColor m_mainColor;
 
     void initButton();
     void updateIcon();

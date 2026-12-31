@@ -41,11 +41,11 @@ void CaptureToolButton::initButton()
     m_tool = ToolFactory().CreateTool(m_buttonType, this);
 
     resize(GlobalValues::buttonBaseSize(), GlobalValues::buttonBaseSize());
-    setMask(QRegion(QRect(-1,
-                          -1,
-                          GlobalValues::buttonBaseSize() + 2,
-                          GlobalValues::buttonBaseSize() + 2),
-                    QRegion::Ellipse));
+    // Zalo-style rounded square, no circular mask clipping the corners.
+    setMask(QRegion(QRect(0,
+                          0,
+                          GlobalValues::buttonBaseSize(),
+                          GlobalValues::buttonBaseSize())));
 
     // Set a tooltip showing a shortcut in parentheses (if there is a shortcut)
     QString tooltip = m_tool->description();
@@ -83,7 +83,9 @@ const QList<CaptureTool::Type>& CaptureToolButton::getIterableButtonTypes()
 // get icon returns the icon for the type of button
 QIcon CaptureToolButton::icon() const
 {
-    return m_tool->icon(m_mainColor, true);
+    // icon() takes the button background: white normally (dark grey/black
+    // glyph), accent blue when selected (white glyph).
+    return m_tool->icon(m_active ? m_mainColor : QColor(Qt::white), true);
 }
 
 void CaptureToolButton::mousePressEvent(QMouseEvent* e)
@@ -123,12 +125,15 @@ CaptureTool* CaptureToolButton::tool() const
 
 void CaptureToolButton::setColor(const QColor& c)
 {
-    m_mainColor = c;
     CaptureButton::setColor(c);
     updateIcon();
 }
 
-QColor CaptureToolButton::m_mainColor;
+void CaptureToolButton::setActive(bool active)
+{
+    CaptureButton::setActive(active);
+    updateIcon();
+}
 
 static std::map<CaptureTool::Type, int> buttonTypeOrder{
     { CaptureTool::TYPE_PENCIL, 0 },

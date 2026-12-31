@@ -387,10 +387,13 @@ void SelectionWidget::paintEvent(QPaintEvent*)
     if (!p.isActive()) {
         return;
     }
-    p.setPen(m_color);
-    p.drawRect(rect() + QMargins(0, 0, -1, -1));
     p.setRenderHint(QPainter::Antialiasing);
-    p.setBrush(m_color);
+    p.setPen(QPen(m_color, 2));
+    p.setBrush(Qt::NoBrush);
+    p.drawRect(rect() + QMargins(0, 0, -1, -1));
+    // Zalo-style handles: white dots with a blue ring.
+    p.setPen(QPen(m_color, 2));
+    p.setBrush(Qt::white);
     for (auto rectangle : handlerAreas()) {
         p.drawEllipse(rectangle);
     }

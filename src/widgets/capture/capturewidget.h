@@ -28,6 +28,7 @@
 #include <QWidget>
 
 class QLabel;
+class QPushButton;
 class QPaintEvent;
 class QResizeEvent;
 class QMouseEvent;
@@ -151,6 +152,8 @@ private:
     QPointer<CaptureTool> activeToolObject();
     void initContext(bool fullscreen, const CaptureRequest& req);
     void initPanel();
+    void initStyleBar();
+    void updateStyleBar();
     void initSelection();
     void initShortcuts();
     void initButtons();
@@ -242,6 +245,13 @@ private:
 
     ButtonHandler* m_buttonHandler;
     UtilityPanel* m_panel;
+    // Zalo-style floating colour / stroke-size bar near the selection.
+    QWidget* m_styleBar = nullptr;
+    QLabel* m_styleTitle = nullptr;
+    QWidget* m_colorSection = nullptr;
+    QLabel* m_sizeLabel = nullptr;
+    QList<QPushButton*> m_colorSwatches;
+    QList<QPushButton*> m_thicknessButtons;
     SidePanelWidget* m_sidePanel;
     ColorPicker* m_colorPicker;
     ConfigHandler m_config;
