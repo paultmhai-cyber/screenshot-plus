@@ -17,6 +17,7 @@
 #include "tools/copy/copytool.h"
 #include "utils/abstractlogger.h"
 #include "utils/dprscaling.h"
+#include "utils/dragrouting.h"
 #include "utils/ocrrecognizer.h"
 #include "utils/screengrabber.h"
 #include "utils/screenshotsaver.h"
@@ -1205,6 +1206,14 @@ void CaptureWidget::mousePressEvent(QMouseEvent* e)
                     return;
                 }
             }
+            // Pressing empty space places the next frame / bubble:
+            // drop the previous selection first, or the drag below
+            // would move the previous object instead of drawing the
+            // new one (only the first number could be placed).
+            if (m_panel->activeLayerIndex() >= 0) {
+                m_panel->setActiveLayer(-1);
+                drawToolsData();
+            }
         }
 
         // Click using a tool excluding tool MOVE
@@ -1291,8 +1300,20 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
         return;
     }
 
-    // The rest assumes that left mouse button is clicked
-    if (m_resizeHandle != ResizeHandles::None) {
+    // The rest assumes that left mouse button is clicked. Drawing a
+    // new object wins over moving the still-selected previous one
+    // (see DragRouting): that is what lets numbers 2, 3, 4... be
+    // placed right after number 1 without switching tools.
+    const auto dragRoute = DragRouting::route(
+      m_resizeHandle != ResizeHandles::None,
+      m_activeTool != nullptr,
+      m_activeTool && m_activeTool->editMode(),
+      m_panel->activeLayerIndex() >= 0,
+      activeToolObject() &&
+        editableWithActiveTool(activeButtonToolType(),
+                               activeToolObject()->type()),
+      m_activeButton != nullptr);
+    if (dragRoute == DragRouting::Route::ResizeHandle) {
         if (m_resizeTool && m_resizeTool == activeToolObject()) {
             update(paddedUpdateRect(m_resizeTool->boundingRect()));
             m_resizeTool->dragHandle(m_displayGrid ? snapToGrid(e->pos())
@@ -1303,11 +1324,7 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
             m_resizeTool = nullptr;
             m_activeToolIsMoved = false;
         }
-    } else if (m_panel->activeLayerIndex() >= 0 &&
-               (!m_activeButton ||
-                (activeToolObject() &&
-                 editableWithActiveTool(activeButtonToolType(),
-                                        activeToolObject()->type())))) {
+    } else if (dragRoute == DragRouting::Route::MoveObject) {
         // Move existing object (blur frames and number bubbles stay
         // movable while their own tool is active)
         if (!m_startMove) {
@@ -1339,7 +1356,7 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
             activeTool->move(e->pos() - m_activeToolOffsetToMouseOnStart);
             drawToolsData();
         }
-    } else if (m_activeTool) {
+    } else if (dragRoute == DragRouting::Route::DrawNew && m_activeTool) {
         // drawing with a tool
         if (m_adjustmentButtonPressed) {
             m_activeTool->drawMoveWithAdjustment(e->pos());

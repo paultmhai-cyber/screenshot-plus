@@ -52,3 +52,11 @@ add_executable(tst_portableconfig
 target_include_directories(tst_portableconfig PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(tst_portableconfig PRIVATE Qt6::Core Qt6::Test)
 add_test(NAME portableconfig COMMAND tst_portableconfig)
+
+# Screenshot+: drag routing (new number bubble vs moving the selected one).
+add_executable(tst_dragrouting
+  tst_dragrouting.cpp
+)
+target_include_directories(tst_dragrouting PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_dragrouting PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME dragrouting COMMAND tst_dragrouting)
