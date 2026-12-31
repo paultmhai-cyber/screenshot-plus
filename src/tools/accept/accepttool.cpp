@@ -48,6 +48,11 @@ CaptureTool* AcceptTool::copy(QObject* parent)
 
 void AcceptTool::pressed(CaptureContext& context)
 {
+    // No selection, no export: Enter must never fall back to copying the
+    // full screen. The capture widget guards its shortcuts the same way.
+    if (context.selection.isEmpty()) {
+        return;
+    }
     // Screenshot+: Enter = Copy image to clipboard when the capture was
     // started without a preset export task (normal Zalo-like flow).
     if (context.request.tasks() == CaptureRequest::NO_TASK ||

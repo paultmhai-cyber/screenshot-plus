@@ -210,6 +210,8 @@ class SaveFileExtension : public ValueHandler
 {
     bool check(const QVariant& val) override;
     QVariant process(const QVariant& val) override;
+    QVariant fallback() override;
+    QVariant representation(const QVariant& val) override;
     QString expected() override;
 };
 

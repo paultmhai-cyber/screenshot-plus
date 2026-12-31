@@ -3,7 +3,11 @@
 
 #include "shortcutswidget.h"
 #include "config/setshortcutwidget.h"
+#if defined(Q_OS_WIN)
+#include "core/flameshot.h"
+#endif
 #include "core/qguiappcurrentscreen.h"
+#include "core/zalohotkeyguard.h"
 #include "tools/capturetool.h"
 #include "tools/toolfactory.h"
 #include "utils/globalvalues.h"
@@ -22,6 +26,26 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 #include <QVector>
+
+namespace {
+
+// The table displays "Enter" where QKeySequence/config use "Return";
+// normalise both sides before comparing so the two spellings of the same
+// key are recognised as duplicates.
+QKeySequence normalizedShortcut(const QString& shortcut)
+{
+    QString text = shortcut.trimmed();
+    text.replace(QStringLiteral("Enter"), QStringLiteral("Return"));
+    return QKeySequence(text);
+}
+
+bool isGlobalShortcutAction(const QString& shortcutName)
+{
+    return shortcutName == QStringLiteral("TAKE_SCREENSHOT") ||
+           shortcutName == QStringLiteral("SCREENSHOT_HISTORY");
+}
+
+} // namespace
 
 ShortcutsWidget::ShortcutsWidget(QWidget* parent)
   : QWidget(parent)
@@ -129,34 +153,132 @@ void ShortcutsWidget::populateInfoTable()
 
 void ShortcutsWidget::onShortcutCellClicked(int row, int col)
 {
-    if (col == 1) {
-        // Ignore non-changable shortcuts
-        if (Qt::ItemIsEnabled !=
-            (Qt::ItemIsEnabled & m_table->item(row, col)->flags())) {
+    if (col != 1) {
+        return;
+    }
+    // Ignore non-changable shortcuts
+    if (Qt::ItemIsEnabled !=
+        (Qt::ItemIsEnabled & m_table->item(row, col)->flags())) {
+        return;
+    }
+
+    const QString shortcutName = m_shortcuts.at(row).at(0);
+    auto* setShortcutDialog = new SetShortcutDialog(nullptr, shortcutName);
+    if (0 == setShortcutDialog->exec()) {
+        delete setShortcutDialog;
+        return;
+    }
+    QKeySequence shortcutValue = setShortcutDialog->shortcut();
+    delete setShortcutDialog;
+
+    // set no shortcut is Backspace
+#if defined(Q_OS_MACOS)
+    if (shortcutValue == QKeySequence(Qt::CTRL | Qt::Key_Backspace)) {
+        shortcutValue = QKeySequence("");
+    }
+#else
+    if (shortcutValue == QKeySequence(Qt::Key_Backspace)) {
+        shortcutValue = QKeySequence("");
+    }
+#endif
+    const QString newShortcut = shortcutValue.toString();
+
+    // Refresh the effective table (defaults included) before checking:
+    // ConfigHandler::setShortcut() only sees explicitly stored keys, so
+    // without this a new key could silently shadow another action's
+    // default (or a local key could shadow the global capture key).
+    loadShortcuts();
+    if (row >= m_shortcuts.size()) {
+        populateInfoTable();
+        return;
+    }
+    if (normalizedShortcut(newShortcut) ==
+        normalizedShortcut(m_shortcuts.at(row).at(2))) {
+        return; // unchanged
+    }
+
+    // Global hotkeys must not swallow ordinary typing system-wide.
+    if (isGlobalShortcutAction(shortcutName) && !newShortcut.isEmpty()) {
+        const GlobalShortcutError error = validateGlobalShortcut(newShortcut);
+        if (error != GlobalShortcutError::None) {
+            QString reason;
+            switch (error) {
+                case GlobalShortcutError::NeedsModifier:
+                    reason = tr("Phím toàn cục phải có Ctrl, Alt hoặc Meta "
+                                "(riêng F1–F12 được đứng một mình); không "
+                                "dùng được một phím chữ/số đơn lẻ như "
+                                "\"%1\", và Shift một mình cũng chưa đủ.")
+                               .arg(newShortcut);
+                    break;
+                case GlobalShortcutError::MultipleChords:
+                    reason = tr("Phím toàn cục chỉ gồm một tổ hợp phím, "
+                                "không dùng được chuỗi nhiều tổ hợp \"%1\".")
+                               .arg(newShortcut);
+                    break;
+                case GlobalShortcutError::InvalidKey:
+                case GlobalShortcutError::None:
+                    reason = tr("\"%1\" không phải một tổ hợp phím hợp lệ.")
+                               .arg(newShortcut);
+                    break;
+            }
+            QMessageBox::warning(
+              this,
+              tr("Screenshot+ — phím tắt không hợp lệ"),
+              reason + tr("\n\nPhím cũ được giữ nguyên."));
             return;
         }
-
-        QString shortcutName = m_shortcuts.at(row).at(0);
-        auto* setShortcutDialog = new SetShortcutDialog(nullptr, shortcutName);
-        if (0 != setShortcutDialog->exec()) {
-            QKeySequence shortcutValue = setShortcutDialog->shortcut();
-
-            // set no shortcut is Backspace
-#if defined(Q_OS_MACOS)
-            if (shortcutValue == QKeySequence(Qt::CTRL | Qt::Key_Backspace)) {
-                shortcutValue = QKeySequence("");
-            }
-#else
-            if (shortcutValue == QKeySequence(Qt::Key_Backspace)) {
-                shortcutValue = QKeySequence("");
-            }
-#endif
-            if (m_config.setShortcut(shortcutName, shortcutValue.toString())) {
-                populateInfoTable();
-            }
-        }
-        delete setShortcutDialog;
     }
+
+    // Duplicate check against the whole effective table, defaults
+    // included, naming the action that already owns the key.
+    if (!newShortcut.isEmpty()) {
+        const QKeySequence wanted = normalizedShortcut(newShortcut);
+        for (int i = 0; i < m_shortcuts.size(); ++i) {
+            if (i == row) {
+                continue;
+            }
+            const QString existing = m_shortcuts.at(i).at(2);
+            if (existing.isEmpty() ||
+                normalizedShortcut(existing) != wanted) {
+                continue;
+            }
+            const QString otherName = m_shortcuts.at(i).at(0);
+            const QString otherDescription = m_shortcuts.at(i).at(1);
+            QMessageBox::warning(
+              this,
+              tr("Screenshot+ — phím tắt bị trùng"),
+              tr("Phím %1 đã được dùng cho \"%2\"%3 nên không lưu được. "
+                 "Hãy đổi phím của \"%2\" trước, hoặc chọn phím khác.")
+                .arg(newShortcut,
+                     otherDescription,
+                     otherName.isEmpty()
+                       ? QString()
+                       : tr(" (%1)").arg(otherName)));
+            return;
+        }
+    }
+
+    if (!m_config.setShortcut(shortcutName, newShortcut)) {
+        QMessageBox::warning(
+          this,
+          tr("Screenshot+ — không lưu được phím tắt"),
+          tr("Không lưu được phím %1 cho \"%2\" (phím dành riêng, trùng "
+             "phím đã lưu, hoặc file cấu hình đang lỗi). Phím cũ được giữ "
+             "nguyên.")
+            .arg(newShortcut.isEmpty() ? tr("(trống)") : newShortcut,
+                 m_shortcuts.at(row).at(1)));
+        populateInfoTable();
+        return;
+    }
+    populateInfoTable();
+#if defined(Q_OS_WIN)
+    if (isGlobalShortcutAction(shortcutName)) {
+        // Apply immediately (unregister old -> set -> register per the
+        // Zalo guard) instead of waiting for the config file watcher;
+        // failures are reported by Flameshot itself.
+        Flameshot::instance()->evaluateGlobalHotkey();
+    }
+#endif
 }
 
 void ShortcutsWidget::loadShortcuts()
@@ -212,9 +334,6 @@ void ShortcutsWidget::loadShortcuts()
     // Global hotkeys
 #if defined(Q_OS_MACOS)
     appendShortcut("TAKE_SCREENSHOT", tr("Capture screen"));
-#ifdef ENABLE_IMGUR
-    appendShortcut("SCREENSHOT_HISTORY", tr("Screenshot history"));
-#endif
 #elif defined(Q_OS_WIN)
     appendShortcut("TAKE_SCREENSHOT", tr("Capture screen"));
 #else
@@ -254,11 +373,11 @@ const QString& ShortcutsWidget::nativeOSHotKeyText(const QString& text)
 void ShortcutsWidget::initMsScreenclipCheckbox()
 {
     m_registerMsScreenclip =
-      new QCheckBox(tr("Register Flameshot as MS-SCREENCLIP application "
+      new QCheckBox(tr("Register Screenshot+ as MS-SCREENCLIP application "
                        "(administrator privileges required)"),
                     this);
     m_registerMsScreenclip->setToolTip(
-      tr("After registering, you can select Flameshot as the default "
+      tr("After registering, you can select Screenshot+ as the default "
          "screenshot application in Windows Settings."));
     m_registerMsScreenclip->setChecked(isMsScreenclipRegistered());
     m_layout->addWidget(m_registerMsScreenclip);
@@ -269,9 +388,9 @@ void ShortcutsWidget::initMsScreenclipCheckbox()
               if (!registerMsScreenclip()) {
                   QMessageBox::warning(
                     this,
-                    "Flameshot",
+                    "Screenshot+",
                     tr("The registry could not be changed!") + "\n" +
-                      tr("You may start Flameshot as administrator ONCE and "
+                      tr("You may start Screenshot+ as administrator ONCE and "
                          "try again!"));
                   m_registerMsScreenclip->setChecked(false);
               }
@@ -279,9 +398,9 @@ void ShortcutsWidget::initMsScreenclipCheckbox()
               if (!unregisterMsScreenclip()) {
                   QMessageBox::warning(
                     this,
-                    "Flameshot",
+                    "Screenshot+",
                     tr("The registry could not be changed!") + "\n" +
-                      tr("You may start Flameshot as administrator ONCE and "
+                      tr("You may start Screenshot+ as administrator ONCE and "
                          "try again!"));
                   m_registerMsScreenclip->setChecked(true);
               }
@@ -292,22 +411,22 @@ void ShortcutsWidget::initMsScreenclipCheckbox()
 bool ShortcutsWidget::isMsScreenclipRegistered()
 {
     QSettings URLAssociations(
-      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Flameshot\\Capabilities\\URLAssociations",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\ScreenshotPlus\\Capabilities\\URLAssociations",
       QSettings::NativeFormat);
     QString value = URLAssociations.value("ms-screenclip", "").toString();
-    if (value.toLower() != "flameshot")
+    if (value.toLower() != "screenshotplus")
         return false;
 
     QSettings RegisteredApplications(
       "HKEY_LOCAL_MACHINE\\SOFTWARE\\RegisteredApplications",
       QSettings::NativeFormat);
-    value = RegisteredApplications.value("Flameshot", "").toString();
+    value = RegisteredApplications.value("ScreenshotPlus", "").toString();
     if (value.toLower() !=
-        QString("SOFTWARE\\Flameshot\\Capabilities").toLower())
+        QString("SOFTWARE\\ScreenshotPlus\\Capabilities").toLower())
         return false;
 
     QSettings FlameshotShellCmd(
-      "HKEY_CURRENT_USER\\Software\\Classes\\Flameshot\\Shell\\Open\\command",
+      "HKEY_CURRENT_USER\\Software\\Classes\\ScreenshotPlus\\Shell\\Open\\command",
       QSettings::NativeFormat);
     value = FlameshotShellCmd.value(".").toString();
     if (value.toLower() != QString("\"" +
@@ -323,9 +442,9 @@ bool ShortcutsWidget::isMsScreenclipRegistered()
 bool ShortcutsWidget::registerMsScreenclip()
 {
     QSettings URLAssociations(
-      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Flameshot\\Capabilities\\URLAssociations",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\ScreenshotPlus\\Capabilities\\URLAssociations",
       QSettings::NativeFormat);
-    URLAssociations.setValue("ms-screenclip", "Flameshot");
+    URLAssociations.setValue("ms-screenclip", "ScreenshotPlus");
     URLAssociations.sync();
     if (QSettings::AccessError == URLAssociations.status()) {
         return false;
@@ -334,15 +453,15 @@ bool ShortcutsWidget::registerMsScreenclip()
     QSettings RegisteredApplications(
       "HKEY_LOCAL_MACHINE\\SOFTWARE\\RegisteredApplications",
       QSettings::NativeFormat);
-    RegisteredApplications.setValue("Flameshot",
-                                    "SOFTWARE\\Flameshot\\Capabilities");
+    RegisteredApplications.setValue("ScreenshotPlus",
+                                    "SOFTWARE\\ScreenshotPlus\\Capabilities");
     RegisteredApplications.sync();
     if (QSettings::AccessError == RegisteredApplications.status()) {
         return false;
     }
 
     QSettings FlameshotShellCmd(
-      "HKEY_CURRENT_USER\\Software\\Classes\\Flameshot\\Shell\\Open\\command",
+      "HKEY_CURRENT_USER\\Software\\Classes\\ScreenshotPlus\\Shell\\Open\\command",
       QSettings::NativeFormat);
     FlameshotShellCmd.setValue(
       ".",
@@ -360,7 +479,7 @@ bool ShortcutsWidget::unregisterMsScreenclip()
 {
     QSettings FlameshotShellCmd("HKEY_CURRENT_USER\\Software\\Classes",
                                 QSettings::NativeFormat);
-    FlameshotShellCmd.remove("Flameshot");
+    FlameshotShellCmd.remove("ScreenshotPlus");
     FlameshotShellCmd.sync();
     if (QSettings::AccessError == FlameshotShellCmd.status()) {
         return false;
@@ -369,14 +488,14 @@ bool ShortcutsWidget::unregisterMsScreenclip()
     QSettings RegisteredApplications(
       "HKEY_LOCAL_MACHINE\\SOFTWARE\\RegisteredApplications",
       QSettings::NativeFormat);
-    RegisteredApplications.remove("Flameshot");
+    RegisteredApplications.remove("ScreenshotPlus");
     RegisteredApplications.sync();
     if (QSettings::AccessError == RegisteredApplications.status()) {
         return false;
     }
 
     QSettings URLAssociations(
-      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Flameshot\\Capabilities\\URLAssociations",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\ScreenshotPlus\\Capabilities\\URLAssociations",
       QSettings::NativeFormat);
     URLAssociations.remove("ms-screenclip");
     URLAssociations.sync();

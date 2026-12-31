@@ -21,17 +21,6 @@ target_sources(
         capture/capturetoolobjects.h
 )
 
-if (ENABLE_IMGUR)
-target_sources(
-    flameshot
-    PRIVATE
-        uploadhistory.ui
-        uploadlineitem.ui
-        uploadhistory.h
-        uploadlineitem.h
-        imguploaddialog.h
-)
-endif()
 
 target_sources(
         flameshot
@@ -48,15 +37,6 @@ target_sources(
         capture/capturetoolobjects.cpp
 )
 
-if (ENABLE_IMGUR)
-target_sources(
-    flameshot
-    PRIVATE
-        uploadhistory.cpp
-        uploadlineitem.cpp
-        imguploaddialog.cpp
-)
-endif()
 
 if (NOT DISABLE_UPDATE_CHECKER)
     target_sources(

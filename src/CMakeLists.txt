@@ -87,7 +87,7 @@ if (WIN32)
         flameshot-cli
         PRIVATE
         windows-cli.cpp)
-    set_target_properties(flameshot-cli PROPERTIES OUTPUT_NAME "flameshot-cli")
+    set_target_properties(flameshot-cli PROPERTIES OUTPUT_NAME "ScreenshotPlus-cli")
     target_link_options(flameshot-cli PRIVATE /SUBSYSTEM:CONSOLE)
     set_property(TARGET flameshot PROPERTY WIN32_EXECUTABLE true)
     set_target_properties(flameshot PROPERTIES OUTPUT_NAME "ScreenshotPlus")
@@ -332,21 +332,32 @@ else()
     set(LAUNCHER_EXECUTABLE "flameshot")
 endif()
 
-# Install binary
+# Install binary. Screenshot+ portable ZIP: exe, DLLs, portable.ini,
+# LICENSE and README all sit at the package root (no bin\ subfolder),
+# so the extracted folder works as-is on any machine. The installer
+# build keeps the usual bin\ layout.
+if (WIN32 AND USE_PORTABLE_CONFIG)
+    set(SCREENSHOTPLUS_RUNTIME_DESTINATION ".")
+else ()
+    set(SCREENSHOTPLUS_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif ()
 install(TARGETS flameshot
         EXPORT flameshot-targets
         BUNDLE DESTINATION ${CMAKE_INSTALL_BINDIR}
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+        RUNTIME DESTINATION ${SCREENSHOTPLUS_RUNTIME_DESTINATION})
 if (WIN32)
     install(TARGETS flameshot-cli
-            RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+            RUNTIME DESTINATION ${SCREENSHOTPLUS_RUNTIME_DESTINATION})
     if (USE_PORTABLE_CONFIG)
-        # Screenshot+: marker beside the exe so the portable ZIP keeps
-        # its config in the same folder on every machine. The installer
-        # build (USE_PORTABLE_CONFIG=OFF) does not ship it.
+        # Marker beside the exe so the portable ZIP keeps its config in
+        # the same folder on every machine. The installer build
+        # (USE_PORTABLE_CONFIG=OFF) does not ship it.
         install(FILES ${CMAKE_SOURCE_DIR}/packaging/portable.ini
-                DESTINATION ${CMAKE_INSTALL_BINDIR})
+                DESTINATION ".")
     endif ()
+    install(FILES ${CMAKE_SOURCE_DIR}/LICENSE
+                  ${CMAKE_SOURCE_DIR}/README.md
+            DESTINATION ${SCREENSHOTPLUS_RUNTIME_DESTINATION})
 endif ()
 
 if (UNIX)
@@ -436,7 +447,7 @@ if (WIN32)
                 COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_BINARY_DIR}/src/translations
                 ${CMAKE_BINARY_DIR}/windeployqt_stuff/translations)
 
-        install(DIRECTORY ${CMAKE_BINARY_DIR}/windeployqt_stuff/ DESTINATION bin)
+        install(DIRECTORY ${CMAKE_BINARY_DIR}/windeployqt_stuff/ DESTINATION ${SCREENSHOTPLUS_RUNTIME_DESTINATION})
 
 
         STRING(REGEX REPLACE "\\\\" "/" OPENSSL_ROOT_DIR "$ENV{OPENSSL_ROOT_DIR}" )
@@ -446,7 +457,7 @@ if (WIN32)
 
                 install(
                         DIRECTORY ${OPENSSL_ROOT_DIR}/bin/
-                        DESTINATION bin
+                        DESTINATION ${SCREENSHOTPLUS_RUNTIME_DESTINATION}
                         FILES_MATCHING
                         PATTERN "*.dll")
             else ()

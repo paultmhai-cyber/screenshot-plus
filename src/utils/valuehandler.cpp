@@ -6,7 +6,6 @@
 
 #include <QColor>
 #include <QFileInfo>
-#include <QImageWriter>
 #include <QKeySequence>
 #include <QRegularExpression>
 #include <QStandardPaths>
@@ -479,43 +478,33 @@ QVariant UserColors::representation(const QVariant& val)
 
 // SET SAVE FILE AS EXTENSION
 
+// Screenshot+ saves PNG only. A legacy value (jpg, jpeg, bmp, ...) is not
+// a config error: it is accepted here and migrated to "png" by process(),
+// representation() and ConfigHandler::migrateLegacyOptions(), so an old
+// config keeps working and can never produce a non-PNG file again.
 bool SaveFileExtension::check(const QVariant& val)
 {
-    if (!val.canConvert<QString>() || val.toString().isEmpty()) {
-        return false;
-    }
-
-    QString extension = val.toString();
-
-    if (extension.startsWith(".")) {
-        extension.remove(0, 1);
-    }
-
-    QStringList imageFormatList;
-    for (const auto& imageFormat : QImageWriter::supportedImageFormats())
-        imageFormatList.append(imageFormat);
-
-    if (!imageFormatList.contains(extension)) {
-        return false;
-    }
-
-    return true;
+    return val.canConvert<QString>() && !val.toString().trimmed().isEmpty();
 }
 
-QVariant SaveFileExtension::process(const QVariant& val)
+QVariant SaveFileExtension::process(const QVariant&)
 {
-    QString extension = val.toString();
+    return QVariant::fromValue(QStringLiteral("png"));
+}
 
-    if (extension.startsWith(".")) {
-        extension.remove(0, 1);
-    }
+QVariant SaveFileExtension::fallback()
+{
+    return QVariant::fromValue(QStringLiteral("png"));
+}
 
-    return QVariant::fromValue(extension);
+QVariant SaveFileExtension::representation(const QVariant&)
+{
+    return QVariant::fromValue(QStringLiteral("png"));
 }
 
 QString SaveFileExtension::expected()
 {
-    return QStringLiteral("supported image extension");
+    return QStringLiteral("png (Screenshot+ saves PNG only)");
 }
 
 // REGION

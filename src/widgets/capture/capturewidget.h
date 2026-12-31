@@ -163,6 +163,11 @@ private:
     void updateTool(CaptureTool* tool);
     void updateLayersPanel();
     bool promptQuit();
+    // A selection the user can actually export: visible and non-empty.
+    // Export shortcuts/buttons (Enter, Ctrl+C, Ctrl+S, Copy+Save) are
+    // inert without one instead of exporting the full screen.
+    bool hasSelection() const;
+    bool isEditingText() const;
     void pushToolToStack();
     void makeChild(QWidget* w);
     void restoreCircleCountState();

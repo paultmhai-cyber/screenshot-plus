@@ -331,6 +331,13 @@ CaptureWidget::~CaptureWidget()
         setLastRegion(lastRegion);
         QRect geometry(m_context.selection);
         geometry.setTopLeft(geometry.topLeft() + m_context.widgetOffset);
+        if ((m_context.request.tasks() & CaptureRequest::SAVE) &&
+            (m_context.request.tasks() & CaptureRequest::COPY)) {
+            // Save runs before copy in the export: a cancelled save
+            // dialog must cancel the copy too, and a successful save
+            // must not be written again by "save after copy".
+            expectCopyAfterSave();
+        }
         Flameshot::instance()->exportCapture(
           pixmap(), geometry, m_context.request);
     } else if (!m_discardSilently) {
@@ -451,9 +458,6 @@ void CaptureWidget::initButtons()
             buttonList->removeOne(CaptureTool::TYPE_SAVE);
             buttonList->removeOne(CaptureTool::TYPE_COPY);
             buttonList->removeOne(CaptureTool::TYPE_COPYSAVE);
-#ifdef ENABLE_IMGUR
-            buttonList->removeOne(CaptureTool::TYPE_IMAGEUPLOADER);
-#endif
             buttonList->removeOne(CaptureTool::TYPE_OPEN_APP);
             buttonList->removeOne(CaptureTool::TYPE_PIN);
         }
@@ -484,6 +488,16 @@ void CaptureWidget::initButtons()
                     auto shortcuts = newShortcut(shortcut, this, nullptr);
                     for (auto* sc : shortcuts) {
                         connect(sc, &QShortcut::activated, this, [=, this]() {
+                            // Enter / Ctrl+C / Ctrl+S / Copy+Save with no
+                            // selection must do nothing, never export the
+                            // full screen. (Guarded again in setState.)
+                            if (!hasSelection() &&
+                                (t == CaptureTool::TYPE_ACCEPT ||
+                                 t == CaptureTool::TYPE_COPY ||
+                                 t == CaptureTool::TYPE_SAVE ||
+                                 t == CaptureTool::TYPE_COPYSAVE)) {
+                                return;
+                            }
                             setState(b);
                         });
                     }
@@ -666,33 +680,35 @@ bool CaptureWidget::promptQuit()
     return m_quitPrompt->exec() == QMessageBox::Yes;
 }
 
+bool CaptureWidget::hasSelection() const
+{
+    return m_selection && m_selection->isVisibleTo(this) &&
+           !m_selection->geometry().isEmpty() &&
+           !m_context.selection.isEmpty();
+}
+
+bool CaptureWidget::isEditingText() const
+{
+    return m_activeTool && m_activeTool->type() == CaptureTool::TYPE_TEXT &&
+           m_toolWidget && m_toolWidget->isVisible();
+}
+
 void CaptureWidget::deleteToolWidgetOrClose()
 {
-    if (m_activeButton != nullptr) {
-        uncheckActiveTool();
-    } else if (m_panel->activeLayerIndex() >= 0) {
-        // remove active tool selection
-        m_panel->setActiveLayer(-1);
-    } else if (m_panel->isVisible()) {
-        // hide panel if visible
-        m_panel->hide();
-    } else if (m_toolWidget) {
-        // delete toolWidget if exists
-        m_toolWidget->hide();
-        delete m_toolWidget;
-        m_toolWidget = nullptr;
-    } else if (m_colorPicker && m_colorPicker->isVisible()) {
-        m_colorPicker->hide();
-    } else {
-        // close CaptureWidget
-        if (m_config.showQuitPrompt()) {
-            // need to show prompt
-            if (m_quitPrompt->isHidden() && promptQuit()) {
-                close();
-            }
-        } else {
+    // Esc cancels the capture in one press, whatever tool/panel/picker is
+    // open. The one exception is text editing: the first Esc finishes the
+    // text (keeping it) and stays in the capture; the next Esc cancels.
+    if (isEditingText()) {
+        commitCurrentTool();
+        setFocus();
+        return;
+    }
+    if (m_config.showQuitPrompt()) {
+        if (m_quitPrompt->isHidden() && promptQuit()) {
             close();
         }
+    } else {
+        close();
     }
 }
 
@@ -1561,6 +1577,13 @@ void CaptureWidget::setState(CaptureToolButton* b)
 {
     if (!b) {
         return;
+    }
+    if (!hasSelection()) {
+        const CaptureTool::Type t = b->tool()->type();
+        if (t == CaptureTool::TYPE_ACCEPT || t == CaptureTool::TYPE_COPY ||
+            t == CaptureTool::TYPE_SAVE || t == CaptureTool::TYPE_COPYSAVE) {
+            return;
+        }
     }
 
     commitCurrentTool();

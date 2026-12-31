@@ -16,9 +16,6 @@ class ConfigWindow;
 class InfoWindow;
 class CaptureLauncher;
 class QWidget;
-#ifdef ENABLE_IMGUR
-class UploadHistory;
-#endif
 #if (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
 class QHotkey;
 class QTimer;
@@ -58,9 +55,6 @@ public slots:
 
     void info();
 
-#ifdef ENABLE_IMGUR
-    void history();
-#endif
 
     void openSavePath();
 
@@ -113,25 +107,31 @@ private:
 #if defined(Q_OS_WIN)
 public:
     bool hotkeyYielded() const { return m_hotkeyYielded; }
+    // Screenshot+: (re)apply the configured global hotkey immediately.
+    // Called on startup, on config-file change, and directly by the
+    // Settings shortcuts page / the Ctrl+Alt+X suggestion button so a
+    // change takes effect without waiting for the file watcher. Safe to
+    // call repeatedly: an unchanged, registered, non-conflicting hotkey
+    // is left untouched and triggers no Zalo process scan.
+    void evaluateGlobalHotkey();
 
 private:
-    void evaluateGlobalHotkey();
     void setHotkeyYielded(bool yielded);
     void warnZaloConflict();
     void warnHotkeyTaken(const QString& shortcut);
+    void warnHotkeyFailure(const QString& title, const QString& text);
 
     QTimer* m_zaloPollTimer = nullptr;
     bool m_hotkeyYielded = false;
     bool m_warnedForThisZaloRun = false;
     bool m_hotkeyDialogOpen = false;
     QString m_warnedTakenShortcut;
+    QString m_warnedInvalidShortcut;
+    QString m_warnedApplyFailureShortcut;
 #else
 public:
     bool hotkeyYielded() const { return false; }
 
 private:
-#endif
-#if (defined(Q_OS_MACOS) && ENABLE_IMGUR)
-    QHotkey* m_HotkeyScreenshotHistory;
 #endif
 };

@@ -7,19 +7,6 @@ target_sources(flameshot PRIVATE exit/exittool.h exit/exittool.cpp)
 target_sources(flameshot PRIVATE sizeincrease/sizeincreasetool.h sizeincrease/sizeincreasetool.cpp)
 target_sources(flameshot PRIVATE sizedecrease/sizedecreasetool.h sizedecrease/sizedecreasetool.cpp)
 
-if (ENABLE_IMGUR)
-target_sources(
-  flameshot
-        PRIVATE imgupload/storages/imgur/imguruploader.h
-        imgupload/storages/imgur/imguruploader.cpp
-        imgupload/storages/imguploaderbase.h
-        imgupload/storages/imguploaderbase.cpp
-        imgupload/imguploadertool.h
-        imgupload/imguploadertool.cpp
-        imgupload/imguploadermanager.h
-        imgupload/imguploadermanager.cpp
-)
-endif()
 target_sources(
   flameshot
   PRIVATE launcher/applaunchertool.h

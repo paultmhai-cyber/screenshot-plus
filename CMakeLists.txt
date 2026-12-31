@@ -1,16 +1,18 @@
 cmake_minimum_required(VERSION 3.22)
 # cmake_policy(SET CMP0076 OLD)
 
-set(FLAMESHOT_VERSION 15.0.0)
+set(SCREENSHOTPLUS_VERSION 1.0.0)
+# Upstream Flameshot base this fork is derived from (not our version).
+set(FLAMESHOT_BASE_VERSION 15.0.0)
 
 # Flameshot-org
-set(GIT_API_URL "https://api.github.com/repos/flameshot-org/flameshot/releases/latest")
+set(GIT_API_URL "https://api.github.com/repos/paultmhai-cyber/screenshot-plus/releases/latest")
 
 project(
-  flameshot
-  VERSION ${FLAMESHOT_VERSION}
+  screenshot-plus
+  VERSION ${SCREENSHOTPLUS_VERSION}
   LANGUAGES CXX)
-set(PROJECT_NAME_CAPITALIZED "Flameshot")
+set(PROJECT_NAME_CAPITALIZED "ScreenshotPlus")
 
 include(FetchContent)
 #Must be set before fetching external content!
@@ -91,11 +93,10 @@ option(USE_LAUNCHER_ABSOLUTE_PATH "Use absolute path for the desktop launcher" O
 option(USE_WAYLAND_CLIPBOARD "USE KF Gui Wayland Clipboard" OFF)
 option(DISABLE_UPDATE_CHECKER "Disable check for updates" ON)
 # Screenshot+: no upload path at all (spec: Copy / Save PNG / Copy+Save only).
-set(ENABLE_IMGUR OFF CACHE BOOL "Enable Imgur Uploader" FORCE)
-
-if(ENABLE_IMGUR)
-  add_compile_definitions(ENABLE_IMGUR)
-endif()
+# Imgur/upload code was removed from Screenshot+; keep the option
+# forced OFF so old build scripts passing -DENABLE_IMGUR=ON cannot
+# resurrect an upload path.
+set(ENABLE_IMGUR OFF CACHE BOOL "Enable Imgur Uploader (removed)" FORCE)
 
 if(DISABLE_UPDATE_CHECKER)
   add_compile_definitions(DISABLE_UPDATE_CHECKER)
@@ -151,7 +152,7 @@ if(WIN32 OR APPLE)
   FetchContent_Declare(
     qHotKey
     GIT_REPOSITORY https://github.com/flameshot-org/QHotkey
-    GIT_TAG master
+    GIT_TAG d7063877c14d5ae2b489dc70bbe02e76a43bf38b # pinned QHotkey master 2026-12-31
   )
   FetchContent_MakeAvailable(QHotKey)
 endif()
@@ -170,9 +171,9 @@ endif()
 set(CPACK_PACKAGE_VENDOR "Screenshot+")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Screenshot+ - chup man hinh kieu Zalo, dua tren Flameshot (GPL-3.0-or-later).")
 set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
-set(CPACK_PACKAGE_HOMEPAGE_URL "https://flameshot.org")
-set(CPACK_PACKAGE_CONTACT "flameshot-org developers <info@flameshot.org>")
-set(CPACK_PACKAGE_ICON "${CMAKE_SOURCE_DIR}/data/img/app/org.flameshot.Flameshot.svg") # TODO: Can any generator make
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/paultmhai-cyber/screenshot-plus")
+set(CPACK_PACKAGE_CONTACT "Screenshot+ <https://github.com/paultmhai-cyber/screenshot-plus>")
+set(CPACK_PACKAGE_ICON "${CMAKE_SOURCE_DIR}/data/img/app/screenshot-plus.svg") # TODO: Can any generator make
 # use of this?
 set(CPACK_PACKAGE_DESCRIPTION_FILE "${CMAKE_SOURCE_DIR}/README.md") # TODO: Where is this used? Do we need a better
 # source?
@@ -182,8 +183,10 @@ if(WIN32)
   include(InstallRequiredSystemLibraries)
 
   if(USE_PORTABLE_CONFIG)
-    set(CPACK_PACKAGE_FILE_NAME "screenshot-plus-${PROJECT_VERSION}-win64")
+    set(CPACK_PACKAGE_FILE_NAME "screenshot-plus-${PROJECT_VERSION}-win64-portable")
     set(CPACK_GENERATOR ZIP)
+    # Exe/portable.ini/DLLs at the ZIP root, not nested in a folder.
+    set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
 
   else()
     set(CPACK_GENERATOR WIX ZIP)
@@ -194,7 +197,7 @@ if(WIN32)
 
     # WIX (Windows .msi installer)
     # 48x48 pixels
-    set(CPACK_WIX_PRODUCT_ICON "${CMAKE_SOURCE_DIR}/data/img/app/flameshot.ico")
+    set(CPACK_WIX_PRODUCT_ICON "${CMAKE_SOURCE_DIR}/data/img/app/screenshot-plus.ico")
     # Supported languages can be found at http://wixtoolset.org/documentation/manual/v3/wixui/wixui_localization.html
     # set(CPACK_WIX_CULTURES "ar-SA,bg-BG,ca-ES,hr-HR,cs-CZ,da-DK,nl-NL,en-US,et-EE,fi-FI,fr-FR,de-DE")
     set(CPACK_WIX_UI_BANNER "${CMAKE_SOURCE_DIR}/packaging/win-installer/Bitmaps/CPACK_WIX_UI_BANNER.BMP")

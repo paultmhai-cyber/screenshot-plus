@@ -11,6 +11,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QKeySequence>
 #include <QMap>
@@ -172,6 +173,7 @@ static QMap<class QString, QSharedPointer<ValueHandler>>
     OPTION("contrastUiColor"             ,Color              ( {39, 0, 50}   )),
     OPTION("contrastOpacity"             ,BoundedInt         ( 0, 255, 190   )),
     OPTION("buttons"                     ,ButtonList         ( {}            )),
+    OPTION("copySaveButtonMigrated"      ,Bool               ( false         )),
     // Filename Editor tab
     OPTION("filenamePattern"             ,FilenamePattern    ( {}            )),
     // Others
@@ -193,7 +195,7 @@ static QMap<class QString, QSharedPointer<ValueHandler>>
     // NOTE: If another tool size is added besides drawThickness and
     // drawFontSize, remember to update ConfigHandler::toolSize
     OPTION("copyOnDoubleClick"           ,Bool               ( false         )),
-    OPTION("uploadClientSecret"          ,String             ( "313baf0c7b4d3ff" )),
+    OPTION("uploadClientSecret"          ,String             ( ""            )),
     OPTION("showSelectionGeometry"       , BoundedInt        ( 0, 5, 4       )),
     OPTION("showSelectionGeometryHideTime", LowerBoundedInt  ( 0, 3000       )),
     OPTION("jpegQuality"                 , BoundedInt        ( 0,100,75      )),
@@ -236,9 +238,6 @@ static QMap<QString, QSharedPointer<KeySequence>> recognizedShortcuts = {
     SHORTCUT("TYPE_COPYSAVE"            ,   "Ctrl+Shift+S"          ),
     SHORTCUT("TYPE_EXIT"                ,   "Ctrl+Q"                ),
     SHORTCUT("TYPE_CANCEL"              ,   "Ctrl+Backspace"        ),
-#ifdef ENABLE_IMGUR
-    SHORTCUT("TYPE_IMAGEUPLOADER"       ,                           ),
-#endif
 #if !defined(Q_OS_MACOS)
     SHORTCUT("TYPE_OPEN_APP"            ,   "Ctrl+O"                ),
 #endif
@@ -409,53 +408,74 @@ void ConfigHandler::setStartupLaunch(const bool start)
     QSettings bootUpSettings(
       "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
       QSettings::NativeFormat);
-    // set workdir for flameshot on startup
     QSettings bootUpPath(
       "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App "
       "Paths",
       QSettings::NativeFormat);
     const QString appPath =
       QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
+    const QString appDir =
+      QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
+    auto unquote = [](QString value) {
+        value = value.trimmed();
+        if (value.startsWith('"') && value.endsWith('"') && value.size() > 1) {
+            value = value.mid(1, value.size() - 2);
+        }
+        return QDir::toNativeSeparators(value.trimmed());
+    };
+    auto samePath = [](const QString& a, const QString& b) {
+        return QString::compare(a, b, Qt::CaseInsensitive) == 0;
+    };
+    // Clean only entries that are ours or clearly dead: a legacy
+    // "Flameshot" Run entry pointing at this exe, or at a missing
+    // flameshot.exe/ScreenshotPlus.exe. A real Flameshot install
+    // (existing target elsewhere) is never touched.
+    auto cleanLegacyRunEntry = [&]() {
+        const QString legacy =
+          unquote(bootUpSettings.value("Flameshot").toString());
+        if (legacy.isEmpty()) {
+            return;
+        }
+        const QString base = QFileInfo(legacy).fileName();
+        const bool dead =
+          !QFileInfo::exists(legacy) &&
+          (base.compare("flameshot.exe", Qt::CaseInsensitive) == 0 ||
+           base.compare("ScreenshotPlus.exe", Qt::CaseInsensitive) == 0);
+        if (samePath(legacy, appPath) || dead) {
+            bootUpSettings.remove("Flameshot");
+        }
+    };
+    auto cleanAppPath = [&](const QString& exeName) {
+        bootUpPath.beginGroup(exeName);
+        const QString dir = unquote(bootUpPath.value("Path").toString());
+        // Ours (same folder) or dead (folder gone): remove. A real
+        // Flameshot App Paths entry pointing at its own folder stays.
+        if (!dir.isEmpty() &&
+            (samePath(dir, appDir) || !QFileInfo::exists(dir))) {
+            bootUpPath.remove("");
+        }
+        bootUpPath.endGroup();
+    };
     if (start) {
         // Quote the path: portable folders often contain spaces.
         bootUpSettings.setValue("ScreenshotPlus",
                                 QStringLiteral("\"%1\"").arg(appPath));
-        // Drop the legacy entry if it pointed at this same executable,
-        // so the app is not launched twice at logon.
-        QString legacy = bootUpSettings.value("Flameshot").toString().trimmed();
-        if (legacy.startsWith('"') && legacy.endsWith('"') &&
-            legacy.size() > 1) {
-            legacy = legacy.mid(1, legacy.size() - 2);
-        }
-        if (QString::compare(QDir::toNativeSeparators(legacy), appPath,
-                             Qt::CaseInsensitive) == 0) {
-            bootUpSettings.remove("Flameshot");
-        }
-
-        // set application workdir
+        cleanLegacyRunEntry();
         bootUpPath.beginGroup("ScreenshotPlus.exe");
-        bootUpPath.setValue("Path", QCoreApplication::applicationDirPath());
+        bootUpPath.setValue("Path", appDir);
         bootUpPath.endGroup();
-
     } else {
-        bootUpSettings.remove("ScreenshotPlus");
-        QString legacy = bootUpSettings.value("Flameshot").toString().trimmed();
-        if (legacy.startsWith('"') && legacy.endsWith('"') &&
-            legacy.size() > 1) {
-            legacy = legacy.mid(1, legacy.size() - 2);
+        // Only remove our own Run entry if it points at this exe or is
+        // dead; another ScreenshotPlus copy elsewhere keeps its entry.
+        const QString ours =
+          unquote(bootUpSettings.value("ScreenshotPlus").toString());
+        if (samePath(ours, appPath) ||
+            (!ours.isEmpty() && !QFileInfo::exists(ours))) {
+            bootUpSettings.remove("ScreenshotPlus");
         }
-        if (QString::compare(QDir::toNativeSeparators(legacy), appPath,
-                             Qt::CaseInsensitive) == 0) {
-            bootUpSettings.remove("Flameshot");
-        }
-
-        // remove application workdir
-        bootUpPath.beginGroup("ScreenshotPlus.exe");
-        bootUpPath.remove("");
-        bootUpPath.endGroup();
-        bootUpPath.beginGroup("flameshot.exe");
-        bootUpPath.remove("");
-        bootUpPath.endGroup();
+        cleanLegacyRunEntry();
+        cleanAppPath("ScreenshotPlus.exe");
+        cleanAppPath("flameshot.exe");
     }
 #endif
 }
@@ -601,6 +621,15 @@ QString ConfigHandler::shortcut(const QString& actionName)
 
 void ConfigHandler::migrateLegacyOptions()
 {
+    bool changed = false;
+    // Written straight to QSettings: the public setValue() refuses while
+    // the config is in an error state, which a stale key can itself cause.
+    auto write = [this, &changed](const QString& key, const QVariant& value) {
+        m_skipNextErrorCheck = true;
+        m_settings.setValue(key, value);
+        changed = true;
+    };
+
 #if !defined(Q_OS_MACOS)
     const QString legacy = QStringLiteral("captureActiveMonitor");
     const QString current = QStringLiteral("monitorSelectionMode");
@@ -612,14 +641,65 @@ void ConfigHandler::migrateLegacyOptions()
     if (m_settings.contains(legacy) && !m_settings.contains(current)) {
         const bool followedCursor =
           m_settings.value(legacy).toString() == QLatin1String("true");
-        // Written straight to QSettings: the public setValue() refuses while
-        // the config is in an error state, which a stale key can itself cause.
-        m_skipNextErrorCheck = true;
-        m_settings.setValue(current, followedCursor ? 1 : 0);
+        write(current, followedCursor ? 1 : 0);
         m_settings.remove(legacy);
-        m_settings.sync();
     }
 #endif
+
+    // Screenshot+ saves PNG only: rewrite a legacy save extension
+    // (jpg/jpeg/...) and the JPG-clipboard flag in the file itself, so no
+    // later read can resurrect them. SaveFileExtension also maps any
+    // leftover value to "png" in memory.
+    const QString extensionKey = QStringLiteral("saveAsFileExtension");
+    if (m_settings.contains(extensionKey)) {
+        QString extension =
+          m_settings.value(extensionKey).toString().trimmed().toLower();
+        if (extension.startsWith('.')) {
+            extension.remove(0, 1);
+        }
+        if (extension != QLatin1String("png")) {
+            write(extensionKey, QStringLiteral("png"));
+        }
+    }
+    const QString jpgClipboardKey = QStringLiteral("useJpgForClipboard");
+    if (m_settings.value(jpgClipboardKey).toString() ==
+        QLatin1String("true")) {
+        write(jpgClipboardKey, false);
+    }
+
+    // A legacy "buttons" list predates Copy+Save and would hide its
+    // button forever; add TYPE_COPYSAVE once. The marker keeps a later,
+    // deliberate removal removed. An absent list already defaults to all
+    // buttons, Copy+Save included, so it only needs the marker.
+    const QString markerKey = QStringLiteral("copySaveButtonMigrated");
+    if (m_settings.value(markerKey).toString() != QLatin1String("true")) {
+        const QString buttonsKey = QStringLiteral("buttons");
+        if (m_settings.contains(buttonsKey)) {
+            const QVariant raw = m_settings.value(buttonsKey);
+            QList<int> buttons = raw.value<QList<int>>();
+            if (buttons.isEmpty() && !raw.toString().trimmed().isEmpty()) {
+                // Ini lists can come back as a comma-separated string.
+                for (const QString& part :
+                     raw.toString().split(',', Qt::SkipEmptyParts)) {
+                    bool ok = false;
+                    const int button = part.trimmed().toInt(&ok);
+                    if (ok) {
+                        buttons.append(button);
+                    }
+                }
+            }
+            const int copySave = static_cast<int>(CaptureTool::TYPE_COPYSAVE);
+            if (!buttons.contains(copySave)) {
+                buttons.append(copySave);
+                write(buttonsKey, QVariant::fromValue(buttons));
+            }
+        }
+        write(markerKey, true);
+    }
+
+    if (changed) {
+        m_settings.sync();
+    }
 }
 
 void ConfigHandler::setValue(const QString& key, const QVariant& value)

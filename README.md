@@ -35,24 +35,33 @@ Bản portable là file ZIP, không cần cài đặt và không cần quyền q
    mục** — đừng tách riêng file exe khỏi các file đi kèm.
 2. Chạy `ScreenshotPlus.exe` trong thư mục đó.
 3. Lần đầu chạy trên mỗi máy, Windows SmartScreen có thể cảnh báo vì bản
-   build chưa ký số: bấm **More info → Run anyway**. Máy đó sẽ nhớ cho
-   các lần sau.
+   build chưa ký số: bấm **More info → Run anyway**. Cảnh báo có thể
+   xuất hiện lại khi đổi máy, đổi thư mục hoặc tải bản build mới.
 4. Cấu hình đi theo thư mục: ZIP kèm sẵn file đánh dấu `portable.ini`
    cạnh exe, nên phím tắt/cài đặt được lưu vào `screenshot-plus.ini`
-   ngay trong thư mục portable (kèm thư mục `history/`), mang sang máy
+   ngay trong thư mục portable, mang sang máy
    khác hay đổi ký tự ổ USB vẫn giữ nguyên. Thư mục lưu ảnh mặc định là
    thư mục Pictures của từng máy; nếu chọn thư mục lưu nằm trong thư mục
    portable thì đường dẫn được lưu tương đối để dùng được mọi máy.
-5. Muốn gỡ: tắt app rồi xóa cả thư mục portable. Không để lại cài đặt
-   trong AppData.
+5. Muốn gỡ: tắt app, **tắt autostart trong Cài đặt trước** (nếu đã bật
+   ở máy đó), rồi xóa cả thư mục portable. Cấu hình portable nằm trong
+   thư mục đó; tuy vậy Windows vẫn có thể còn dấu vết riêng của hệ điều
+   hành (ví dụ mục autostart nếu chưa tắt, hoặc lịch sử SmartScreen).
 6. Tự chạy khi mở máy (autostart) là tùy chọn **theo từng máy**: bật ở
    máy nào thì chỉ máy đó tự chạy, không mang theo sang máy khác.
 
 Lưu ý: nếu thư mục portable nằm ở nơi không ghi được (ví dụ Program
 Files hoặc USB khóa ghi), app tự chuyển sang lưu cấu hình trong AppData
-của máy đó như bản installer. Muốn tự bật portable cho một bản sao bất
-kỳ: tạo file trống tên `portable.ini` cạnh `ScreenshotPlus.exe` rồi chạy
-lại app.
+của máy đó như bản installer; Cài đặt → Chung có ghi rõ đang ở chế độ
+portable hay AppData kèm đường dẫn file cấu hình. Muốn tự bật portable
+cho một bản sao bất kỳ: tạo file trống tên `portable.ini` cạnh
+`ScreenshotPlus.exe` rồi chạy lại app. Ngược lại, chỉ xóa `portable.ini`
+thì chưa tắt portable nếu `screenshot-plus.ini` vẫn còn cạnh exe (app
+coi file cấu hình đó là dấu hiệu portable); muốn chuyển hẳn sang AppData
+thì đổi tên/xóa cả hai file rồi chạy lại. Cấu hình cũ `flameshot.ini`
+cạnh exe chỉ được chuyển sang `screenshot-plus.ini` một lần rồi đổi tên
+thành `flameshot.ini.migrated`, xóa cấu hình mới không làm cấu hình cũ
+sống lại.
 
 ## Sống chung với Zalo
 
@@ -82,8 +91,14 @@ Chưa mua chứng thư nào.
 
 ## Build Windows
 
-GitHub Actions workflow `Screenshot+ Windows` build bằng MSVC/Qt 6 như
-upstream và tạo artifact portable ZIP + installer MSI chưa ký.
+GitHub Actions workflow `Screenshot+ Windows`
+(`.github/workflows/screenshot-plus-windows.yml`) build bằng MSVC/Qt 6,
+chạy unit test (`ctest`) và tạo artifact portable ZIP (exe,
+`portable.ini`, DLL, `LICENSE`, `README.md` ở gốc ZIP) + installer MSI
+chưa ký. Lưu ý: workflow cũ `Windows-pack.yml` của upstream vẫn còn
+trong fork và cần tắt/sửa trên GitHub; đẩy file workflow qua ứng dụng
+Muse bị GitHub chặn quyền workflow, nên file workflow mới phải đưa lên
+GitHub bằng tay/Chrome. Chưa có run xanh thật thì chưa tuyên bố CI đạt.
 
 Build thủ công (Windows, Qt 6, Visual Studio 2022):
 

@@ -19,13 +19,13 @@ History::History()
 #ifdef Q_OS_WIN
     else {
         m_historyPath =
-          QDir::homePath() + "/AppData/Roaming/flameshot/history/";
+          QDir::homePath() + "/AppData/Roaming/ScreenshotPlus/history/";
     }
 #else
     else {
         QString cachepath = QProcessEnvironment::systemEnvironment().value(
           "XDG_CACHE_HOME", QDir::homePath() + "/.cache");
-        m_historyPath = cachepath + "/flameshot/history/";
+        m_historyPath = cachepath + "/screenshot-plus/history/";
     }
 #endif
 

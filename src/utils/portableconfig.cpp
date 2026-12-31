@@ -72,9 +72,14 @@ QString configFilePath(const QString& directoryPath, bool compiledPortable)
     if (!QFileInfo(configPath).isFile()) {
         // Previous portable builds stored flameshot.ini beside the exe.
         const QString legacyPath = dir + QStringLiteral("/flameshot.ini");
-        if (QFileInfo(legacyPath).isFile() &&
-            !QFile::copy(legacyPath, configPath)) {
-            return legacyPath;
+        if (QFileInfo(legacyPath).isFile()) {
+            if (!QFile::copy(legacyPath, configPath)) {
+                return legacyPath;
+            }
+            // Migrate once only: park the legacy file so deleting
+            // screenshot-plus.ini later does not resurrect old settings.
+            QFile::rename(legacyPath,
+                          legacyPath + QStringLiteral(".migrated"));
         }
     }
     return configPath;

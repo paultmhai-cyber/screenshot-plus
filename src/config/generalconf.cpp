@@ -9,7 +9,6 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QGroupBox>
-#include <QImageWriter>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -23,7 +22,6 @@
 
 GeneralConf::GeneralConf(QWidget* parent)
   : QWidget(parent)
-  , m_historyConfirmationToDelete(nullptr)
   , m_undoLimit(nullptr)
 {
     m_layout = new QVBoxLayout(this);
@@ -32,6 +30,21 @@ GeneralConf::GeneralConf(QWidget* parent)
     // Scroll area adapts the size of the content on small screens.
     // It must be initialized before the checkboxes.
     initScrollArea();
+
+    // Screenshot+: tell the user where settings actually live.
+    {
+        const bool portable = ConfigHandler::portableMode();
+        auto* status = new QLabel(
+          portable ? tr("Portable mode: settings are stored beside the "
+                        "executable (%1).")
+                       .arg(ConfigHandler().configFilePath())
+                   : tr("Installed mode: settings are stored per user "
+                        "(%1).")
+                       .arg(ConfigHandler().configFilePath()),
+          this);
+        status->setWordWrap(true);
+        m_scrollAreaLayout->addWidget(status);
+    }
 
     initAutostart();
     initAutoCloseIdleDaemon();
@@ -63,13 +76,6 @@ GeneralConf::GeneralConf(QWidget* parent)
 #if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
     initUseX11LegacyScreenshot();
 #endif
-#ifdef ENABLE_IMGUR
-    initCopyAndCloseAfterUpload();
-    initUploadWithoutConfirmation();
-    initHistoryConfirmationToDelete();
-    initUploadHistoryMax();
-    initUploadClientSecret();
-#endif
     initPredefinedColorPaletteLarge();
     initShowSelectionGeometry();
 
@@ -96,16 +102,8 @@ void GeneralConf::_updateComponents(bool allowEmptySavePath)
     m_saveAfterCopy->setChecked(config.saveAfterCopy());
     m_copyPathAfterSave->setChecked(config.copyPathAfterSave());
     m_antialiasingPinZoom->setChecked(config.antialiasingPinZoom());
-    m_useJpgForClipboard->setChecked(config.useJpgForClipboard());
+    m_useJpgForClipboard->setChecked(false); // PNG-only clipboard
     m_copyOnDoubleClick->setChecked(config.copyOnDoubleClick());
-#ifdef ENABLE_IMGUR
-    m_uploadWithoutConfirmation->setChecked(config.uploadWithoutConfirmation());
-    m_copyURLAfterUpload->setChecked(config.copyURLAfterUpload());
-    m_historyConfirmationToDelete->setChecked(
-      config.historyConfirmationToDelete());
-
-    m_uploadHistoryMax->setValue(config.uploadHistoryMax());
-#endif
 #if !defined(DISABLE_UPDATE_CHECKER)
     m_checkForUpdates->setChecked(config.checkForUpdates());
 #endif
@@ -347,20 +345,6 @@ void GeneralConf::initShowTrayIcon()
     });
 }
 
-void GeneralConf::initHistoryConfirmationToDelete()
-{
-    m_historyConfirmationToDelete = new QCheckBox(
-      tr("Confirmation required to delete screenshot from the latest uploads"),
-      this);
-    m_historyConfirmationToDelete->setToolTip(
-      tr("Ask for confirmation to delete screenshot from the latest uploads"));
-    m_scrollAreaLayout->addWidget(m_historyConfirmationToDelete);
-
-    connect(m_historyConfirmationToDelete,
-            &QCheckBox::clicked,
-            this,
-            &GeneralConf::historyConfirmationToDelete);
-}
 
 void GeneralConf::initConfigButtons()
 {
@@ -499,17 +483,6 @@ void GeneralConf::initCopyOnDoubleClick()
     });
 }
 
-void GeneralConf::initCopyAndCloseAfterUpload()
-{
-    m_copyURLAfterUpload = new QCheckBox(tr("Copy URL after upload"), this);
-    m_copyURLAfterUpload->setToolTip(
-      tr("Copy URL after uploading was successful"));
-    m_scrollAreaLayout->addWidget(m_copyURLAfterUpload);
-
-    connect(m_copyURLAfterUpload, &QCheckBox::clicked, this, [](bool checked) {
-        ConfigHandler().setCopyURLAfterUpload(checked);
-    });
-}
 
 void GeneralConf::initSaveAfterCopy()
 {
@@ -555,88 +528,27 @@ void GeneralConf::initSaveAfterCopy()
     vboxLayout->addLayout(pathLayout);
     vboxLayout->addWidget(m_screenshotPathFixedCheck);
 
+    // Screenshot+ saves PNG only: the extension is locked to png and the
+    // picker is hidden, so a legacy jpg/jpeg choice cannot come back.
+    // (ConfigHandler::migrateLegacyOptions rewrites the stored value.)
+    ConfigHandler().setSaveAsFileExtension(QStringLiteral("png"));
     auto* extensionLayout = new QHBoxLayout();
-
-    extensionLayout->addWidget(
-      new QLabel(tr("Preferred save file extension:")));
+    auto* extensionLabel = new QLabel(tr("Save file extension: png"), this);
+    extensionLabel->setVisible(false);
+    extensionLayout->addWidget(extensionLabel);
     m_setSaveAsFileExtension = new QComboBox(this);
-
-    QStringList imageFormatList;
-    for (const auto& mimeType : QImageWriter::supportedImageFormats())
-        imageFormatList.append(mimeType);
-
-    m_setSaveAsFileExtension->addItems(imageFormatList);
-
-    int currentIndex =
-      m_setSaveAsFileExtension->findText(ConfigHandler().saveAsFileExtension());
-    m_setSaveAsFileExtension->setCurrentIndex(currentIndex);
-
-    connect(m_setSaveAsFileExtension,
-            &QComboBox::currentTextChanged,
-            this,
-            &GeneralConf::setSaveAsFileExtension);
-
+    m_setSaveAsFileExtension->addItem(QStringLiteral("png"));
+    m_setSaveAsFileExtension->setCurrentIndex(0);
+    m_setSaveAsFileExtension->setEnabled(false);
+    m_setSaveAsFileExtension->setVisible(false);
     extensionLayout->addWidget(m_setSaveAsFileExtension);
     vboxLayout->addLayout(extensionLayout);
 }
 
-void GeneralConf::historyConfirmationToDelete(bool checked)
-{
-    ConfigHandler().setHistoryConfirmationToDelete(checked);
-}
 
-void GeneralConf::initUploadHistoryMax()
-{
-    auto* box = new QGroupBox(tr("Latest Uploads Max Size"));
-    box->setFlat(true);
-    m_layout->addWidget(box);
 
-    auto* vboxLayout = new QVBoxLayout();
-    box->setLayout(vboxLayout);
 
-    m_uploadHistoryMax = new QSpinBox(this);
-    m_uploadHistoryMax->setMaximum(50);
-    QString foreground = this->palette().windowText().color().name();
-    m_uploadHistoryMax->setStyleSheet(
-      QStringLiteral("color: %1").arg(foreground));
 
-    connect(m_uploadHistoryMax,
-            static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged),
-            this,
-            &GeneralConf::uploadHistoryMaxChanged);
-    vboxLayout->addWidget(m_uploadHistoryMax);
-}
-
-void GeneralConf::initUploadClientSecret()
-{
-    auto* box = new QGroupBox(tr("Imgur Application Client ID"));
-    box->setFlat(true);
-    m_layout->addWidget(box);
-
-    auto* vboxLayout = new QVBoxLayout();
-    box->setLayout(vboxLayout);
-
-    m_uploadClientKey = new QLineEdit(this);
-    QString foreground = this->palette().windowText().color().name();
-    m_uploadClientKey->setStyleSheet(
-      QStringLiteral("color: %1").arg(foreground));
-    m_uploadClientKey->setText(ConfigHandler().uploadClientSecret());
-    connect(m_uploadClientKey,
-            &QLineEdit::editingFinished,
-            this,
-            &GeneralConf::uploadClientKeyEdited);
-    vboxLayout->addWidget(m_uploadClientKey);
-}
-
-void GeneralConf::uploadClientKeyEdited()
-{
-    ConfigHandler().setUploadClientSecret(m_uploadClientKey->text());
-}
-
-void GeneralConf::uploadHistoryMaxChanged(int max)
-{
-    ConfigHandler().setUploadHistoryMax(max);
-}
 
 void GeneralConf::initUndoLimit()
 {
@@ -668,21 +580,14 @@ void GeneralConf::undoLimit(int limit)
 
 void GeneralConf::initUseJpgForClipboard()
 {
+    // Screenshot+: the clipboard always carries PNG. The legacy JPG
+    // option is forced off and hidden on every platform.
     m_useJpgForClipboard =
       new QCheckBox(tr("Use JPG format for clipboard (PNG default)"), this);
-
-#ifdef Q_OS_WIN
     ConfigHandler().setUseJpgForClipboard(false);
+    m_useJpgForClipboard->setChecked(false);
+    m_useJpgForClipboard->setEnabled(false);
     m_useJpgForClipboard->setVisible(false);
-#else
-    m_useJpgForClipboard->setToolTip(
-      tr("Use lossy JPG format for clipboard (lossless PNG default)"));
-    connect(m_useJpgForClipboard,
-            &QCheckBox::clicked,
-            this,
-            &GeneralConf::useJpgForClipboardChanged);
-#endif
-
     m_scrollAreaLayout->addWidget(m_useJpgForClipboard);
 }
 
@@ -725,18 +630,6 @@ void GeneralConf::initAntialiasingPinZoom()
     });
 }
 
-void GeneralConf::initUploadWithoutConfirmation()
-{
-    m_uploadWithoutConfirmation =
-      new QCheckBox(tr("Upload image without confirmation"), this);
-    m_uploadWithoutConfirmation->setToolTip(
-      tr("Upload image without confirmation"));
-    m_scrollAreaLayout->addWidget(m_uploadWithoutConfirmation);
-    connect(
-      m_uploadWithoutConfirmation, &QCheckBox::clicked, this, [](bool checked) {
-          ConfigHandler().setUploadWithoutConfirmation(checked);
-      });
-}
 
 const QString GeneralConf::chooseFolder(const QString& pathDefault)
 {
@@ -852,14 +745,16 @@ void GeneralConf::initJpegQuality()
     m_jpegQuality->setToolTip(tr("Quality range of 0-100; Higher number is "
                                  "better quality and larger file size"));
     m_jpegQuality->setValue(quality);
+    // Screenshot+ is PNG-only, so JPEG quality has no effect: lock and
+    // hide the control instead of offering a dead setting.
+    m_jpegQuality->setEnabled(false);
+    m_jpegQuality->setVisible(false);
+    auto* jpegQualityLabel = new QLabel(tr("JPEG Quality"), this);
+    jpegQualityLabel->setVisible(false);
     tobox->addWidget(m_jpegQuality);
-    tobox->addWidget(new QLabel(tr("JPEG Quality")));
+    tobox->addWidget(jpegQualityLabel);
 
     m_scrollAreaLayout->addLayout(tobox);
-    connect(m_jpegQuality,
-            static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged),
-            this,
-            &GeneralConf::setJpegQuality);
 }
 
 void GeneralConf::initReverseArrow()
@@ -922,14 +817,16 @@ void GeneralConf::togglePathFixed()
     ConfigHandler().setSavePathFixed(m_screenshotPathFixedCheck->isChecked());
 }
 
-void GeneralConf::setSaveAsFileExtension(const QString& extension)
+void GeneralConf::setSaveAsFileExtension(const QString&)
 {
-    ConfigHandler().setSaveAsFileExtension(extension);
+    // Locked: Screenshot+ saves PNG only.
+    ConfigHandler().setSaveAsFileExtension(QStringLiteral("png"));
 }
 
-void GeneralConf::useJpgForClipboardChanged(bool checked)
+void GeneralConf::useJpgForClipboardChanged(bool)
 {
-    ConfigHandler().setUseJpgForClipboard(checked);
+    // Locked: the clipboard always carries PNG.
+    ConfigHandler().setUseJpgForClipboard(false);
 }
 
 void GeneralConf::setReverseArrow(bool checked)

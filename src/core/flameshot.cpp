@@ -73,12 +73,6 @@ void raiseAboveMenuBar(QWidget* widget)
 #include "widgets/capturelauncher.h"
 #include "widgets/infowindow.h"
 
-#ifdef ENABLE_IMGUR
-#include "tools/imgupload/imguploadermanager.h"
-#include "tools/imgupload/storages/imguploaderbase.h"
-#include "widgets/imguploaddialog.h"
-#include "widgets/uploadhistory.h"
-#endif
 
 #include <QApplication>
 #include <QBuffer>
@@ -101,9 +95,6 @@ Flameshot::Flameshot()
   , m_captureWindow(nullptr)
 #if (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
   , m_HotkeyScreenshotCapture(nullptr)
-#endif
-#if (defined(Q_OS_MACOS) && ENABLE_IMGUR)
-  , m_HotkeyScreenshotHistory(nullptr)
 #endif
 {
     QString StyleSheet = CaptureButton::globalStyleSheet();
@@ -134,7 +125,9 @@ Flameshot::Flameshot()
                      &ConfigHandler::fileChanged,
                      this,
                      &Flameshot::evaluateGlobalHotkey);
-    m_zaloPollTimer->start();
+    // The poll timer is started/stopped by evaluateGlobalHotkey() itself:
+    // it only runs while the hotkey conflicts with Zalo (process scan
+    // needed) or while registration is failing and worth retrying.
     QTimer::singleShot(0, this, &Flameshot::evaluateGlobalHotkey);
 #elif defined(Q_OS_MACOS)
     m_HotkeyScreenshotCapture = new QHotkey(
@@ -143,14 +136,6 @@ Flameshot::Flameshot()
                      &QHotkey::activated,
                      qApp,
                      [this]() { gui(); });
-#endif
-#if (defined(Q_OS_MACOS) && ENABLE_IMGUR)
-    m_HotkeyScreenshotHistory = new QHotkey(
-      QKeySequence(ConfigHandler().shortcut("SCREENSHOT_HISTORY")), true, this);
-    QObject::connect(m_HotkeyScreenshotHistory,
-                     &QHotkey::activated,
-                     qApp,
-                     [this]() { history(); });
 #endif
 }
 
@@ -170,45 +155,175 @@ void Flameshot::evaluateGlobalHotkey()
         return;
     }
     const QString shortcut = ConfigHandler().shortcut("TAKE_SCREENSHOT");
-    if (m_HotkeyScreenshotCapture->shortcut() != QKeySequence(shortcut)) {
-        m_HotkeyScreenshotCapture->setShortcut(QKeySequence(shortcut), false);
-        m_warnedTakenShortcut.clear();
+    const QKeySequence sequence(shortcut);
+    const bool conflictsWithZalo = shortcutConflictsWithZalo(shortcut);
+    if (!conflictsWithZalo) {
+        // A later change back to a Zalo key must warn again.
+        m_warnedForThisZaloRun = false;
     }
-    if (shortcut.isEmpty()) {
-        m_HotkeyScreenshotCapture->setRegistered(false);
+    const auto setPolling = [this](bool needed) {
+        if (needed && !m_zaloPollTimer->isActive()) {
+            m_zaloPollTimer->start();
+        } else if (!needed && m_zaloPollTimer->isActive()) {
+            m_zaloPollTimer->stop();
+        }
+    };
+    // Unregister, checking the real result. QHotkey::setRegistered(false)
+    // can return false while isRegistered() is already false (its Windows
+    // UnregisterHotKey failed after internal removal); only a hotkey that
+    // is still registered afterwards is a hard failure.
+    const auto unregisterHotkey = [this]() {
+        if (!m_HotkeyScreenshotCapture->isRegistered()) {
+            return true;
+        }
+        const bool ok = m_HotkeyScreenshotCapture->setRegistered(false);
+        if (!ok && !m_HotkeyScreenshotCapture->isRegistered()) {
+            qWarning() << "Screenshot+: QHotkey unregister reported failure"
+                          " for"
+                       << m_HotkeyScreenshotCapture->shortcut().toString()
+                       << "but the hotkey is no longer registered";
+        }
+        return !m_HotkeyScreenshotCapture->isRegistered();
+    };
+
+    // A hand-edited config must never register e.g. a bare "S" globally.
+    if (validateGlobalShortcut(shortcut) != GlobalShortcutError::None) {
+        unregisterHotkey();
         setHotkeyYielded(false);
+        setPolling(false);
+        if (m_warnedInvalidShortcut != shortcut && !m_hotkeyDialogOpen) {
+            m_warnedInvalidShortcut = shortcut;
+            QTimer::singleShot(0, this, [this, shortcut]() {
+                warnHotkeyFailure(
+                  tr("Screenshot+ — phím tắt không hợp lệ"),
+                  tr("Phím tắt toàn cục \"%1\" không dùng được: phím toàn "
+                     "cục phải có Ctrl, Alt hoặc Meta (riêng F1–F12 được "
+                     "đứng một mình), không được là một phím chữ/số đơn "
+                     "lẻ. Screenshot+ chưa đăng ký phím này; hãy đổi phím "
+                     "trong Cài đặt → Phím tắt, hoặc chụp bằng biểu tượng "
+                     "Screenshot+ ở khay hệ thống.")
+                    .arg(shortcut));
+            });
+        }
+        return;
+    }
+    m_warnedInvalidShortcut.clear();
+
+    if (shortcut.isEmpty()) {
+        unregisterHotkey();
+        setHotkeyYielded(false);
+        setPolling(false);
         return;
     }
 
-    const ZaloState zalo = detectZaloState();
-    if (zalo == ZaloState::NotRunning) {
-        m_warnedForThisZaloRun = false;
+    // Apply a changed shortcut immediately. QHotkey::setShortcut() with
+    // autoRegister=false returns false and keeps the old key while the
+    // hotkey is registered, so unregister first and check every return.
+    if (m_HotkeyScreenshotCapture->shortcut() != sequence) {
+        m_warnedTakenShortcut.clear();
+        const QString previous =
+          m_HotkeyScreenshotCapture->shortcut().toString();
+        if (!unregisterHotkey()) {
+            setPolling(conflictsWithZalo);
+            if (m_warnedApplyFailureShortcut != shortcut &&
+                !m_hotkeyDialogOpen) {
+                m_warnedApplyFailureShortcut = shortcut;
+                QTimer::singleShot(0, this, [this, previous, shortcut]() {
+                    warnHotkeyFailure(
+                      tr("Screenshot+ — không đổi được phím tắt"),
+                      tr("Không gỡ đăng ký được phím cũ %1 nên chưa đổi "
+                         "sang %2 được. Phím cũ vẫn đang hoạt động; hãy thử "
+                         "đổi lại trong Cài đặt → Phím tắt.")
+                        .arg(previous, shortcut));
+                });
+            }
+            return;
+        }
+        if (!m_HotkeyScreenshotCapture->setShortcut(sequence, false)) {
+            // QHotkey clears the key when it cannot map it natively, so
+            // no global hotkey is active now; say so instead of silently
+            // keeping a dead setting.
+            setHotkeyYielded(false);
+            setPolling(false);
+            if (m_warnedApplyFailureShortcut != shortcut &&
+                !m_hotkeyDialogOpen) {
+                m_warnedApplyFailureShortcut = shortcut;
+                QTimer::singleShot(0, this, [this, shortcut]() {
+                    warnHotkeyFailure(
+                      tr("Screenshot+ — không đổi được phím tắt"),
+                      tr("Không áp dụng được phím tắt %1 (phím này không "
+                         "đăng ký được ở cấp hệ thống) nên hiện không có "
+                         "phím tắt toàn cục nào đang hoạt động. Hãy chọn "
+                         "phím khác trong Cài đặt → Phím tắt, hoặc chụp "
+                         "bằng biểu tượng Screenshot+ ở khay hệ thống.")
+                        .arg(shortcut));
+                });
+            }
+            return;
+        }
+        m_warnedApplyFailureShortcut.clear();
     }
-    const bool mustYield =
-      shortcutConflictsWithZalo(shortcut) &&
-      (zalo == ZaloState::RunningLikelyLoggedIn ||
-       zalo == ZaloState::RunningUnknown);
+
+    // Zalo guard: scan processes ONLY when the hotkey duplicates Zalo's.
+    bool mustYield = false;
+    if (conflictsWithZalo) {
+        const ZaloState zalo = detectZaloState();
+        if (zalo == ZaloState::NotRunning) {
+            m_warnedForThisZaloRun = false;
+        }
+        mustYield = zalo == ZaloState::RunningLikelyLoggedIn ||
+                    zalo == ZaloState::RunningUnknown;
+    }
     if (mustYield) {
         // Yield to Zalo; never hook or block its hotkey.
-        m_HotkeyScreenshotCapture->setRegistered(false);
-        setHotkeyYielded(true);
-        if (!m_warnedForThisZaloRun && !m_hotkeyDialogOpen) {
-            m_warnedForThisZaloRun = true;
-            QTimer::singleShot(0, this, &Flameshot::warnZaloConflict);
+        const bool yielded = unregisterHotkey();
+        setHotkeyYielded(yielded);
+        setPolling(true);
+        if (!yielded) {
+            if (m_warnedApplyFailureShortcut != shortcut &&
+                !m_hotkeyDialogOpen) {
+                m_warnedApplyFailureShortcut = shortcut;
+                QTimer::singleShot(0, this, [this, shortcut]() {
+                    warnHotkeyFailure(
+                      tr("Screenshot+ — không nhường được phím cho Zalo"),
+                      tr("Zalo đang chạy nhưng Screenshot+ không gỡ đăng "
+                         "ký được phím %1, nên phím này có thể vẫn mở "
+                         "Screenshot+ thay vì Zalo. Hãy đổi phím trong Cài "
+                         "đặt → Phím tắt (ví dụ Ctrl+Alt+X).")
+                        .arg(shortcut));
+                });
+            }
+        } else {
+            m_warnedApplyFailureShortcut.clear();
+            if (!m_warnedForThisZaloRun && !m_hotkeyDialogOpen) {
+                m_warnedForThisZaloRun = true;
+                QTimer::singleShot(0, this, &Flameshot::warnZaloConflict);
+            }
         }
         return;
     }
 
     setHotkeyYielded(false);
-    if (!m_HotkeyScreenshotCapture->isRegistered()) {
-        m_HotkeyScreenshotCapture->setRegistered(true);
+    bool registered = m_HotkeyScreenshotCapture->isRegistered();
+    if (!registered) {
+        const bool ok = m_HotkeyScreenshotCapture->setRegistered(true);
+        registered = m_HotkeyScreenshotCapture->isRegistered();
+        if (!ok || !registered) {
+            if (m_warnedTakenShortcut != shortcut && !m_hotkeyDialogOpen) {
+                m_warnedTakenShortcut = shortcut;
+                QTimer::singleShot(
+                  0, this, [this, shortcut]() { warnHotkeyTaken(shortcut); });
+            }
+        }
     }
-    if (!m_HotkeyScreenshotCapture->isRegistered() &&
-        m_warnedTakenShortcut != shortcut && !m_hotkeyDialogOpen) {
-        m_warnedTakenShortcut = shortcut;
-        QTimer::singleShot(
-          0, this, [this, shortcut]() { warnHotkeyTaken(shortcut); });
+    if (registered) {
+        m_warnedTakenShortcut.clear();
+        m_warnedApplyFailureShortcut.clear();
     }
+    // Poll only while relevant: watching for Zalo starting/stopping when
+    // the key conflicts, or retrying a failed registration. A registered
+    // non-conflicting hotkey needs no polling and no process scan.
+    setPolling(conflictsWithZalo || !registered);
 }
 
 void Flameshot::warnZaloConflict()
@@ -226,24 +341,40 @@ void Flameshot::warnZaloConflict()
       box.addButton(tr("Đổi sang Ctrl+Alt+X"), QMessageBox::AcceptRole);
     box.addButton(tr("Để sau"), QMessageBox::RejectRole);
     box.exec();
+    const bool change = box.clickedButton() == changeButton;
     m_hotkeyDialogOpen = false;
-    if (box.clickedButton() == changeButton) {
-        ConfigHandler().setShortcut("TAKE_SCREENSHOT",
-                                    QStringLiteral("Ctrl+Alt+X"));
-        evaluateGlobalHotkey();
+    if (!change) {
+        return;
     }
+    if (!ConfigHandler().setShortcut("TAKE_SCREENSHOT",
+                                     QStringLiteral("Ctrl+Alt+X"))) {
+        warnHotkeyFailure(
+          tr("Screenshot+ — không đổi được phím tắt"),
+          tr("Không lưu được phím Ctrl+Alt+X (có thể phím này đang trùng "
+             "một phím tắt khác đã lưu, hoặc file cấu hình đang lỗi) nên "
+             "phím chụp vẫn giữ nguyên và vẫn nhường cho Zalo. Hãy kiểm "
+             "tra Cài đặt → Phím tắt."));
+        return;
+    }
+    // Apply right away; a registration failure (key held by another app)
+    // is reported by evaluateGlobalHotkey() itself.
+    evaluateGlobalHotkey();
 }
 
 void Flameshot::warnHotkeyTaken(const QString& shortcut)
 {
-    m_hotkeyDialogOpen = true;
-    QMessageBox::warning(
-      nullptr,
+    warnHotkeyFailure(
       tr("Screenshot+ — phím tắt đang bị giữ"),
       tr("Không đăng ký được phím tắt %1 vì ứng dụng khác đang giữ phím "
          "này. Hãy đổi phím trong Cài đặt → Phím tắt, hoặc chụp bằng biểu "
          "tượng Screenshot+ ở khay hệ thống.")
         .arg(shortcut));
+}
+
+void Flameshot::warnHotkeyFailure(const QString& title, const QString& text)
+{
+    m_hotkeyDialogOpen = true;
+    QMessageBox::warning(nullptr, title, text);
     m_hotkeyDialogOpen = false;
 }
 #endif
@@ -469,31 +600,6 @@ void Flameshot::info()
     }
 }
 
-#ifdef ENABLE_IMGUR
-void Flameshot::history()
-{
-    static UploadHistory* historyWidget = nullptr;
-    if (historyWidget == nullptr) {
-        historyWidget = new UploadHistory;
-        historyWidget->loadHistory();
-        connect(historyWidget, &QObject::destroyed, this, []() {
-            historyWidget = nullptr;
-        });
-    }
-
-    historyWidget->show();
-    // Call show() first, otherwise the correct geometry cannot be fetched
-    // for centering the window on the screen
-    QRect position = historyWidget->frameGeometry();
-    QScreen* currentScreen = QGuiAppCurrentScreen().currentScreen();
-    position.moveCenter(currentScreen->availableGeometry().center());
-    historyWidget->move(position.topLeft());
-
-#if defined(Q_OS_MACOS)
-    showDockIcon(historyWidget);
-#endif
-}
-#endif
 
 #if defined(Q_OS_MACOS)
 void Flameshot::onWindowVisibilityChanged(QWindow::Visibility newVisibility)
@@ -663,32 +769,6 @@ void Flameshot::exportCapture(const QPixmap& capture,
         }
     }
 
-#ifdef ENABLE_IMGUR
-    if (tasks & CR::UPLOAD) {
-        if (!ConfigHandler().uploadWithoutConfirmation()) {
-            auto* dialog = new ImgUploadDialog();
-            if (dialog->exec() == QDialog::Rejected) {
-                return;
-            }
-        }
-
-        ImgUploaderBase* widget = ImgUploaderManager().uploader(capture);
-        widget->show();
-        widget->activateWindow();
-        // NOTE: lambda can't capture 'this' because it might be destroyed later
-        CR::ExportTask tasks = tasks;
-        QObject::connect(
-          widget, &ImgUploaderBase::uploadOk, [=, this](const QUrl& url) {
-              if (ConfigHandler().copyURLAfterUpload()) {
-                  if (!(tasks & CR::COPY)) {
-                      FlameshotDaemon::copyToClipboard(
-                        url.toString(), tr("URL copied to clipboard."));
-                  }
-                  widget->showPostUploadDialog();
-              }
-          });
-    }
-#endif
 
     if (!(tasks & CR::UPLOAD)) {
         emit captureTaken(capture);

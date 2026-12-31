@@ -9,9 +9,6 @@
 #include "tools/copy/copytool.h"
 #include "tools/copysave/copysavetool.h"
 #include "tools/exit/exittool.h"
-#ifdef ENABLE_IMGUR
-#include "tools/imgupload/imguploadertool.h"
-#endif
 #include "tools/invert/inverttool.h"
 #include "tools/launcher/applaunchertool.h"
 #include "tools/line/linetool.h"
@@ -53,9 +50,6 @@ CaptureTool* ToolFactory::CreateTool(CaptureTool::Type t, QObject* parent)
         if_TYPE_return_TOOL(TYPE_SAVE, SaveTool);
         if_TYPE_return_TOOL(TYPE_COPYSAVE, CopySaveTool);
         if_TYPE_return_TOOL(TYPE_EXIT, ExitTool);
-#ifdef ENABLE_IMGUR
-        if_TYPE_return_TOOL(TYPE_IMAGEUPLOADER, ImgUploaderTool);
-#endif
 #if !defined(Q_OS_MACOS)
         if_TYPE_return_TOOL(TYPE_OPEN_APP, AppLauncher);
 #endif
