@@ -60,3 +60,19 @@ add_executable(tst_dragrouting
 target_include_directories(tst_dragrouting PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(tst_dragrouting PRIVATE Qt6::Core Qt6::Test)
 add_test(NAME dragrouting COMMAND tst_dragrouting)
+
+# Screenshot+: keeping annotations inside the capture selection.
+add_executable(tst_selectionclamp
+  tst_selectionclamp.cpp
+)
+target_include_directories(tst_selectionclamp PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_selectionclamp PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME selectionclamp COMMAND tst_selectionclamp)
+
+# Screenshot+: pending object-edit / undo-push decisions.
+add_executable(tst_undopending
+  tst_undopending.cpp
+)
+target_include_directories(tst_undopending PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_undopending PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME undopending COMMAND tst_undopending)

@@ -11,6 +11,7 @@
 #include <QImage>
 #include <QPainter>
 #include <array>
+#include <cmath>
 #include <random>
 
 PixelateTool::PixelateTool(QObject* parent)
@@ -67,19 +68,50 @@ void PixelateTool::process(QPainter& painter, const QPixmap& pixmap)
     bool useInsecurePixelate = ConfigHandler().insecurePixelate();
 
     QRect selection = boundingRect().intersected(pixmap.rect());
-    auto pixelRatio = pixmap.devicePixelRatio();
-    QRect selectionScaled = QRect(selection.topLeft() * pixelRatio,
-                                  selection.bottomRight() * pixelRatio);
+    if (pixmap.isNull() || selection.isEmpty()) {
+        return;
+    }
+    const auto pixelRatio = pixmap.devicePixelRatio();
+    // Scale origin and size separately: QRect(topLeft, bottomRight) is
+    // inclusive, so scaling both corners undercounts the size by
+    // (pixelRatio - 1) px and the scaled rect's bottom/right edge lands
+    // inside the covered area -- fringe sampling then reads covered
+    // pixels. Clamp to the pixmap so copy/fringe rects stay in bounds.
+    // Floor the origin, ceil the far edge: the scaled rect must
+    // cover every device pixel the logical selection touches, at
+    // any DPR (125%/150% included). Rounding could leave the last
+    // device row/column outside the scaled rect, and the fringe
+    // sample below it would then read covered pixels.
+    const int scaledLeft =
+      static_cast<int>(std::floor(selection.x() * pixelRatio));
+    const int scaledTop =
+      static_cast<int>(std::floor(selection.y() * pixelRatio));
+    const int scaledRight = static_cast<int>(
+      std::ceil((selection.x() + selection.width()) * pixelRatio));
+    const int scaledBottom = static_cast<int>(
+      std::ceil((selection.y() + selection.height()) * pixelRatio));
+    QRect selectionScaled(scaledLeft,
+                          scaledTop,
+                          qMax(1, scaledRight - scaledLeft),
+                          qMax(1, scaledBottom - scaledTop));
+    selectionScaled = selectionScaled.intersected(pixmap.rect());
+    if (selectionScaled.isEmpty()) {
+        return;
+    }
 
     // Blur level stays on the old 1..8 scale even if a stored size
     // from the 1..30 stroke range (or an older config) reaches here:
     // beyond 8 the mosaic/noise only gets harsher, not clearer.
     const int level = qBound(1, size(), 8);
-    const auto width =
-      static_cast<int>(selection.width() * (0.5 / qMax(1, level + 1)));
-    const auto height =
-      static_cast<int>(selection.height() * (0.5 / qMax(1, level + 1)));
-    const auto effectSize = QSize(qMax(width, 1), qMax(height, 1));
+    // At least 1x1: a tiny selection must still produce a fully written
+    // effect image. Previously width/height could be 0 while effectSize
+    // was clamped to 1, so the fill loops below never ran and the
+    // uninitialised QImage (garbage colours) was scaled up and drawn.
+    const auto width = qMax(
+      1, static_cast<int>(selection.width() * (0.5 / qMax(1, level + 1))));
+    const auto height = qMax(
+      1, static_cast<int>(selection.height() * (0.5 / qMax(1, level + 1))));
+    const auto effectSize = QSize(width, height);
 
     if (useInsecurePixelate) {
         if (level <= 1) {
@@ -98,11 +130,13 @@ void PixelateTool::process(QPainter& painter, const QPixmap& pixmap)
 
         } else {
             auto pixmapPixelated = pixmap.copy(selectionScaled);
-            pixmapPixelated = pixmapPixelated.scaled(
-              effectSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-            pixmapPixelated =
-              pixmapPixelated.scaled(selection.width(), selection.height());
-            painter.drawImage(selection, pixmapPixelated.toImage());
+            if (!pixmapPixelated.isNull()) {
+                pixmapPixelated = pixmapPixelated.scaled(
+                  effectSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+                pixmapPixelated = pixmapPixelated.scaled(selection.width(),
+                                                         selection.height());
+                painter.drawImage(selection, pixmapPixelated.toImage());
+            }
         }
     } else {
         // the PRNG is only used for visual effects and NOT part of the security
@@ -117,47 +151,48 @@ void PixelateTool::process(QPainter& painter, const QPixmap& pixmap)
         // generating a monochromatic box when the fringe is monochromatic
         std::normal_distribution<float> noise(0, 0.1f);
 
-        QPoint const offset_top(0, selectionScaled.topLeft().y() == 0 ? 0 : -1);
-        QPoint const offset_bottom(0,
-                                   selectionScaled.bottomLeft().y() ==
-                                       pixmap.rect().bottomLeft().y()
-                                     ? 0
-                                     : 1);
-        QPoint const offset_left(selectionScaled.topLeft().x() == 0 ? 0 : -1,
-                                 0);
-        QPoint const offset_right(
-          selectionScaled.topRight().x() == pixmap.rect().topRight().x() ? 0
-                                                                         : 1,
-          0);
-
-        // only values from the fringe will be used to compute the
-        // pseudo-pixelation
-        std::array<QImage, 4> fringe = {
-            // top fringe
-            pixmap
-              .copy(QRect(selectionScaled.topLeft() + offset_top,
-                          selectionScaled.topRight() + offset_top))
-              .toImage(),
-            // bottom fringe
-            pixmap
-              .copy(QRect(selectionScaled.bottomLeft() + offset_bottom,
-                          selectionScaled.bottomRight() + offset_bottom))
-              .toImage(),
-            // left fringe
-            pixmap
-              .copy(QRect(selectionScaled.topLeft() + offset_left,
-                          selectionScaled.bottomLeft() + offset_left))
-              .toImage(),
-            // right fringe
-            pixmap
-              .copy(QRect(selectionScaled.topRight() + offset_right,
-                          selectionScaled.bottomRight() + offset_right))
-              .toImage()
+        // Only values from the fringe will be used to compute the
+        // pseudo-pixelation, and the fringe must lie strictly OUTSIDE the
+        // covered area. When the selection touches a pixmap edge there is
+        // no fringe on that side: leave it unavailable instead of stepping
+        // back inside the selection (the old offset-0 fallback sampled the
+        // covered pixels themselves, defeating the pseudo-pixelation).
+        // Order: top, bottom, left, right.
+        const std::array<QRect, 4> fringeRects = {
+            QRect(selectionScaled.left(),
+                  selectionScaled.top() - 1,
+                  selectionScaled.width(),
+                  1),
+            QRect(selectionScaled.left(),
+                  selectionScaled.bottom() + 1,
+                  selectionScaled.width(),
+                  1),
+            QRect(selectionScaled.left() - 1,
+                  selectionScaled.top(),
+                  1,
+                  selectionScaled.height()),
+            QRect(selectionScaled.right() + 1,
+                  selectionScaled.top(),
+                  1,
+                  selectionScaled.height())
         };
+        std::array<QImage, 4> fringe;
+        std::array<bool, 4> fringeAvailable = { false, false, false, false };
+        for (int i = 0; i < 4; ++i) {
+            if (pixmap.rect().contains(fringeRects[i])) {
+                fringe[i] = pixmap.copy(fringeRects[i]).toImage();
+                fringeAvailable[i] =
+                  !fringe[i].isNull() && fringe[i].width() > 0 &&
+                  fringe[i].height() > 0;
+            }
+        }
 
         // Image where the pseudo-pixelation is calculated.
-        // This will later be scaled to cover the selected area.
+        // This will later be scaled to cover the selected area. Filled
+        // first so no pixel can ever be uninitialised, whatever the loops
+        // below do.
         QImage pixelated = QImage(effectSize, QImage::Format_RGB32);
+        pixelated.fill(Qt::gray);
 
         // For every pixel of the effect, we consider four projections
         // to the fringe and sample a pixel from there.
@@ -173,7 +208,11 @@ void PixelateTool::process(QPainter& painter, const QPixmap& pixmap)
                 float const vertical = y / (float)height;
 
                 for (int i = 0; i < 4; ++i) {
-                    QColor const c = fringe[i].pixel(
+                    if (!fringeAvailable[i]) {
+                        samples[i] = { 0.5f, 0.5f, 0.5f };
+                        continue;
+                    }
+                    QColor const c = fringe[i].pixelColor(
                       std::clamp(
                         static_cast<int>(horizontal * fringe[i].width() +
                                          sampling_noise(prng)),
@@ -195,21 +234,42 @@ void PixelateTool::process(QPainter& painter, const QPixmap& pixmap)
 
                 float const weight_v = 1 - weight_h;
 
-                // compute the weighted sum of the vertical and horizontal
-                // interpolations
+                const bool hasHorizontal = fringeAvailable[2] ||
+                                           fringeAvailable[3];
+                const bool hasVertical = fringeAvailable[0] ||
+                                         fringeAvailable[1];
+
+                // Compute the weighted sum of the vertical and horizontal
+                // interpolations. A missing side falls back to the
+                // opposite fringe; a missing axis drops out entirely; with
+                // no fringe at all (selection covers the whole pixmap) the
+                // neutral grey above is kept -- never a covered pixel.
                 std::array<int, 3> rgb = { 0, 0, 0 };
                 for (int i = 0; i < 3; ++i) {
-                    float c =
-                      // horizontal interpolation
-                      weight_h * ((1 - horizontal) * samples[2][i] +
-                                  horizontal * samples[3][i])
-
-                      // vertical interpolation
-                      + weight_v * ((1 - vertical) * samples[0][i] +
-                                    vertical * samples[1][i])
-
-                      // additional noise
-                      + n;
+                    const float horizontalSample =
+                      fringeAvailable[2] && fringeAvailable[3]
+                        ? (1 - horizontal) * samples[2][i] +
+                            horizontal * samples[3][i]
+                        : (fringeAvailable[2] ? samples[2][i]
+                                              : samples[3][i]);
+                    const float verticalSample =
+                      fringeAvailable[0] && fringeAvailable[1]
+                        ? (1 - vertical) * samples[0][i] +
+                            vertical * samples[1][i]
+                        : (fringeAvailable[0] ? samples[0][i]
+                                              : samples[1][i]);
+                    float c;
+                    if (hasHorizontal && hasVertical) {
+                        c = weight_h * horizontalSample +
+                            weight_v * verticalSample;
+                    } else if (hasHorizontal) {
+                        c = horizontalSample;
+                    } else if (hasVertical) {
+                        c = verticalSample;
+                    } else {
+                        c = 0.5f;
+                    }
+                    c += n;
 
                     rgb[i] = static_cast<int>(0xff * c);
                     rgb[i] = std::clamp(rgb[i], 0, 0xff);

@@ -243,9 +243,10 @@ QWidget* ButtonHandler::makeBarBackdrop(QWidget* parent)
     bar->setStyleSheet(QStringLiteral(
       "QWidget#captureBar { background-color: #1A1A1A;"
       " border: 1px solid rgba(255, 255, 255, 26); border-radius: 8px; }"));
-    // Clicks pass through to the capture area; the buttons above the
-    // backdrop take their own clicks.
-    bar->setAttribute(Qt::WA_TransparentForMouseEvents);
+    // The backdrop swallows clicks in the gaps between buttons, so
+    // a press on the black bar never falls through to the capture
+    // area (which would start drawing/selection under the bar).
+    bar->setAttribute(Qt::WA_NoMousePropagation);
     auto* shadow = new QGraphicsDropShadowEffect(bar);
     shadow->setBlurRadius(16);
     shadow->setOffset(0, 2);

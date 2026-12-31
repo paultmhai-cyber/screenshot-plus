@@ -60,7 +60,8 @@ public:
     ~CaptureWidget();
 
     QPixmap pixmap();
-    void setCaptureToolObjects(const CaptureToolObjects& captureToolObjects);
+    void setCaptureToolObjects(const CaptureToolObjects& captureToolObjects,
+                               const QRect& selectionGeometry = QRect());
 #if !defined(DISABLE_UPDATE_CHECKER)
     void showAppUpdateNotification(const QString& appLatestVersion,
                                    const QString& appLatestUrl);
@@ -146,7 +147,16 @@ protected:
     void closeEvent(QCloseEvent* event) override;
 
 private:
-    void pushObjectsStateToUndoStack();
+    void pushObjectsStateToUndoStack(bool allowEmptyBackup = false);
+    // Flush a pending colour/size edit of the selected object as its
+    // own undo step, before another operation overwrites the shared
+    // backup or undo/redo runs.
+    void flushPendingObjectEdit();
+    // Slider-scale size <-> stored object size (Highlight objects
+    // store slider+14; the slider must show/edit the slider scale).
+    int displaySizeForObject(CaptureTool* tool) const;
+    int objectSizeFromDisplay(CaptureTool* tool, int displaySize) const;
+    void clampAllObjectsIntoSelection();
     void releaseActiveTool();
     void uncheckActiveTool();
     int selectToolItemAtPos(const QPoint& pos);
@@ -178,6 +188,14 @@ private:
     void refreshPenPanel();
     void placePanelBesideBars(QWidget* panel);
     void startOcr();
+    // Hide every floating panel except @p keep (colour / Hình / Bút /
+    // OCR never stack on top of each other).
+    void hidePanelsExcept(QWidget* keep);
+    // Annotations may only live inside the capture selection: the
+    // outside is not part of the exported image.
+    QRect selectionRect() const;
+    QPoint clampToSelection(const QPoint& pos) const;
+    void clampObjectIntoSelection(CaptureTool* tool);
     void showOcrPanel(const QString& title,
                       const QString& body,
                       bool canCopy);
@@ -208,6 +226,9 @@ private:
                                   const char* slot);
 
     void setToolSize(int size);
+    // Size the slider/wheel currently edits: the selected object's
+    // when one is being edited, otherwise the tool default.
+    int currentToolSize();
 
     QRect extendedSelection() const;
     QRect extendedRect(const QRect& r) const;
@@ -288,6 +309,23 @@ private:
     QPushButton* m_ocrCopyButton = nullptr;
     CaptureToolButton* m_ocrButton = nullptr;
     bool m_ocrBusy = false;
+    // Bumped whenever the selection changes or a new OCR starts, so a
+    // stale OCR result never opens the panel over a different area.
+    quint64 m_ocrSession = 0;
+    // Session of the OCR currently in flight, so pressing OCR while
+    // busy can re-adopt it after another panel invalidated it.
+    quint64 m_ocrBusySession = 0;
+    QRect m_ocrBusySelection;
+    // Selection geometry before the current change, plus the objects
+    // state at its start: moving the selection carries annotations
+    // along, shrinking clamps them inside, one undo step per drag.
+    QRect m_lastSelectionGeometry;
+    QRect m_selectionChangeStartGeometry;
+    CaptureToolObjects m_selectionObjectsBackup;
+    bool m_selectionChangePending = false;
+    // Restoring selection geometry from undo/redo must not re-clamp
+    // the objects being restored alongside it.
+    bool m_restoringSelectionGeometry = false;
     QWidget* m_shapePanel = nullptr;
     QMap<CaptureTool::Type, QPushButton*> m_shapePanelButtons;
     QMap<CaptureTool::Type, CaptureToolButton*> m_shapeToolButtons;

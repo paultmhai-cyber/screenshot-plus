@@ -108,7 +108,18 @@ SelectionWidget::SideType getProperSide(SelectionWidget::SideType side,
 
 void SelectionWidget::setIgnoreMouse(bool ignore)
 {
+    const bool wasIgnoring = m_ignoreMouse;
     m_ignoreMouse = ignore;
+    if (wasIgnoring && !ignore &&
+        (QApplication::mouseButtons() & Qt::LeftButton) &&
+        m_pendingSide != NO_SIDE) {
+        // The press that deselected the object also starts this
+        // selection drag: restore the side recorded at press time.
+        m_activeSide = m_pendingSide;
+    }
+    if (!ignore) {
+        m_pendingSide = NO_SIDE;
+    }
     updateCursor();
 }
 
@@ -157,6 +168,27 @@ QRect SelectionWidget::rect() const
 bool SelectionWidget::eventFilter(QObject* obj, QEvent* event)
 {
     if (m_ignoreMouse && dynamic_cast<QMouseEvent*>(event)) {
+        // Record where the press landed even while ignoring: if the
+        // press deselects the object (CaptureWidget runs after this
+        // filter), setIgnoreMouse(false) restores the side and the
+        // first drag works. Clearing it here swallowed that drag.
+        if (event->type() == QEvent::MouseButtonPress) {
+            auto* mouseEvent = static_cast<QMouseEvent*>(event);
+            if (mouseEvent->button() == Qt::LeftButton) {
+                m_dragStartPos = mouseEvent->pos();
+                m_pendingSide = getMouseSide(mouseEvent->pos());
+                if (m_pendingSide == NO_SIDE) {
+                    // Press outside: a drag from here starts a new
+                    // selection once the object is deselected.
+                    m_pendingSide = TOPLEFT_SIDE;
+                    m_startingNewSelection = true;
+                }
+            }
+        }
+        if (event->type() == QEvent::MouseButtonRelease) {
+            m_pendingSide = NO_SIDE;
+            m_startingNewSelection = false;
+        }
         m_activeSide = NO_SIDE;
         unsetCursor();
     } else if (event->type() == QEvent::MouseButtonRelease) {
@@ -184,14 +216,19 @@ void SelectionWidget::parentMousePressEvent(QMouseEvent* e)
 
 void SelectionWidget::parentMouseReleaseEvent(QMouseEvent* e)
 {
-    // released outside of the selection area
-    if (!getMouseSide(e->pos())) {
+    // Released outside of the selection area: hide it, unless
+    // annotations belong to it -- a plain click outside must not
+    // strand them without their selection.
+    if (!getMouseSide(e->pos()) && !m_keepVisibleOnOutsideClick) {
         hide();
     }
 
     m_activeSide = NO_SIDE;
+    m_pendingSide = NO_SIDE;
     updateCursor();
     emit geometrySettled();
+    m_startingNewSelection = false;
+    m_newSelectionGeometryReset = false;
 }
 
 void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)
@@ -209,9 +246,23 @@ void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)
 
     QPoint pos;
 
-    if (!isVisible() || !mouseSide) {
+    if (m_startingNewSelection && !m_newSelectionGeometryReset) {
+        // First move of a new-selection drag (possibly restored
+        // after deselecting an object): restart geometry at the
+        // press point. The flag stays set for the whole drag so
+        // CaptureWidget does not clamp annotations into the
+        // intermediate geometry.
         show();
         m_activeSide = TOPLEFT_SIDE;
+        mouseSide = TOPLEFT_SIDE;
+        pos = m_dragStartPos;
+        m_newSelectionGeometryReset = true;
+        setGeometry({ pos, pos });
+    } else if (!isVisible() || !mouseSide) {
+        show();
+        m_activeSide = TOPLEFT_SIDE;
+        m_startingNewSelection = true;
+        m_newSelectionGeometryReset = true;
         pos = m_dragStartPos;
         setGeometry({ pos, pos });
     } else {

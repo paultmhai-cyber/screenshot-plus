@@ -4,6 +4,86 @@
 #include "hotkeyconflictguard.h"
 
 #include <QKeySequence>
+#include <QRegularExpression>
+#include <QStringList>
+
+namespace {
+
+// The other screen-capture app is recognised by process image name so
+// Screenshot+ can yield the hotkey proactively when that app logs in
+// after Screenshot+ already holds the key (registration failure alone
+// cannot detect that case, and holding the key would block the other
+// app). The name is assembled from character codes so no plain-text
+// product name sits in the source.
+QString otherCaptureAppName()
+{
+    static const char codes[] = { 90, 97, 108, 111, 0 };
+    return QString::fromLatin1(codes);
+}
+
+// Tight login-title match: a title segment (split on -, |, :, ...) must
+// BE a login phrase, or start/end with one as a short login caption
+// ("Đăng nhập <app>", "<app> Login", "Quét mã QR để đăng nhập"). A chat
+// title merely mentioning login mid-sentence does not match.
+bool isLoginTitle(const QString& title)
+{
+    static const QStringList phrases = {
+        QStringLiteral("đăng nhập"), QStringLiteral("login"),
+        QStringLiteral("log in"),    QStringLiteral("sign in"),
+        QStringLiteral("quét mã"),   QStringLiteral("mã qr"),
+        QStringLiteral("qr"),
+    };
+    const QString app = otherCaptureAppName().toLower();
+    const QStringList segments = title.toLower().split(
+      QRegularExpression(QStringLiteral("[-–—|:·/]")), Qt::SkipEmptyParts);
+    for (const QString& rawSegment : segments) {
+        const QString segment = rawSegment.simplified();
+        // Login captions are short; a long segment is a chat/window title
+        // that happens to mention logging in.
+        if (segment.isEmpty() || segment.size() > 40) {
+            continue;
+        }
+        if (segment.contains(QStringLiteral("quét mã qr")) ||
+            segment.contains(QStringLiteral("đăng nhập bằng mã qr"))) {
+            return true;
+        }
+        for (const QString& phrase : phrases) {
+            if (segment == phrase || segment == app + QLatin1Char(' ') + phrase ||
+                segment.startsWith(phrase + QLatin1Char(' ')) ||
+                segment.endsWith(QLatin1Char(' ') + phrase)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+} // namespace
+
+OtherAppWindowKind classifyOtherAppWindow(const QString& title,
+                                          int width,
+                                          int height)
+{
+    // Size first: the logged-in main window is a large chat window, the
+    // login window is comparatively small. A large window counts as
+    // logged in whatever its title says -- checking the title first let
+    // a main window whose chat title contained "login"/"đăng nhập" read
+    // as the login screen, so Screenshot+ retook the hotkey and blocked
+    // the other app. This is a heuristic and must be verified against
+    // real builds of the other app.
+    if (width >= 900 && height >= 600) {
+        return OtherAppWindowKind::Main;
+    }
+    // A real login window is a few hundred px tall. A minimized main
+    // window reports a tiny rect (and may carry a chat title that
+    // matches a login phrase): never classify that as Login, or
+    // Screenshot+ retakes the hotkey from a logged-in app.
+    if (width >= 280 && width <= 720 && height >= 320 && height <= 860 &&
+        isLoginTitle(title)) {
+        return OtherAppWindowKind::Login;
+    }
+    return OtherAppWindowKind::Other;
+}
 
 bool shortcutConflictsWithOtherCaptureApp(const QString& shortcut)
 {
@@ -64,18 +144,6 @@ GlobalShortcutError validateGlobalShortcut(const QString& shortcut)
 #include <vector>
 
 namespace {
-
-// The other screen-capture app is recognised by process image name so
-// Screenshot+ can yield the hotkey proactively when that app logs in
-// after Screenshot+ already holds the key (registration failure alone
-// cannot detect that case, and holding the key would block the other
-// app). The name is assembled from character codes so no plain-text
-// product name sits in the source.
-QString otherCaptureAppName()
-{
-    static const char codes[] = { 90, 97, 108, 111, 0 };
-    return QString::fromLatin1(codes);
-}
 
 QString otherCaptureAppImageName()
 {
@@ -170,10 +238,45 @@ QSet<DWORD> refreshOtherAppPids()
     return pids;
 }
 
+QSet<DWORD> snapshotOtherAppPids()
+{
+    QSet<DWORD> pids;
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE) {
+        return pids;
+    }
+    PROCESSENTRY32W entry{};
+    entry.dwSize = sizeof(entry);
+    if (Process32FirstW(snapshot, &entry)) {
+        do {
+            const QString base = QString::fromWCharArray(entry.szExeFile);
+            if (base.compare(otherCaptureAppImageName(),
+                             Qt::CaseInsensitive) == 0) {
+                pids.insert(entry.th32ProcessID);
+            }
+        } while (Process32NextW(snapshot, &entry));
+    }
+    CloseHandle(snapshot);
+    return pids;
+}
+
 QSet<DWORD> otherAppPids()
 {
     if (!g_cachedOtherAppProcesses.empty() &&
         ++g_pollsSinceCacheRefresh < kCacheRefreshPolls) {
+        // A newly spawned process of the other app (helper/main
+        // restart) must be picked up now, not at the periodic
+        // refresh: its windows would otherwise be ignored and the
+        // state misread for up to ~30s.
+        const QSet<DWORD> current = snapshotOtherAppPids();
+        QSet<DWORD> cached;
+        for (const CachedOtherAppProcess& process :
+             g_cachedOtherAppProcesses) {
+            cached.insert(process.pid);
+        }
+        if (current != cached) {
+            return refreshOtherAppPids();
+        }
         QSet<DWORD> alive;
         for (const CachedOtherAppProcess& cached : g_cachedOtherAppProcesses) {
             FILETIME creationTime{};
@@ -218,28 +321,30 @@ BOOL CALLBACK enumOtherAppWindows(HWND hwnd, LPARAM lParam)
         return TRUE;
     }
 
-    const QString lower = title.toLower();
-    if (lower.contains(QStringLiteral("đăng nhập")) ||
-        lower.contains(QStringLiteral("login")) ||
-        lower.contains(QStringLiteral("quét mã")) ||
-        lower.contains(QStringLiteral("qr"))) {
-        info->hasLoginWindow = true;
+    // Size + tight title match decide (see classifyOtherAppWindow): a
+    // large main window mentioning login in its title stays Main, and a
+    // window whose rect cannot be read is Other (unknown -> yield),
+    // never Login.
+    if (IsIconic(hwnd)) {
+        // Minimized: logged-in main window in the taskbar, whatever
+        // its chat title says. Unknown -> yield, never Login.
+        info->hasOtherVisibleWindow = true;
         return TRUE;
     }
-    info->hasOtherVisibleWindow = true;
-
     RECT rect{};
-    if (GetWindowRect(hwnd, &rect)) {
-        const int width = rect.right - rect.left;
-        const int height = rect.bottom - rect.top;
-        // The logged-in main window is a large chat window; the login
-        // window is comparatively small/portrait. This is a heuristic and
-        // must be verified against real builds of the other app.
-        if (title.contains(otherCaptureAppName(), Qt::CaseInsensitive) &&
-            width >= 900 && height >= 600) {
+    const bool haveRect = GetWindowRect(hwnd, &rect) != FALSE;
+    const int width = haveRect ? static_cast<int>(rect.right - rect.left) : 0;
+    const int height = haveRect ? static_cast<int>(rect.bottom - rect.top) : 0;
+    switch (classifyOtherAppWindow(title, width, height)) {
+        case OtherAppWindowKind::Main:
             info->hasMainWindow = true;
             return FALSE; // decisive: stop enumerating
-        }
+        case OtherAppWindowKind::Login:
+            info->hasLoginWindow = true;
+            break;
+        case OtherAppWindowKind::Other:
+            info->hasOtherVisibleWindow = true;
+            break;
     }
     return TRUE;
 }

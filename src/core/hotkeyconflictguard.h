@@ -33,6 +33,26 @@ enum class OtherCaptureAppState
 // the configured hotkey; otherwise no process scan should happen at all.
 OtherCaptureAppState detectOtherCaptureAppState();
 
+// Classification of one visible top-level window of the other app, split
+// out as a pure function so the heuristic is unit-testable off Windows.
+// A large window is the logged-in main window even when its title
+// contains "login"/"đăng nhập" (e.g. a chat title): it must never be
+// read as the login screen, or Screenshot+ would take the hotkey back
+// and block the other app. Only a small, login-sized window whose title
+// tightly matches a login pattern counts as Login; anything else is
+// Other, which the caller treats as "unknown" (yield), never as
+// logged out.
+enum class OtherAppWindowKind
+{
+    Login,
+    Main,
+    Other,
+};
+
+OtherAppWindowKind classifyOtherAppWindow(const QString& title,
+                                          int width,
+                                          int height);
+
 // True when the configured shortcut duplicates the other app's capture shortcut.
 bool shortcutConflictsWithOtherCaptureApp(const QString& shortcut);
 

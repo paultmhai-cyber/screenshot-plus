@@ -32,6 +32,16 @@ public:
 
     void setIgnoreMouse(bool ignore);
     void setIdleCentralCursor(const QCursor& cursor);
+    // While annotations exist, a plain click outside must not hide
+    // the selection (the objects belong to it).
+    void setKeepVisibleOnOutsideClick(bool keep)
+    {
+        m_keepVisibleOnOutsideClick = keep;
+    }
+    // True while the user is dragging out a brand-new selection
+    // (press outside the old one): existing annotations must not be
+    // carried/clamped by the intermediate 1x1 geometry.
+    bool isStartingNewSelection() const { return m_startingNewSelection; }
 
     void setGeometryAnimated(const QRect& r);
     void setGeometry(const QRect& r);
@@ -90,8 +100,15 @@ private:
 
     QPoint m_dragStartPos;
     SideType m_activeSide;
+    // Side recorded on press while mouse was ignored (object
+    // selected); restored if the press deselects the object, so the
+    // very first selection drag works instead of being swallowed.
+    SideType m_pendingSide = NO_SIDE;
     QCursor m_idleCentralCursor;
     bool m_ignoreMouse;
+    bool m_keepVisibleOnOutsideClick = false;
+    bool m_startingNewSelection = false;
+    bool m_newSelectionGeometryReset = false;
     bool m_mouseStartMove;
     float m_aspectRatio;
 

@@ -13,6 +13,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QShortcut>
 #include <QSlider>
 #include <QVBoxLayout>
@@ -164,9 +165,25 @@ void SidePanelWidget::onColorChanged(const QColor& color)
     m_colorWheel->setColor(color);
 }
 
+void SidePanelWidget::setToolSizeRange(int maxSize)
+{
+    m_maxToolSize = qBound(1, maxSize, maxToolSize);
+    const QSignalBlocker sliderBlocker(m_toolSizeSlider);
+    const QSignalBlocker spinBlocker(m_toolSizeSpin);
+    m_toolSizeSlider->setRange(1, m_maxToolSize);
+    m_toolSizeSpin->setRange(1, m_maxToolSize);
+    m_toolSize = qBound(1, m_toolSize, m_maxToolSize);
+    m_toolSizeSlider->setValue(m_toolSize);
+    m_toolSizeSpin->setValue(m_toolSize);
+}
+
 void SidePanelWidget::onToolSizeChanged(int t)
 {
-    m_toolSize = qBound(0, t, maxToolSize);
+    m_toolSize = qBound(1, t, m_maxToolSize);
+    // Block signals: reflecting a size must not re-emit it (that
+    // rewrote the edited object with the clamped value).
+    const QSignalBlocker sliderBlocker(m_toolSizeSlider);
+    const QSignalBlocker spinBlocker(m_toolSizeSpin);
     m_toolSizeSlider->setValue(m_toolSize);
     m_toolSizeSpin->setValue(m_toolSize);
 }

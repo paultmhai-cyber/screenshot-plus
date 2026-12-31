@@ -492,6 +492,10 @@ void ConfigHandler::setAllTheButtons()
 
 void ConfigHandler::setToolSize(CaptureTool::Type toolType, int size)
 {
+    if (toolType == CaptureTool::NONE) {
+        return; // no tool: never write into a size bucket
+    }
+    size = qBound(1, size, toolType == CaptureTool::TYPE_PIXELATE ? 8 : 30);
     if (toolType == CaptureTool::TYPE_TEXT) {
         setDrawFontSize(size);
     } else if (toolType == CaptureTool::TYPE_RECTANGLE) {
@@ -503,29 +507,33 @@ void ConfigHandler::setToolSize(CaptureTool::Type toolType, int size)
     } else if (toolType == CaptureTool::TYPE_CIRCLECOUNT) {
         setDrawCircleCounterSize(size);
     } else {
-        // All other tools are sharing the same size. CaptureTool::NONE lands
-        // here too: no tool button is active, but the size still belongs to
-        // the shared bucket, which is what toolSize() returns for NONE.
+        // All other tools share the same size bucket.
         setDrawThickness(size);
     }
 }
 
 int ConfigHandler::toolSize(CaptureTool::Type toolType)
 {
+    int size;
     if (toolType == CaptureTool::TYPE_TEXT) {
-        return drawFontSize();
+        size = drawFontSize();
     } else if (toolType == CaptureTool::TYPE_RECTANGLE) {
-        return drawRectangleSize();
+        size = drawRectangleSize();
     } else if (toolType == CaptureTool::TYPE_MARKER) {
-        return drawMarkerSize();
+        size = drawMarkerSize();
     } else if (toolType == CaptureTool::TYPE_PIXELATE) {
-        return drawPixelateSize();
+        size = drawPixelateSize();
     } else if (toolType == CaptureTool::TYPE_CIRCLECOUNT) {
-        return drawCircleCounterSize();
+        size = drawCircleCounterSize();
     } else {
         // All other tools are sharing the same size
-        return drawThickness();
+        size = drawThickness();
     }
+    // Clamp on read: a hand-edited or legacy config must not push the
+    // slider/tools outside 1..30 (1..8 for the blur scale). Keep in
+    // sync with maxToolSize/maxPixelateSize in sidepanelwidget.h.
+    const int maxSize = toolType == CaptureTool::TYPE_PIXELATE ? 8 : 30;
+    return qBound(1, size, maxSize);
 }
 
 // DEFAULTS
@@ -791,6 +799,11 @@ void ConfigHandler::setValue(const QString& key, const QVariant& value)
         }
         auto val = valueHandler(key)->representation(value);
         m_settings.setValue(key, val);
+        // Write through immediately: several ConfigHandler instances
+        // share the one ini file, and a deferred sync from a stale
+        // instance could resurrect old values (e.g. drawColor) over
+        // a newer choice.
+        m_settings.sync();
     }
 }
 

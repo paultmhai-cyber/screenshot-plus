@@ -7,8 +7,12 @@
 ModificationCommand::ModificationCommand(
   CaptureWidget* captureWidget,
   const CaptureToolObjects& captureToolObjects,
-  const CaptureToolObjects& captureToolObjectsBackup)
-  : m_captureWidget(captureWidget)
+  const CaptureToolObjects& captureToolObjectsBackup,
+  const QRect& selectionGeometry,
+  const QRect& selectionGeometryBackup)
+  : m_selectionGeometry(selectionGeometry)
+  , m_selectionGeometryBackup(selectionGeometryBackup)
+  , m_captureWidget(captureWidget)
 {
     m_captureToolObjects = captureToolObjects;
     m_captureToolObjectsBackup = captureToolObjectsBackup;
@@ -16,10 +20,12 @@ ModificationCommand::ModificationCommand(
 
 void ModificationCommand::undo()
 {
-    m_captureWidget->setCaptureToolObjects(m_captureToolObjectsBackup);
+    m_captureWidget->setCaptureToolObjects(m_captureToolObjectsBackup,
+                                           m_selectionGeometryBackup);
 }
 
 void ModificationCommand::redo()
 {
-    m_captureWidget->setCaptureToolObjects(m_captureToolObjects);
+    m_captureWidget->setCaptureToolObjects(m_captureToolObjects,
+                                           m_selectionGeometry);
 }

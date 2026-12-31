@@ -48,6 +48,10 @@ signals:
 
 public slots:
     void onToolSizeChanged(int tool);
+    // Slider/spin range follows the edited tool (Che mờ 1..8, else
+    // 1..30); without this the side panel could emit sizes past the
+    // blur scale.
+    void setToolSizeRange(int maxSize);
     void onColorChanged(const QColor& color);
     void startColorGrab();
 
@@ -77,6 +81,7 @@ private:
     QSpinBox* m_toolSizeSpin;
     QSlider* m_toolSizeSlider;
     int m_toolSize{};
+    int m_maxToolSize = maxToolSize;
     QCheckBox* m_gridCheck{ nullptr };
     QSpinBox* m_gridSizeSpin{ nullptr };
 };
