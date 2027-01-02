@@ -4,13 +4,14 @@ name: Screenshot+ Windows
 # Builds unsigned Windows artifacts. Code signing (SignPath Foundation /
 # Certum Open Source) is a later step; nothing here signs binaries.
 #
-# NOTE: the upstream Windows-pack.yml workflow still exists in the fork
-# and builds the old layout. It must be disabled/updated on GitHub
-# (Actions tab) -- pushing workflow files through the Muse GitHub app
-# is blocked (403, no workflows permission), so this file also has to be
-# added/updated on GitHub by hand or via Chrome. Until then, do not
-# treat a green Windows-pack run as a Screenshot+ release build, and do
-# not claim this workflow passes until a real run is green.
+# NOTE: Windows-pack.yml has been updated to the Screenshot+ layout
+# (screenshot-plus product name, ScreenshotPlus-*.msi installer and
+# screenshot-plus-*-portable.zip portable artifact), so it no longer
+# builds the old Flameshot-named artifacts. Pushing workflow files
+# through the Muse GitHub app is blocked (403, no workflows
+# permission), so workflow files have to be added/updated on GitHub by
+# hand or via Chrome. Do not claim either workflow passes until a real
+# run is green.
 
 on:
   push:
